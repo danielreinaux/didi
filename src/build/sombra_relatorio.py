@@ -75,7 +75,7 @@ def main() -> None:
             dec = (it.get("score") or {}).get("decisao") or (it.get("classificacao") or {}).get("tipo") or "?"
             av = _dt((avisos.get(rid) or {}).get("notificado_em"))
             ganho = f"filtrada trouxe {_min(f, t):.0f} min depois" if f else "filtrada ainda não trouxe"
-            print(f"   {t.astimezone(BRT):%d/%m %H:%M}  {rid}  publicado há {_min(t, pub):.0f} min  "
+            print(f"   {t.astimezone(BRT):%d/%m %H:%M}  {rid}  publicado há {max(0, _min(t, pub)):.0f} min  "
                   f"{dec:12} {'AVISADO ' + format(av.astimezone(BRT), '%H:%M') if av else 'sem aviso':14} "
                   f"{ganho:28} {it.get('status', ''):8} {(it.get('titulo') or '')[:35]}"
                   if pub else f"   {t.astimezone(BRT):%d/%m %H:%M}  {rid}  (fora do acervo ainda)")
@@ -93,7 +93,12 @@ def main() -> None:
             hp = pub.astimezone(BRT)
             if not (7 <= hp.hour < 20) or (hp.hour == 19 and hp.minute > 55):
                 continue
-            vf = filtrada.get(rid) or (None if rid in entregues else _dt(it.get("primeiro_visto")))
+            # Hora da filtrada: o registro só começou com a entrega (01/12 ~10h35) e marca na 1ª
+            # rodada da versão nova até o que ela já tinha visto; fora dos entregues, o
+            # `primeiro_visto` do acervo é a 1ª vez da filtrada, então vale o menor dos dois.
+            vf = filtrada.get(rid)
+            pv = None if rid in entregues else _dt(it.get("primeiro_visto"))
+            vf = min(vf, pv) if vf and pv else (vf or pv)
             if vf and _min(vf, pub) > 1440:
                 continue
             linhas.append((pub, vf, aberta.get(rid), rid, it))
