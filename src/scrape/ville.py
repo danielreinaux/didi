@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 from ..utils.browser import abrir_sessao_vinted
 from ..config import MAX_ITEMS_POR_RODADA, TETO_ANUNCIO_S, VINTED_UK
-from . import vigia
+from . import sombra, vigia
 from .extract import extract_item
 from .guard import checar_fotos
 from ..sources.vinted import listar_urls_items
@@ -105,6 +105,10 @@ def main() -> None:
             if uk:
                 out.write_text(json.dumps(coletados + uk, indent=2, ensure_ascii=False), encoding="utf-8")
                 print(f"    {len(coletados) + len(uk)} itens em data/coleta-ville.json ({len(uk)} do UK)")
+        # [5c] Busca-sombra (teste de 01/12/2026, scrape/sombra.py): só anota quando o anúncio
+        #      aparece na busca aberta, para comparar com a filtrada. Nunca derruba a rodada.
+        sombra.registrar(page, "ville", "vilebrequin", marca_nav)
+
         # Guard-rail: se a extração de fotos quebrou, falha o step (ver guard.py).
         # Vem DEPOIS do save (e do histórico) pra não perder o que já foi coletado.
         checar_fotos(coletados, "ville")

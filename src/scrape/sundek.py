@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 from ..utils.browser import abrir_sessao_vinted
 from ..config import MAX_ITEMS_POR_RODADA, TETO_ANUNCIO_S, VINTED_UK
-from . import vigia
+from . import sombra, vigia
 from .extract import extract_item
 from .guard import checar_fotos
 from ..utils.historico import atualizar_com_scrape
@@ -106,6 +106,10 @@ def main() -> None:
             if uk:
                 out.write_text(json.dumps(coletados + uk, indent=2, ensure_ascii=False))
                 print(f"    {len(coletados) + len(uk)} itens em data/coleta.json ({len(uk)} do UK)")
+
+        # [5c] Busca-sombra (teste de 01/12/2026, scrape/sombra.py): só anota quando o anúncio
+        #      aparece na busca aberta, para comparar com a filtrada. Nunca derruba a rodada.
+        sombra.registrar(page, "sundek", "sundek", marca_nav)
 
         # [6] Atualiza histórico longitudinal (preços, vendidos)
         stats = atualizar_com_scrape(coletados)

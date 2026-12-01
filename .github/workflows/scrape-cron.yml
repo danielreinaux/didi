@@ -164,6 +164,8 @@ jobs:
           # desfaz aqui, senão o rebase recusa a árvore suja e a rodada perde os dados.
           git checkout -- votacao/public/items.json votacao/public/status.json votacao/public/descartados.json 2>/dev/null || true
           git add data/coleta.json data/coleta-classificada.json data/historico.json data/custo_por_etapa.json data/analise.html votacao/public/analise.html data/notificados.json
+          # Busca-sombra (scrape/sombra.py, teste de 01/12/2026): só este job escreve este arquivo.
+          git add data/sombra-sundek.json 2>/dev/null || true
           git diff --cached --quiet && echo "nada a commitar" && exit 0
           git commit -m "data: cron sundek $(date -u +'%Y-%m-%d %H:%M UTC')"
           # O job dura 1-3h; outro run pode ter empurrado pro main nesse meio-tempo.
@@ -355,6 +357,8 @@ jobs:
           # Custo é opcional: se o ville_run quebrou antes de gravar o custo_ville.json,
           # NÃO deixa o git add abortar o step (senão perde o checkpoint dos dados).
           git add data/custo_ville.json 2>/dev/null || true
+          # Busca-sombra (scrape/sombra.py, teste de 01/12/2026): só este job escreve este arquivo.
+          git add data/sombra-ville.json 2>/dev/null || true
           git diff --cached --quiet && echo "nada a commitar" && exit 0
           git commit -m "data: cron ville $(date -u +'%Y-%m-%d %H:%M UTC')"
           # Sundek/outra run pode ter empurrado pro main nesse meio-tempo. `-X theirs`
