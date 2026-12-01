@@ -195,7 +195,10 @@ def create(agente: str, fallback: bool = True, **kw):
             return _chamar_rota(to, opts, kw)
         except Exception as e:  # noqa: BLE001
             erro = e
-        auth = getattr(erro, "status_code", None) in (401, 403)  # chave inválida: reserva usa a mesma
+        # Só 401 é chave inválida (a reserva usaria a mesma). 403 no OpenRouter é recusa do conteúdo
+        # pelo modelo/moderação (01/12/2026: "Gemini blocked the request: PROHIBITED_CONTENT" no
+        # 11042730487, que caía na OpenAI morta e ficava em erro a cada rodada): aí a reserva serve.
+        auth = getattr(erro, "status_code", None) == 401
         if reserva and not auth:  # 2º modelo (também medido no gabarito) antes de cair na OpenAI
             ropts = dict(reserva) if isinstance(reserva, dict) else {"to": reserva}
             rto = ropts.pop("to")
