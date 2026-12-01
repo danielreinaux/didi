@@ -7,13 +7,34 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, ExternalLink, ImagePlus, Trash2, X } from "lucide-react";
 import Lightbox from "@/components/Lightbox";
 
-type Tipo = "falso" | "original" | "desbotado";
+type Tipo = "compraria" | "nao_compraria" | "comprei" | "falso" | "original" | "desbotado";
 // `tipo` vem do Redis: os já gravados são falso/original; tipo desconhecido aparece cru.
 type Exemplo = { id: string; tipo: string; link: string; nota: string; criado_em: string; fotos: number };
 type Anexo = { arquivo: File; preview: string };
 
 // Rótulo, cor do botão escolhido e do selo na lista, e o exemplo de nota de cada tipo.
-const TIPOS: Record<Tipo, { rotulo: string; on: string; selo: string; dica: string }> = {
+const TIPOS: Record<Tipo, { rotulo: string; on: string; selo: string; dica: string; campo?: string }> = {
+  compraria: {
+    rotulo: "Compraria",
+    on: "bg-buy text-white",
+    selo: "bg-buy-soft text-buy",
+    dica: "Ex.: essa tartaruga é exatamente a que eu procuro",
+    campo: "Por quê?",
+  },
+  nao_compraria: {
+    rotulo: "Não compraria",
+    on: "bg-ink text-white",
+    selo: "bg-sunken text-ink-2",
+    dica: "Ex.: a IA chamou de tartaruga grande, mas não é o modelo que eu compro",
+    campo: "Por quê?",
+  },
+  comprei: {
+    rotulo: "Comprei",
+    on: "bg-info text-white",
+    selo: "bg-info-soft text-info",
+    dica: "Ex.: paguei €35 depois de negociar",
+    campo: "Quanto pagou?",
+  },
   falso: {
     rotulo: "Falso",
     on: "bg-urgent text-white",
@@ -33,7 +54,7 @@ const TIPOS: Record<Tipo, { rotulo: string; on: string; selo: string; dica: stri
     dica: "Ex.: cor gasta nas pernas, mancha perto do bolso…",
   },
 };
-const ORDEM_TIPOS: Tipo[] = ["falso", "original", "desbotado"];
+const ORDEM_TIPOS: Tipo[] = ["compraria", "nao_compraria", "comprei", "falso", "original", "desbotado"];
 const ehTipo = (t: string): t is Tipo => Object.prototype.hasOwnProperty.call(TIPOS, t);
 
 const MAX_FOTOS = 12;
@@ -69,7 +90,7 @@ function quando(iso: string) {
 }
 
 export default function MandarExemplos() {
-  const [tipo, setTipo] = useState<Tipo>("falso");
+  const [tipo, setTipo] = useState<Tipo>("compraria");
   const [link, setLink] = useState("");
   const [nota, setNota] = useState("");
   const [anexos, setAnexos] = useState<Anexo[]>([]);
@@ -166,25 +187,30 @@ export default function MandarExemplos() {
   }
 
   const fotosDe = (e: Exemplo) => Array.from({ length: e.fotos }, (_, i) => `/api/exemplos/foto?id=${e.id}&i=${i}`);
-  const nFalsos = (lista ?? []).filter((e) => e.tipo === "falso").length;
-  const nOriginais = (lista ?? []).filter((e) => e.tipo === "original").length;
-  const nDesbotados = (lista ?? []).filter((e) => e.tipo === "desbotado").length;
+  const nEnviados = (lista ?? []).length;
 
   return (
     <section aria-labelledby="mandar-exemplos" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <h2 id="mandar-exemplos" className="text-xl sm:text-2xl font-bold text-ink">
-            Mandar exemplos (falsos, originais e desbotados)
+            Mandar exemplos
           </h2>
           <span className="text-sm text-ink-3 num">
-            {nFalsos} {nFalsos === 1 ? "falso" : "falsos"}, {nOriginais} {nOriginais === 1 ? "original" : "originais"} e{" "}
-            {nDesbotados} {nDesbotados === 1 ? "desbotado" : "desbotados"} enviados
+            {nEnviados} {nEnviados === 1 ? "exemplo enviado" : "exemplos enviados"}
           </span>
         </div>
         <p className="text-sm text-ink-2 max-w-[75ch] leading-relaxed">
-          Cada exemplo ensina a IA a separar o falso do original. Mande um por vez: cole o link do anúncio e, se tiver,
-          anexe as fotos (a da etiqueta interna é a mais importante). Meta: 10 a 20 falsos e 5 a 10 originais.
+          Mande um por vez: cole o link do anúncio e, se tiver, anexe as fotos. No comentário, diga o porquê.
+        </p>
+        <p className="text-sm text-ink-2 max-w-[75ch] leading-relaxed">
+          <strong className="font-semibold text-ink">Compraria</strong> e <strong className="font-semibold text-ink">Não compraria</strong>{" "}
+          mostram à IA qual tartaruga é a certa. Vale mandar Villes que chegaram no e-mail e você não compraria. Em{" "}
+          <strong className="font-semibold text-ink">Comprei</strong>, mande o que você comprou e quanto pagou: assim dá para medir o
+          acerto do radar. Meta: 5 a 10 de cada.
+        </p>
+        <p className="text-sm text-ink-2 max-w-[75ch] leading-relaxed">
+          Falso e Original ensinam a IA a separar o falso do original (a foto da etiqueta interna é a mais importante).
         </p>
         <p className="text-sm text-ink-2 max-w-[75ch] leading-relaxed">
           Exemplos de shorts gastos ou desbotados (e de manchas) ensinam a IA a avisar o desgaste. Mande a foto em que
@@ -195,14 +221,14 @@ export default function MandarExemplos() {
       <div className="rounded-xl bg-surface border border-line p-4 sm:p-5 flex flex-col gap-4">
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-ink">Este exemplo é</span>
-          <div className="inline-flex p-1 rounded-lg bg-sunken w-fit" role="radiogroup" aria-label="Tipo do exemplo">
+          <div className="flex flex-wrap gap-1 p-1 rounded-lg bg-sunken w-fit max-w-full" role="radiogroup" aria-label="Tipo do exemplo">
             {ORDEM_TIPOS.map((t) => (
               <button
                 key={t}
                 role="radio"
                 aria-checked={tipo === t}
                 onClick={() => setTipo(t)}
-                className={`px-4 sm:px-5 h-9 rounded-md text-sm font-medium transition-colors ${
+                className={`px-3.5 sm:px-4 h-9 rounded-md text-sm font-medium transition-colors ${
                   tipo === t ? TIPOS[t].on : "text-ink-2 hover:text-ink"
                 }`}
               >
@@ -268,7 +294,7 @@ export default function MandarExemplos() {
 
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-ink">
-            O que entregou? <span className="font-normal text-ink-3">(opcional)</span>
+            {TIPOS[tipo].campo ?? "O que entregou?"} <span className="font-normal text-ink-3">(opcional)</span>
           </span>
           <textarea
             name="nota"

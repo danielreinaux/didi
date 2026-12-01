@@ -2,6 +2,164 @@
   "titulo": "Decisões pendentes — Ville",
   "secoes": [
     {
+      "id": "ville_dez",
+      "titulo": "Ajustes da Ville",
+      "intro": "Você comentou que vários Villes do e-mail não eram compráveis e que às vezes passa tartaruga que não é a que você procura. Estas perguntas deixam a regra mais amarrada. Toque na foto para ampliar; se nenhuma opção servir, escreva no comentário.",
+      "perguntas": [
+        {
+          "id": "ville_flores_com_tartaruga",
+          "titulo": "Tartarugas no meio de flores ou folhas: compra?",
+          "contexto": "A IA chama de \"tartaruga grande\" quando acha tartarugas grandes, mesmo misturadas com outro desenho. O primeiro foi no e-mail como comprável (€40) em 29/11.",
+          "status": "pendente",
+          "itens": [
+            {
+              "id": "11025058143",
+              "legenda": "Flores com tartarugas pretas, foi como comprável"
+            },
+            {
+              "id": "11002586551",
+              "legenda": "Flores azuis e brancas com tartarugas"
+            },
+            {
+              "id": "11001297096",
+              "legenda": "Fundo colorido com tartarugas pretas"
+            }
+          ],
+          "opcoes": [
+            "Compro (tratar como tartaruga grande)",
+            "Só se o preço for muito bom",
+            "Não compro (descartar)"
+          ]
+        },
+        {
+          "id": "ville_mosaico",
+          "titulo": "Tartarugas sobre quadrados coloridos (mosaico): compra?",
+          "status": "pendente",
+          "itens": [
+            {
+              "id": "10362104360",
+              "legenda": "Quadrados coloridos com tartarugas pretas"
+            }
+          ],
+          "opcoes": [
+            "Compro (tratar como tartaruga grande)",
+            "Só se o preço for muito bom",
+            "Não compro (descartar)"
+          ]
+        },
+        {
+          "id": "ville_tartarugas_coloridas",
+          "titulo": "Tartarugas grandes de várias cores, em fundo claro ou colorido: compra?",
+          "status": "pendente",
+          "itens": [
+            {
+              "id": "11038772704",
+              "legenda": "Fundo branco, tartarugas coloridas"
+            },
+            {
+              "id": "10024394108",
+              "legenda": "Fundo rosa colorido, tartarugas coloridas"
+            }
+          ],
+          "opcoes": [
+            "Compro (tratar como tartaruga grande)",
+            "Só se o preço for muito bom",
+            "Não compro (descartar)"
+          ]
+        },
+        {
+          "id": "ville_tartaruga_pequena_dez",
+          "titulo": "Tartarugas pequenas (miúdas, formando desenho): compra?",
+          "contexto": "Hoje a tartaruga pequena ainda vai para o e-mail quando o preço é bom. O liso já saiu, a seu pedido.",
+          "status": "pendente",
+          "itens": [
+            {
+              "id": "11037230969",
+              "legenda": "Azul, tartaruguinhas em grade"
+            },
+            {
+              "id": "11028890777",
+              "legenda": "Verde piscina, tartaruguinhas em losango"
+            }
+          ],
+          "opcoes": [
+            "Compro, como hoje (só com preço bom)",
+            "Não compro (tirar, igual ao liso)",
+            "Depende (explico no comentário)"
+          ]
+        },
+        {
+          "id": "ville_sem_etiqueta",
+          "titulo": "Estampa de tartaruga, mas sem etiqueta visível: o que fazer?",
+          "contexto": "Este foi como barganha em 23/11 (€1,20, Vinted UK): uma foto só, sem etiqueta e sem o bolso de trás. A IA não teve certeza de que era Vilebrequin.",
+          "status": "pendente",
+          "itens": [
+            {
+              "id": "10939742634",
+              "legenda": "Sem etiqueta, sem foto do bolso"
+            }
+          ],
+          "opcoes": [
+            "Descartar (sem prova, não quero)",
+            "Mandar como barganha para eu conferir",
+            "Mandar normal"
+          ]
+        },
+        {
+          "id": "ville_bolso_nao_casa",
+          "titulo": "Quando o bolso de trás não casa com a estampa, o que fazer?",
+          "contexto": "Neste, o bolso não casou nas 3 leituras da IA. Ele saiu como comprável às 07h16 de 23/11 e depois virou barganha com aviso. Hoje a regra é: bolso que não casa vira barganha com \"conferir bolso\".",
+          "status": "pendente",
+          "itens": [
+            {
+              "id": "10935714270",
+              "legenda": "Bolso não casa (3 de 3 leituras)"
+            }
+          ],
+          "opcoes": [
+            "Descartar (é falso)",
+            "Barganha com aviso, como hoje",
+            "Mandar normal"
+          ]
+        },
+        {
+          "id": "ville_teto_preco",
+          "titulo": "Até quanto a busca da Ville deve ir?",
+          "contexto": "Hoje a busca só traz Ville até €100. No áudio você pediu para subir para €110. Este amarelo a €75 foi como barganha em 29/11.",
+          "status": "pendente",
+          "itens": [
+            {
+              "id": "11017810331",
+              "legenda": "Exemplo: €75, foi como barganha"
+            }
+          ],
+          "opcoes": [
+            "Até €110",
+            "Até €120",
+            "Até €150",
+            "Manter €100"
+          ]
+        },
+        {
+          "id": "ville_vinted_uk",
+          "titulo": "Você consegue comprar no Vinted UK?",
+          "contexto": "Desde 18/11 o radar também olha o vinted.co.uk. Lá só compra quem tem conta e endereço no Reino Unido, e pode ter frete e alfândega. Este foi como comprável em 23/11 (£21).",
+          "status": "pendente",
+          "itens": [
+            {
+              "id": "10939414140",
+              "legenda": "Vinted UK, foi como comprável"
+            }
+          ],
+          "opcoes": [
+            "Sim, compro no UK",
+            "Não consigo (tirar o UK)",
+            "Só se o preço compensar o frete"
+          ]
+        }
+      ]
+    },
+    {
       "id": "regras",
       "titulo": "Cores e estado da Ville",
       "perguntas": [

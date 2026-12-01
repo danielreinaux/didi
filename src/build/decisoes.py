@@ -6,7 +6,7 @@ perguntas, com opções e os ids dos itens de exemplo) e resolve as FOTOS de cad
 - ids do gabarito (cs*, cv* e os ids de gabarito_sundek.json / gabarito_ville.json):
   fotos locais /gabarito_fotos/<id>/<arquivo> (lista o diretório em
   votacao/public/gabarito_fotos/<id>/); título/url/preço vêm do json do gabarito.
-- demais ids: data/coleta-classificada.json → até 4 fotos (URLs do Vinted) + url +
+- demais ids: data/coleta-classificada.json ou data/coleta-ville-classificada.json → até 4 fotos (URLs do Vinted) + url +
   título + preço. Uma pergunta pode pedir mais com "max_fotos" no spec (ex.: a da
   etiqueta M520, em que a foto da etiqueta/botão é a 5ª do anúncio).
 - id não encontrado (ou sem foto) → erro. Nada é emitido em silêncio.
@@ -29,6 +29,8 @@ SPEC = Path(__file__).resolve().parent / "decisoes_spec.json"
 PUBLIC = ROOT / "votacao" / "public"
 FOTOS_DIR = PUBLIC / "gabarito_fotos"
 COLETA = ROOT / "data" / "coleta-classificada.json"
+# Exemplos da Ville vêm do acervo dela (perguntas com id "ville_…").
+COLETA_VILLE = ROOT / "data" / "coleta-ville-classificada.json"
 OUT = PUBLIC / "decisoes.json"
 
 # jsons do gabarito servidos pelo app (título/url/preço dos itens com foto local).
@@ -82,8 +84,11 @@ def _carrega_coleta(ids: set[str]) -> dict[str, dict]:
     """Só os ids pedidos. Se o id aparecer mais de uma vez, fica a coleta mais recente com foto."""
     if not COLETA.exists():
         raise SpecErro(f"{COLETA} não encontrado")
+    acervo = json.loads(COLETA.read_text(encoding="utf-8"))
+    if COLETA_VILLE.exists():
+        acervo += json.loads(COLETA_VILLE.read_text(encoding="utf-8"))
     out: dict[str, dict] = {}
-    for it in json.loads(COLETA.read_text(encoding="utf-8")):
+    for it in acervo:
         i = str(it.get("id"))
         if i not in ids or not it.get("fotos"):
             continue
@@ -169,7 +174,7 @@ def build(spec: dict) -> dict:
         else:
             c = coleta.get(item_id)
             if not c:
-                faltando.append(f"{item_id} (não está em {COLETA.name} ou está sem fotos)")
+                faltando.append(f"{item_id} (não está em {COLETA.name} nem em {COLETA_VILLE.name}, ou está sem fotos)")
                 return None
             r = {
                 "id": item_id,

@@ -11,7 +11,8 @@ const INDICE = "exemplos";
 const chave = (id: string) => `exemplo:${id}`;
 const chaveFotos = (id: string) => `exemplo_fotos:${id}`;
 
-const TIPOS = new Set(["falso", "original", "desbotado"]);
+// compraria / nao_compraria / comprei (01/12/2026): o que ele compra ou não, para amarrar a tartaruga.
+const TIPOS = new Set(["compraria", "nao_compraria", "comprei", "falso", "original", "desbotado"]);
 
 type Exemplo = { id: string; tipo: string; link: string; nota: string; criado_em: string; fotos: number };
 
@@ -35,7 +36,7 @@ export async function GET() {
   return NextResponse.json(lista.filter(Boolean), { headers: { "Cache-Control": "no-store" } });
 }
 
-// POST /api/exemplos  body: { tipo: "falso"|"original"|"desbotado", link?, nota? } → { id }
+// POST /api/exemplos  body: { tipo: (um de TIPOS), link?, nota? } → { id }
 export async function POST(req: NextRequest) {
   const { tipo, link, nota } = await req.json();
   if (!TIPOS.has(tipo)) return NextResponse.json({ error: "tipo inválido" }, { status: 400 });
