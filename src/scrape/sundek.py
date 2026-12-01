@@ -99,6 +99,7 @@ def main() -> None:
 
         # [5b] Vinted UK: só os anúncios ainda não vistos, depois da Espanha (sources/vinted_uk.py).
         #      Ficam fora do histórico e do guard abaixo, que continuam só com a Espanha.
+        uk: list[dict] = []
         if VINTED_UK:
             uk = vinted_uk.coletar(browser, montar_url_sundek_hombre(vinted_uk.BASE_URL, vinted_uk.MOEDA),
                                    DATA / "coleta-classificada.json", {c.get("id") for c in coletados},
@@ -107,9 +108,15 @@ def main() -> None:
                 out.write_text(json.dumps(coletados + uk, indent=2, ensure_ascii=False))
                 print(f"    {len(coletados) + len(uk)} itens em data/coleta.json ({len(uk)} do UK)")
 
-        # [5c] Busca-sombra (teste de 01/12/2026, scrape/sombra.py): só anota quando o anúncio
-        #      aparece na busca aberta, para comparar com a filtrada. Nunca derruba a rodada.
-        sombra.registrar(page, "sundek", "sundek", marca_nav)
+        # [5c] Busca-sombra (scrape/sombra.py, 01/12/2026): a busca só com o texto entrega para a
+        #      análise o anúncio novo que a filtrada ainda não trouxe (mesmos filtros, conferidos
+        #      antes da IA). Fica fora do histórico e do guard, como o UK. Nunca derruba a rodada.
+        extra = sombra.coletar(page, "sundek", "sundek", DATA / "coleta-classificada.json",
+                               {str(c["id"]) for c in coletados if c.get("id")}, marca_nav)
+        if extra:
+            out.write_text(json.dumps(coletados + uk + extra, indent=2, ensure_ascii=False))
+            print(f"    {len(coletados) + len(uk) + len(extra)} itens em data/coleta.json "
+                  f"({len(extra)} da busca aberta)")
 
         # [6] Atualiza histórico longitudinal (preços, vendidos)
         stats = atualizar_com_scrape(coletados)

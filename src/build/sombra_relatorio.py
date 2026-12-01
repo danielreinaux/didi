@@ -1,11 +1,13 @@
-"""Relatório da busca-sombra (scrape/sombra.py): a busca aberta vê antes os anúncios atrasados?
+"""Relatório da busca-sombra (scrape/sombra.py).
 
-Para cada anúncio da Espanha publicado com o radar ligado (07h–19h55 BRT) depois do início
-da sombra, compara:
-  - publicado: estimado pelo "hace X" da página (build/votacao_items._publicado_em);
-  - visto: `primeiro_visto` do acervo (busca filtrada, a de produção);
-  - sombra: 1ª vez na busca aberta (data/sombra-<marca>.json).
-Atrasado = visto 20 min ou mais depois de publicado. A pergunta do teste: nesses, a sombra viu antes?
+Duas perguntas, por marca, só anúncios da Espanha:
+1. O que a busca aberta entregou para a análise antes da filtrada, e quanto antes? Virou aviso?
+2. Anúncios atrasados (vistos pela filtrada 20+ min depois de publicados, publicados com o radar
+   ligado, 07h–19h55 BRT): a busca aberta viu antes?
+
+Horários: publicado = estimado pelo "hace X" da página (build/votacao_items._publicado_em);
+aberta/filtrada/entregue = data/sombra-<marca>.json; antes da entrega existir (01/12/2026), a hora
+da filtrada é o `primeiro_visto` do acervo.
 
 Uso: python -m src.build.sombra_relatorio [--dias 7]
 """
@@ -14,6 +16,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from ..scrape.sombra import _ler_registro
 from .votacao_items import _publicado_em
 
 DATA = Path(__file__).resolve().parent.parent.parent / "data"
@@ -29,56 +32,87 @@ def _dt(s):
         return None
 
 
+def _min(a, b) -> float:
+    return (a - b).total_seconds() / 60
+
+
+def _avisos() -> dict:
+    out = {}
+    for f in ("notificados.json", "notificados-ville.json"):
+        try:
+            out.update(json.loads((DATA / f).read_text(encoding="utf-8")))
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dias", type=float, default=7)
     a = ap.parse_args()
     desde = datetime.now(timezone.utc) - timedelta(days=a.dias)
+    avisos = _avisos()
 
     for marca, arq in FONTES:
         som_arq = DATA / f"sombra-{marca}.json"
         if not som_arq.exists():
             print(f"== {marca}: ainda sem data/sombra-{marca}.json")
             continue
-        som = {k: _dt(v) for k, v in json.loads(som_arq.read_text(encoding="utf-8")).items()}
-        inicio = min(som.values())
-        # Só conta anúncio publicado depois que a sombra já rodava (senão ela não teve chance).
+        reg = _ler_registro(som_arq)
+        aberta = {k: _dt(v) for k, v in reg["aberta"].items()}
+        filtrada = {k: _dt(v) for k, v in reg["filtrada"].items()}
+        entregues = {k: _dt(v) for k, v in reg["entregues"].items() if _dt(v) and _dt(v) >= desde}
+        acervo = {str(it.get("id")): it for it in json.loads((DATA / arq).read_text(encoding="utf-8"))}
+        inicio = min(aberta.values())
+        print(f"== {marca}: busca aberta desde {inicio.astimezone(BRT):%d/%m %H:%M} BRT")
+
+        # 1. Entregues pela busca aberta
+        print(f"   entregues para a análise pela busca aberta: {len(entregues)}")
+        for rid, t in sorted(entregues.items(), key=lambda x: x[1]):
+            it = acervo.get(rid, {})
+            pub = _dt(_publicado_em(it))
+            f = filtrada.get(rid)
+            dec = (it.get("score") or {}).get("decisao") or (it.get("classificacao") or {}).get("tipo") or "?"
+            av = _dt((avisos.get(rid) or {}).get("notificado_em"))
+            ganho = f"filtrada trouxe {_min(f, t):.0f} min depois" if f else "filtrada ainda não trouxe"
+            print(f"   {t.astimezone(BRT):%d/%m %H:%M}  {rid}  publicado há {_min(t, pub):.0f} min  "
+                  f"{dec:12} {'AVISADO ' + format(av.astimezone(BRT), '%H:%M') if av else 'sem aviso':14} "
+                  f"{ganho:28} {it.get('status', ''):8} {(it.get('titulo') or '')[:35]}"
+                  if pub else f"   {t.astimezone(BRT):%d/%m %H:%M}  {rid}  (fora do acervo ainda)")
+
+        # 2. Atrasados na busca filtrada
         corte = max(desde, inicio + timedelta(minutes=10))
         linhas = []
-        for it in json.loads((DATA / arq).read_text(encoding="utf-8")):
+        for rid, it in acervo.items():
             if "co.uk" in (it.get("url") or ""):
                 continue
-            visto, pub = _dt(it.get("primeiro_visto")), _dt(_publicado_em(it))
-            if not visto or not pub or pub < corte or visto - pub > timedelta(days=1):
+            pub = _dt(_publicado_em(it))
+            if not pub or pub < corte:
                 continue
-            # Publicado com o radar desligado (antes das 07h ou depois das 19h55 BRT) atrasa pelo
-            # horário do radar, não pelo Vinted: fica fora.
+            # Publicado com o radar desligado atrasa pelo horário do radar, não pelo Vinted.
             hp = pub.astimezone(BRT)
             if not (7 <= hp.hour < 20) or (hp.hour == 19 and hp.minute > 55):
                 continue
-            s = som.get(str(it.get("id")))
-            linhas.append((visto, pub, s, it))
-
-        atras = [x for x in linhas if (x[0] - x[1]).total_seconds() / 60 >= ATRASO_MIN]
-        ganhou = [x for x in atras if x[2] and (x[0] - x[2]).total_seconds() / 60 >= 8]
-        print(f"== {marca}: sombra desde {inicio.astimezone(BRT):%d/%m %H:%M} BRT; "
-              f"{len(linhas)} anúncios novos da Espanha no período")
-        print(f"   atrasados (vistos {ATRASO_MIN}+ min depois de publicados): {len(atras)}; "
-              f"desses, a busca aberta viu antes (8+ min): {len(ganhou)}")
-        for visto, pub, s, it in sorted(atras, key=lambda x: x[0]):
-            atraso = (visto - pub).total_seconds() / 60
-            if s:
-                dif = (visto - s).total_seconds() / 60
-                txt = f"sombra viu {dif:+.0f} min antes" if dif > 0 else f"sombra viu {-dif:.0f} min depois"
+            vf = filtrada.get(rid) or (None if rid in entregues else _dt(it.get("primeiro_visto")))
+            if vf and _min(vf, pub) > 1440:
+                continue
+            linhas.append((pub, vf, aberta.get(rid), rid, it))
+        atras = [x for x in linhas if x[1] and _min(x[1], x[0]) >= ATRASO_MIN]
+        print(f"   {len(linhas)} anúncios novos da Espanha publicados com o radar ligado; "
+              f"atrasados na busca filtrada ({ATRASO_MIN}+ min): {len(atras)}")
+        for pub, vf, ab, rid, it in sorted(atras, key=lambda x: x[1]):
+            if ab:
+                d = _min(vf, ab)
+                txt = f"aberta viu {d:.0f} min antes" if d > 0 else f"aberta viu {-d:.0f} min depois"
             else:
-                txt = "sombra nunca viu"
-            print(f"   {visto.astimezone(BRT):%d/%m %H:%M}  {it.get('id')}  atraso {atraso:3.0f} min  "
-                  f"{txt:26} {it.get('status', ''):8} {(it.get('titulo') or '')[:40]}")
-        # Quanto a busca aberta costuma adiantar nos que chegaram no prazo (ruído da rodada).
-        difs = sorted((v - s).total_seconds() / 60 for v, p, s, it in linhas if s)
+                txt = "aberta nunca viu"
+            txt += " (ENTREGUE)" if rid in entregues else ""
+            print(f"   {vf.astimezone(BRT):%d/%m %H:%M}  {rid}  atraso {_min(vf, pub):3.0f} min  {txt:36} "
+                  f"{it.get('status', ''):8} {(it.get('titulo') or '')[:35]}")
+        difs = sorted(_min(vf, ab) for pub, vf, ab, rid, it in linhas if vf and ab)
         if difs:
-            print(f"   em todos com sombra ({len(difs)}): mediana {difs[len(difs) // 2]:+.1f} min "
-                  f"(positivo = sombra antes); a sombra não viu {len(linhas) - len(difs)}")
+            print(f"   em todos vistos pelas duas ({len(difs)}): a aberta vê, na mediana, "
+                  f"{difs[len(difs) // 2]:+.1f} min antes (ruído da rodada ≈ +1)")
 
 
 if __name__ == "__main__":
