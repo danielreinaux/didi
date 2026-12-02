@@ -69,6 +69,8 @@ def _destaques(it: dict) -> list[str]:
         d.append("🕰 coleção antiga")
     if "fundo_multicolor" in flags:
         d.append("🎨 fundo multicolor")
+    if "conferir_marca" in flags:
+        d.append("🏷 conferir marca (sem etiqueta à vista)")
     if (it.get("etiqueta") or {}).get("tem_etiqueta") is True:
         d.append("etiqueta")
     return d

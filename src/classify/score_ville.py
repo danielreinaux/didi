@@ -9,12 +9,17 @@ Faixas do cliente (WhatsApp + manual):
     €40-60           → comprável "sem muita análise"
     €60-80           → comprável se cor preferida, senão médio
     €80-100          → comprável só se cor preferida OU etiqueta, senão médio
-  TARTARUGA PEQUENA / LISO (mesma faixa, €25 ótimo, até €40/42):
+    €100-120 (pedido) → médio, para negociar (cliente, 01/12/2026: busca "Até €120")
+  TARTARUGA PEQUENA / LISO (mesma faixa, €25 ótimo, até €40/42) — os dois fora das ofertas
+  (liso desde 18/11/2026, pequena desde 01/12/2026: "Não compro (tirar, igual ao liso)"):
     liso só vale com cor da whitelist (preto/branco/navy/cinza/musgo — vermelho NÃO)
     ≤ €25            → comprável
     €25-42           → comprável se cor preferida, senão médio
     > €42            → descartado
-  OUTRO (peixe/coral/âncora/etc.) → descartado (cliente não compra).
+  OUTRO (peixe/coral/âncora/etc.) → descartado (cliente não compra). Tartaruga com flores também
+  é OUTRO (prompts/tartaruga.py), exceto a de hibiscos turquesa em fundo marinho (01/12/2026).
+  Fundo MULTICOLOR (blocos, mosaico de quadrados) → descartado desde 01/12/2026.
+  Marca sem etiqueta à vista (marca_check "indefinido") → no máximo médio + "conferir_marca".
 
 Autenticidade (critério central da marca):
   falso                         → descartado
@@ -28,7 +33,11 @@ import math
 import re
 
 from .cor_ville import bucket_cor, bucket_cor_item, e_cor_bonita, e_fundo_problematico, cor_aceita_em_liso
-from ..config import VILLE_LISO_OFERTA
+from ..config import VILEBREQUIN, VILLE_LISO_OFERTA, VILLE_PEQUENA_OFERTA
+
+# Teto da busca (preço pedido, sem a proteção do comprador): de €100 até ele, a tartaruga grande
+# entra como médio, para negociar; acima, descarta.
+TETO_BUSCA = VILEBREQUIN["preco_max"]
 
 # Tetos de preço (€) por padrão — base do cálculo de eficiência de preço.
 TETO = {
@@ -227,13 +236,20 @@ def calcular_score(item: dict) -> dict:
     # ── Exclusões diretas (score 0 / descartado) ─────────────────────────
     exclusoes = []
     if tipo in EXCLUI_UPSTREAM:
-        exclusoes.append(EXCLUI_UPSTREAM[tipo])
+        pid = str((item.get("tartaruga") or {}).get("padrao_identificado") or "").lower() \
+            if isinstance(item.get("tartaruga"), dict) else ""
+        # Tartaruga com flores (cliente, 01/12/2026: "só compro se for esse daqui", o de hibiscos
+        # turquesa em fundo marinho): motivo próprio, para os Descartados dizerem por quê.
+        exclusoes.append("tartaruga_com_flores" if tipo == "outro" and "tartaruga com flores" in pid
+                         else EXCLUI_UPSTREAM[tipo])
     if autenticidade == "falso":
         exclusoes.append("autenticidade_falsa")
     if aparencia == "desbotado":
         exclusoes.append("desbotado")
     if tam_key is None:
         exclusoes.append("tamanho_invalido")
+    if tipo == "tartaruga_pequena" and not VILLE_PEQUENA_OFERTA:
+        exclusoes.append("pequena_fora_do_foco")  # cliente, 01/12/2026: "tirar, igual ao liso"
     if tipo == "liso" and not VILLE_LISO_OFERTA:
         exclusoes.append("liso_fora_do_foco")  # cliente, 17/11/2026: só tartaruga (config)
     elif tipo == "liso" and not cor_aceita_em_liso(cor_nome):
@@ -247,6 +263,12 @@ def calcular_score(item: dict) -> dict:
     # não é preto, nem branco, meio mesclado, aí não atende").
     if fundo_padrao == "mesclado":
         exclusoes.append("fundo_mesclado")
+    # Multicolor (blocos ou manchas de várias cores, mosaico de quadrados): descarte desde
+    # 01/12/2026. Cliente, aba Decisões: tartarugas coloridas "se o fundo for unicolor, como é o
+    # branco, compro. se não, geralmente descarto"; mosaico de quadrados: "Não compro". Antes só
+    # travava em médio (ver o bloco "Teto em medio" abaixo, que ficou para o caso de voltar).
+    if fundo_padrao == "multicolor":
+        exclusoes.append("fundo_multicolor")
     # Fecho: o cliente só compra cordão (e elástico). Fivela/botão/velcro →
     # descarte, independente de preço e cor (dono 17/06). Conservador: só exclui
     # quando o detector tem CERTEZA — "indefinido" NÃO exclui (prioriza recall).
@@ -298,18 +320,24 @@ def calcular_score(item: dict) -> dict:
     if preco is None:
         decisao, motivo = "medio", "sem preço — verificar manualmente"
     elif tipo == "tartaruga_grande":
+        # As faixas usam o preço com a proteção do comprador; o limite de €100 e o teto da busca
+        # usam o preço pedido. Antes de 01/12/2026, o pedido de €95 a €100 passava de €100 com a
+        # proteção e era descartado (28 tartarugas no acervo), embora a busca o trouxesse.
+        pedido = _parse_preco(item.get("preco")) or preco
         if preco <= 60:
             decisao = "compravel"  # < €40 e €40-60 → compra "sem muita análise"
         elif preco <= 80:
             decisao = "compravel" if cor_bonita else "medio"
             motivo = "" if cor_bonita else "€60-80: depende da cor"
-        elif preco <= 100:
+        elif preco <= 100 or pedido <= 100:
             if cor_bonita or tem_etiqueta:
                 decisao = "compravel"
             else:
                 decisao, motivo = "medio", "€80-100: só com cor preferida ou etiqueta"
+        elif pedido <= TETO_BUSCA:
+            decisao, motivo = "medio", f"€100-{TETO_BUSCA}: acima de €100, negociar"
         else:
-            decisao, motivo = "descartado", f"preço €{preco:.2f} acima da faixa (€100)"
+            decisao, motivo = "descartado", f"preço €{pedido:.2f} acima da faixa (€{TETO_BUSCA})"
     elif tipo in ("tartaruga_pequena", "liso"):
         cor_boa = cor_bucket in ("preferida", "neutra")
         if preco <= 25:
@@ -341,6 +369,12 @@ def calcular_score(item: dict) -> dict:
         if decisao == "compravel":
             decisao = "medio"
             motivo = "estampado sem foto do bolso — pedir foto traseira ao vendedor"
+    # Sem etiqueta à vista, a IA da marca fica em "indefinido" (ex.: 10939742634, uma foto só).
+    # Cliente, 01/12/2026: "Mandar como barganha para eu conferir".
+    if marca.get("e_vilebrequin") == "indefinido" and decisao in ("compravel", "medio"):
+        flags.append("conferir_marca")
+        if decisao == "compravel":
+            decisao, motivo = "medio", "sem etiqueta à vista — conferir se é Vilebrequin"
     if bolso_nao_casa and decisao in ("compravel", "medio"):
         flags.append("conferir_bolso")
     elif autenticidade in ("indefinido", "sem_foto_bolso", "suspeito") and decisao in ("compravel", "medio"):

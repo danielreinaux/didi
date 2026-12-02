@@ -145,6 +145,8 @@ _AVISOS = {
     "conferir_elastico": "Confira o elástico: de perto, o cós não pareceu ter elástico",
     # Ville (classify/bolso_confere.py)
     "conferir_bolso": "Confira o bolso: de perto, a estampa parece não casar no contorno",
+    # Ville sem etiqueta à vista: a IA não confirmou a marca (score_ville, 01/12/2026)
+    "conferir_marca": "Sem etiqueta à vista: confira se é Vilebrequin",
 }
 
 

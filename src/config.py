@@ -15,6 +15,10 @@ VILLE_EMAIL = True
 # fora do foco". Não há teste de autenticidade para liso (o bolso não tem estampa para conferir).
 # Para voltar a mostrar: VILLE_LISO_OFERTA = True (os já descartados assim precisam de reanálise).
 VILLE_LISO_OFERTA = False
+# Tartaruga PEQUENA (miúda, em grade ou losango) fora das ofertas também (cliente, aba Decisões em
+# 01/12/2026: "Não compro (tirar, igual ao liso)"). Mesmo caminho do liso: para depois do padrão e
+# vai para os Descartados como "tartaruga pequena — fora do foco". Para voltar: True (+ reanálise).
+VILLE_PEQUENA_OFERTA = False
 # No app, só os anúncios da Ville vistos pela 1ª vez depois da volta (o acervo de set–out/2026
 # está quase todo vendido e foi classificado com as regras antigas).
 VILLE_APP_DESDE = "2026-11-05T00:00:00+00:00"
@@ -46,7 +50,9 @@ VILEBREQUIN = {
     # tartaruga grande < €40 → comprável sempre, e liso/tartaruga pequena ótimo a €25: a
     # busca nunca trazia justamente os mais baratos (08/11/2026).
     "preco_min": 1,
-    "preco_max": 100,
+    # Teto da busca: €100 até 01/12/2026; €120 a pedido do cliente (aba Decisões: "Até €120"; no
+    # áudio de 23/11 ele comprou um acima de €100 negociando). De €100 a €120 entra como barganha.
+    "preco_max": 120,
     "tamanhos_aceitos": ["S", "M", "L", "XL"],
     "size_ids_vinted": {"S": 207, "M": 208, "L": 209, "XL": 210},
     "status_ids_vinted": {

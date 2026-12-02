@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-01T10:31:43+00:00",
+  "gerado_em": "2026-12-02T19:27:35+00:00",
   "fonte": "src/build/decisoes_spec.json",
   "chave_voto": "decisao:<id_da_pergunta>",
   "titulo": "Decisões pendentes — Ville",
@@ -13,8 +13,8 @@
         {
           "id": "ville_flores_com_tartaruga",
           "titulo": "Tartarugas no meio de flores ou folhas: compra?",
-          "contexto": "A IA chama de \"tartaruga grande\" quando acha tartarugas grandes, mesmo misturadas com outro desenho. O primeiro foi no e-mail como comprável (€40) em 29/11.",
-          "status": "pendente",
+          "contexto": "A IA chama de \"tartaruga grande\" quando acha tartarugas grandes, mesmo misturadas com outro desenho. O primeiro foi no e-mail como comprável (€40) em 29/11. Aplicado em 02/12, com a resposta que você mandou ao Daniel: das tartarugas com flores ou folhas, só passa a estampa de fundo azul-marinho com hibiscos e tartarugas turquesa. As outras são descartadas.",
+          "status": "ja_aplicado",
           "opcoes": [
             "Compro (tratar como tartaruga grande)",
             "Só se o preço for muito bom",
@@ -67,7 +67,8 @@
         {
           "id": "ville_mosaico",
           "titulo": "Tartarugas sobre quadrados coloridos (mosaico): compra?",
-          "status": "pendente",
+          "contexto": "Aplicado em 02/12: descartado. Fundo de várias cores, como este, não vai mais para o e-mail.",
+          "status": "ja_aplicado",
           "opcoes": [
             "Compro (tratar como tartaruga grande)",
             "Só se o preço for muito bom",
@@ -90,7 +91,8 @@
         {
           "id": "ville_tartarugas_coloridas",
           "titulo": "Tartarugas grandes de várias cores, em fundo claro ou colorido: compra?",
-          "status": "pendente",
+          "contexto": "Aplicado em 02/12: com fundo de uma cor só, segue como hoje; com fundo de várias cores, é descartado.",
+          "status": "ja_aplicado",
           "opcoes": [
             "Compro (tratar como tartaruga grande)",
             "Só se o preço for muito bom",
@@ -124,8 +126,8 @@
         {
           "id": "ville_tartaruga_pequena_dez",
           "titulo": "Tartarugas pequenas (miúdas, formando desenho): compra?",
-          "contexto": "Hoje a tartaruga pequena ainda vai para o e-mail quando o preço é bom. O liso já saiu, a seu pedido.",
-          "status": "pendente",
+          "contexto": "Hoje a tartaruga pequena ainda vai para o e-mail quando o preço é bom. O liso já saiu, a seu pedido. Aplicado em 02/12: a tartaruga pequena saiu das ofertas, como o liso.",
+          "status": "ja_aplicado",
           "opcoes": [
             "Compro, como hoje (só com preço bom)",
             "Não compro (tirar, igual ao liso)",
@@ -162,8 +164,8 @@
         {
           "id": "ville_sem_etiqueta",
           "titulo": "Estampa de tartaruga, mas sem etiqueta visível: o que fazer?",
-          "contexto": "Este foi como barganha em 23/11 (€1,20, Vinted UK): uma foto só, sem etiqueta e sem o bolso de trás. A IA não teve certeza de que era Vilebrequin.",
-          "status": "pendente",
+          "contexto": "Este foi como barganha em 23/11 (€1,20, Vinted UK): uma foto só, sem etiqueta e sem o bolso de trás. A IA não teve certeza de que era Vilebrequin. Aplicado em 02/12: sem etiqueta à vista, nunca sai como comprável. Vai como barganha, com o aviso para conferir se é Vilebrequin.",
+          "status": "ja_aplicado",
           "opcoes": [
             "Descartar (sem prova, não quero)",
             "Mandar como barganha para eu conferir",
@@ -186,8 +188,8 @@
         {
           "id": "ville_bolso_nao_casa",
           "titulo": "Quando o bolso de trás não casa com a estampa, o que fazer?",
-          "contexto": "Neste, o bolso não casou nas 3 leituras da IA. Ele saiu como comprável às 07h16 de 23/11 e depois virou barganha com aviso. Hoje a regra é: bolso que não casa vira barganha com \"conferir bolso\".",
-          "status": "pendente",
+          "contexto": "Neste, o bolso não casou nas 3 leituras da IA. Ele saiu como comprável às 07h16 de 23/11 e depois virou barganha com aviso. Hoje a regra é: bolso que não casa vira barganha com \"conferir bolso\". Mantido como hoje: barganha com aviso.",
+          "status": "ja_aplicado",
           "opcoes": [
             "Descartar (é falso)",
             "Barganha com aviso, como hoje",
@@ -212,8 +214,8 @@
         {
           "id": "ville_teto_preco",
           "titulo": "Até quanto a busca da Ville deve ir?",
-          "contexto": "Hoje a busca só traz Ville até €100. No áudio você pediu para subir para €110. Este amarelo a €75 foi como barganha em 29/11.",
-          "status": "pendente",
+          "contexto": "Hoje a busca só traz Ville até €100. No áudio você pediu para subir para €110. Este amarelo a €75 foi como barganha em 29/11. Aplicado em 02/12: a busca vai até €120. De €100 a €120 entra como barganha, para negociar.",
+          "status": "ja_aplicado",
           "opcoes": [
             "Até €110",
             "Até €120",
@@ -240,8 +242,8 @@
         {
           "id": "ville_vinted_uk",
           "titulo": "Você consegue comprar no Vinted UK?",
-          "contexto": "Desde 18/11 o radar também olha o vinted.co.uk. Lá só compra quem tem conta e endereço no Reino Unido, e pode ter frete e alfândega. Este foi como comprável em 23/11 (£21).",
-          "status": "pendente",
+          "contexto": "Desde 18/11 o radar também olha o vinted.co.uk. Lá só compra quem tem conta e endereço no Reino Unido, e pode ter frete e alfândega. Este foi como comprável em 23/11 (£21). Mantido: o Vinted UK segue na busca.",
+          "status": "ja_aplicado",
           "opcoes": [
             "Sim, compro no UK",
             "Não consigo (tirar o UK)",
@@ -270,8 +272,8 @@
         {
           "id": "ville_turquesa_contradicao",
           "titulo": "Turquesa com tartarugas: aceitável ou neutra?",
-          "contexto": "Você respondeu que turquesa é neutra (como cinza e musgo) sobre o short de peixes. Mas no gabarito estes turquesas com tartaruga estão como aceitáveis. Neutra dá mais nota e, na tartaruga pequena, deixa passar; aceitável não. Qual vale para a tartaruga?",
-          "status": "pendente",
+          "contexto": "Você respondeu que turquesa é neutra (como cinza e musgo) sobre o short de peixes. Mas no gabarito estes turquesas com tartaruga estão como aceitáveis. Neutra dá mais nota e, na tartaruga pequena, deixa passar; aceitável não. Qual vale para a tartaruga? Aplicado em 02/12: turquesa conta como cor neutra, como cinza e musgo.",
+          "status": "ja_aplicado",
           "opcoes": [
             "Turquesa é aceitável (o de peixes foi engano)",
             "Turquesa é neutra (corrigir os de tartaruga)",
@@ -365,8 +367,8 @@
         {
           "id": "ville_desbotado_marinhos",
           "titulo": "Estes dois marinhos estão desbotados?",
-          "contexto": "No gabarito eles estão \"ok\", mas três IAs diferentes veem desgaste neles: o liso com as costas mais claras e manchadas (assento e costuras), e o de tartarugas vermelhas com áreas azul-acinzentadas. Pode ser só a luz da foto. A sua resposta calibra o aviso de desbotado.",
-          "status": "pendente",
+          "contexto": "No gabarito eles estão \"ok\", mas três IAs diferentes veem desgaste neles: o liso com as costas mais claras e manchadas (assento e costuras), e o de tartarugas vermelhas com áreas azul-acinzentadas. Pode ser só a luz da foto. A sua resposta calibra o aviso de desbotado. Aplicado em 02/12: os dois ficaram como desbotados no gabarito. A IA já via assim.",
+          "status": "ja_aplicado",
           "opcoes": [
             "Os dois estão ok (é a luz)",
             "Os dois estão desbotados",

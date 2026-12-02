@@ -5,10 +5,11 @@ Regras do cliente (manual + WhatsApp):
   - Cores PREFERIDAS ("muito bonitas"): preto, branco, azul escuro/navy,
     vermelho (inclusive o vermelho-alaranjado, cliente 04/11/2026). São as que
     liberam compra nas faixas altas (€60-100).
-  - Cores NEUTRAS boas: cinza, musgo (verde militar/oliva escuro fosco).
-    Turquesa NÃO (05/11/2026): o cliente respondeu "turquesa é neutra" sobre um short de peixes
-    (9264563780, descartado pelo padrão), mas marcou 8 turquesas com tartaruga como aceitáveis
-    no gabarito — fica aceitável até ele desfazer a contradição (pergunta em /decisoes).
+  - Cores NEUTRAS boas: cinza, musgo (verde militar/oliva escuro fosco) e TURQUESA ("verde
+    piscina" para a IA do padrão). A turquesa ficou aceitável de 05/11 a 01/12/2026 por uma
+    contradição no gabarito; na aba Decisões (01/12/2026) o cliente desfez: "se entendi bem,
+    neutra é mais posicionado, se for, pode manter neutra". Neutra só sobe a nota (ranking): a
+    compra de €60 a €100 continua pedindo cor preferida.
   - Cores ACEITÁVEIS: qualquer outra (laranja, verde, azul médio, etc.) —
     NÃO excluem quando há tartaruga grande; só não dão bônus.
   - NEON/FLUO/METÁLICO: só BAIXAM a nota, nunca excluem (≠ Sundek).
@@ -49,6 +50,7 @@ _ALARANJADO_RE = re.compile(r"alaranj|laranj|coral|salm|tomate|orange", re.I)
 # Cores neutras boas (aceitas no liso, dão bônus médio).
 _CINZA_RE = re.compile(r"cinza|cinz|gris|grey|gray|grigio", re.I)
 _MUSGO_RE = re.compile(r"musgo|militar|oliva|olive|k[áa]ki\s*escuro|verde\s*militar", re.I)
+_TURQUESA_RE = re.compile(r"turquesa|turquoise|turchese|piscina|verde[\s-]*[áa]gua|acqua|\baqua\b", re.I)
 
 
 def e_alaranjado(nome: str | None) -> bool:
@@ -73,7 +75,7 @@ def bucket_cor(nome: str | None) -> str:
     if _PRETO_RE.search(n) or _BRANCO_RE.search(n) or _NAVY_RE.search(n):
         return "preferida"
 
-    if _CINZA_RE.search(n) or _MUSGO_RE.search(n):
+    if _CINZA_RE.search(n) or _MUSGO_RE.search(n) or _TURQUESA_RE.search(n):
         return "neutra"
 
     return "aceitavel"
@@ -129,6 +131,7 @@ def cor_aceita_em_liso(nome: str | None) -> bool:
     """
     n = _norm(nome)
     # Vermelho (e o vermelho-alaranjado): ótimo na tartaruga, mas fora do whitelist do liso.
-    if _VERMELHO_RE.search(n):
+    # Turquesa: neutra na tartaruga (01/12/2026), mas não está na lista do liso.
+    if _VERMELHO_RE.search(n) or _TURQUESA_RE.search(n):
         return False
     return bucket_cor(nome) in ("preferida", "neutra")

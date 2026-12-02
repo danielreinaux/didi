@@ -30,22 +30,24 @@ def _ref_data_url(nome: str) -> str:
 
 
 def referencias_few_shot() -> list[dict]:
-    """5 exemplos de calibração:
+    """6 exemplos de calibração:
     - REF 1 POSITIVO fundo (gradiente azul→laranja → multicolor/gradiente)
     - REF 2 CONTRA-EXEMPLO fundo (azul ciano amassado → uniforme, NÃO multicolor)
     - REF 3 CONTRA-EXEMPLO animal (camaleões coloridos → tipo "outro", NÃO tartaruga)
-    - REF 4 EXCEÇÃO dominância (tartaruga entre flores → tartaruga_grande, compra)
-    - REF 5 EXCEÇÃO dominância (tartaruga + estrela-do-mar → tartaruga_grande, compra)
-    TODO(Marcos 17/06): falta a foto LIMPA de "flores dominam = outro" (negativo)
-    — o Marcos vai mandar mais exemplos; adicionar como REF 6 quando chegar.
+    - REF 4 a ÚNICA tartaruga com flores que o cliente compra (fundo marinho, hibiscos e
+      tartarugas turquesa → tartaruga_grande). Cliente, 01/12/2026: "só compro se for esse daqui"
+    - REF 5 EXCEÇÃO (tartaruga + estrela-do-mar → tartaruga_grande, compra)
+    - REF 6 CONTRA-EXEMPLO (tartarugas marinho entre flores rosas em fundo turquesa → outro;
+      anúncio 10918683326, que foi por e-mail como comprável em 22/11/2026)
     """
     return [
         {
             "type": "text",
             "text": (
                 "════════ EXEMPLOS DE CALIBRAÇÃO (NÃO são o item a classificar) ════════\n"
-                "Você verá 3 fotos de REFERÊNCIA: as 2 primeiras calibram o campo "
-                "fundo_padrao, a 3ª calibra a detecção de ANIMAL (tartaruga × parecidos). "
+                "Você verá 6 fotos de REFERÊNCIA: REF 1 e 2 calibram o campo "
+                "fundo_padrao, REF 3 calibra a detecção de ANIMAL (tartaruga × parecidos), "
+                "REF 4 a 6 calibram tartaruga com flores e com estrela-do-mar. "
                 "ATENÇÃO: estas fotos NÃO são o item que você vai classificar. NUNCA "
                 "descreva estas imagens no campo justificativa — a justificativa deve "
                 "descrever APENAS o ITEM real que vem DEPOIS das referências."
@@ -111,12 +113,11 @@ def referencias_few_shot() -> list[dict]:
         {
             "type": "text",
             "text": (
-                "[REF 4 — EXCEÇÃO: tipo = \"tartaruga_grande\", NÃO \"outro\"] Short "
-                "azul com FLORES (hibiscos) E tartarugas grandes. Apesar das flores, "
-                "as tartarugas ainda aparecem e o modelo é COMPRÁVEL. Quando a "
-                "tartaruga divide espaço com flores mas continua identificável/se "
-                "destaca, NÃO marque \"outro\" só por ter flor — é tartaruga_grande. "
-                "(Só vira \"outro\" quando as FLORES dominam e a tartaruga some.)"
+                "[REF 4 — A ÚNICA ESTAMPA DE TARTARUGA COM FLORES QUE O CLIENTE COMPRA: "
+                "tipo = \"tartaruga_grande\"] Fundo AZUL-MARINHO escuro; hibiscos e folhas "
+                "tropicais em TURQUESA/VERDE-ÁGUA com toques de branco; tartarugas "
+                "TURQUESA/VERDE-ÁGUA, da MESMA cor das flores, espalhadas entre elas. Só "
+                "esta combinação é comprável (padrao_identificado = \"hibiscos turquesa\")."
             ),
         },
         {
@@ -140,6 +141,23 @@ def referencias_few_shot() -> list[dict]:
             "type": "image_url",
             "image_url": {
                 "url": _ref_data_url("excecao_estrela_do_mar.jpg"),
+                "detail": "low",
+            },
+        },
+        {
+            "type": "text",
+            "text": (
+                "[REF 6 — CONTRA-EXEMPLO de flores: tipo = \"outro\", padrao_identificado = "
+                "\"tartaruga com flores\"] Tartarugas azul-marinho entre flores rosas e "
+                "brancas, em fundo TURQUESA. Parece a REF 4, mas o fundo é turquesa (não "
+                "marinho), as flores são rosas/brancas (não turquesa) e as tartarugas são "
+                "escuras (não turquesa). Não é a estampa que o cliente compra → \"outro\"."
+            ),
+        },
+        {
+            "type": "image_url",
+            "image_url": {
+                "url": _ref_data_url("contra_flores_turquesa.jpg"),
                 "detail": "low",
             },
         },
@@ -237,19 +255,26 @@ OUTRO: qualquer outro padrão que não seja tartaruga nem liso. Exemplos:
   Veja a REF 3 (camaleões) como gabarito do que NÃO é tartaruga.
   Na dúvida real entre tartaruga e outro animal, prefira "outro".
 
-⚠️  DOMINÂNCIA — TARTARUGA × FLORES/ESTRELA-DO-MAR (regra do dono 17/06):
-  Alguns shorts misturam tartarugas GRANDES com FLORES (hibiscos) ou ESTRELAS
-  DO MAR. O que decide o tipo é QUEM DOMINA visualmente a estampa:
-    • Se a ÊNFASE é nas FLORES e a tartaruga fica secundária/camuflada (mesma
-      cor e escala das flores, "se perde" no meio do desenho) → tipo "outro"
-      (NÃO comprável), mesmo que existam tartarugas grandes.
-    • Se as TARTARUGAS continuam se DESTACANDO — por contraste de cor, tamanho
-      ou nitidez — mesmo havendo flores ou estrelas-do-mar no fundo →
-      tartaruga_grande (COMPRÁVEL). Ver REF 4 (tartaruga entre flores) e
-      REF 5 (tartaruga + estrela-do-mar): nas duas a tartaruga ainda salta aos
-      olhos, então são compráveis.
-  Regra prática: "bati o olho e o que salta é tartaruga?" → tartaruga_grande.
-  "o que salta são as flores e a tartaruga só aparece quando procuro?" → outro.
+⚠️  TARTARUGA COM FLORES OU FOLHAS (cliente 01/12/2026: das estampas de tartaruga
+  entre flores, "só compro se for esse daqui", mostrando a da REF 4):
+  Se o short tem FLORES (hibiscos, flores tropicais, floral aquarelado) ou FOLHAS/
+  PLANTAS tropicais junto com as tartarugas, o tipo é "outro", com
+  padrao_identificado = "tartaruga com flores" — MESMO que as tartarugas sejam
+  grandes, nítidas e se destaquem. Não importa quem domina a estampa.
+  ÚNICA EXCEÇÃO: a estampa da REF 4 → tartaruga_grande, padrao_identificado =
+  "hibiscos turquesa". Só é ela quando as TRÊS coisas batem:
+    (1) fundo AZUL-MARINHO escuro;
+    (2) flores e folhas TURQUESA/VERDE-ÁGUA (com branco);
+    (3) tartarugas TURQUESA/VERDE-ÁGUA, da mesma cor das flores.
+  Fundo azul-claro, turquesa, verde, branco, rosa ou colorido; flores rosas,
+  vermelhas, laranja, amarelas, azuis ou de várias cores; tartarugas pretas,
+  marinho ou coloridas → NÃO é a REF 4 → "outro" (ver REF 6).
+  Esta regra é SÓ para flores e folhas. NÃO conta como flor: florzinhas MINÚSCULAS
+  dentro do casco (tartaruga preenchida com florzinhas).
+  Tartarugas junto com OUTROS desenhos que não são flores nem folhas (estrela-do-mar,
+  mapa-múndi, peixes, conchas, ondas): se as tartarugas são grandes e se DESTACAM, é
+  tartaruga_grande (REF 5); só é "outro" quando o outro desenho domina e a tartaruga
+  some no meio dele.
 
 INDEFINIDO: fotos insuficientes para classificar (muito borradas, ângulo ruim).
 
@@ -355,6 +380,8 @@ def usuario(titulo: str) -> str:
         f'com REF 1 (gradiente real = multicolor) e REF 2 (azul ciano amassado = '
         f'uniforme, NÃO multicolor). Fundo preto+branco/cinza em pinceladas ou faixas '
         f'= "mesclado". Tartaruga em MOSAICO (azulejinhos) = tipo "outro". '
+        f'Tartaruga com FLORES ou FOLHAS = tipo "outro" (tartaruga com flores), '
+        f'exceto a estampa da REF 4: fundo marinho com hibiscos e tartarugas turquesa. '
         f'Tartaruguinhas de uma cor enfileiradas em losangos = tartaruga_pequena. '
         f'A justificativa deve descrever ESTE item, '
         f'NÃO as referências.'

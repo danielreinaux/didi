@@ -64,6 +64,9 @@ _EXCLUSAO_VILLE = {
     "desbotado": ("cor", "desbotado"),
     "cor_liso_fora_whitelist": ("cor", "liso numa cor que não entra"),
     "liso_fora_do_foco": ("estampa", "liso — fora do foco (só tartaruga)"),
+    "pequena_fora_do_foco": ("estampa", "tartaruga pequena — fora do foco (só a grande)"),
+    "tartaruga_com_flores": ("estampa", "tartaruga com flores (só a de hibiscos turquesa)"),
+    "fundo_multicolor": ("cor", "fundo de várias cores"),
     "fundo_gradiente": ("cor", "fundo degradê"),
     "fundo_mesclado": ("cor", "fundo mesclado (nem preto nem branco)"),
 }

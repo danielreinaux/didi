@@ -144,6 +144,8 @@ export const FLAGS: Record<string, { rotulo: string; forte?: boolean }> = {
   conferir_elastico: { rotulo: "Confira o elástico — de perto, o cós não pareceu ter elástico", forte: true },
   // Ville: a 2ª olhada no bolso ampliado viu tartaruga cortada/grudada no contorno (src/classify/bolso_confere.py)
   conferir_bolso: { rotulo: "Confira o bolso — de perto, a estampa parece não casar no contorno (sinal de falso)", forte: true },
+  // Ville sem etiqueta à vista: a IA não confirmou a marca (src/classify/score_ville.py, 01/12/2026)
+  conferir_marca: { rotulo: "Sem etiqueta à vista — confira se é Vilebrequin", forte: true },
 };
 
 // Conservação que o pipeline da Ville manda no items.json (`conservacao`), ex.:

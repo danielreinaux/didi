@@ -47,7 +47,7 @@ from . import reanalise
 from .score_ville import calcular_score, _tamanho_key
 # Reusa as exclusões de título do Sundek (infantil, não-short) — P2.
 from .prefilter import EXCLUSAO, EXCLUSAO_INFANTIL
-from ..config import IA, VILLE_APP_DESDE, VILLE_LISO_OFERTA
+from ..config import IA, VILLE_APP_DESDE, VILLE_LISO_OFERTA, VILLE_PEQUENA_OFERTA
 # Custo REAL por etapa/modelo (o Ville usa gpt-4o em marca/tartaruga/autenticidade/
 # fecho e mini no resto). Antes o custo era PISO — precificado como se fosse tudo mini.
 from ..utils.cost_tracker import track as _track, dump_json as _dump_cost, reset as _reset_cost, relatorio as _relatorio_cost, PRECOS as _PRECOS
@@ -293,6 +293,11 @@ def _processar_etapas(item: dict, idx: str, total: int) -> tuple[dict, int, int]
         _log(f"{prefix} → {tag_tart} — liso fora do foco, pula atributos")
         return {**item, "marca_check": marca, "tartaruga": tartaruga,
                 "classificacao": {"tipo": "liso", "autenticidade": "indefinido"}}, in_tok, out_tok
+    # Tartaruga pequena fora das ofertas (config.VILLE_PEQUENA_OFERTA, 01/12/2026): idem.
+    if tipo_tart == "tartaruga_pequena" and not VILLE_PEQUENA_OFERTA:
+        _log(f"{prefix} → {tag_tart} — tartaruga pequena fora do foco, pula atributos")
+        return {**item, "marca_check": marca, "tartaruga": tartaruga,
+                "classificacao": {"tipo": "tartaruga_pequena", "autenticidade": "indefinido"}}, in_tok, out_tok
 
     # 4. Autenticidade dedicada (zoom no bolso traseiro — critério central da marca).
     # Pula a chamada de IA quando o short é liso (sem padrão pra continuar no bolso)
@@ -578,12 +583,15 @@ def main() -> None:
         if acertar_gravado(x):
             x["score"] = calcular_score(x)
             mudou = True
-        # Liso aprovado antes de sair das ofertas (config.VILLE_LISO_OFERTA): refaz o score, que
-        # agora descarta — senão ficaria no app, porque este passe só calcula quem não tem score.
-        elif (not VILLE_LISO_OFERTA and (x.get("classificacao") or {}).get("tipo") == "liso"
-              and (x.get("score") or {}).get("decisao") in ("compravel", "medio")):
-            x["score"] = calcular_score(x)
-            mudou = True
+        # Quem está no app (comprável ou médio) refaz o score a cada rodada: quando uma regra muda
+        # (liso fora em 18/11/2026; tartaruga pequena e fundo multicolor fora, marca sem etiqueta
+        # como médio em 01/12/2026), o aprovado antes da mudança sai do app ou ganha o aviso — este
+        # passe só calculava quem não tinha score. O score é conta pura, sem IA.
+        elif (x.get("score") or {}).get("decisao") in ("compravel", "medio"):
+            novo = calcular_score(x)
+            if novo != x["score"]:
+                x["score"] = novo
+                mudou = True
     # 2ª olhada do bolso nos aprovados "original" (classify/bolso_confere.py, 20/11/2026): recortes
     # por borda, exemplos marcados, 3 leituras. 2+ vendo o bolso não casar → suspeito (só aviso).
     alvos = [x for x in out if precisa_conferir_bolso(x)][:BOLSO_CONFERE_MAX_POR_RODADA]
