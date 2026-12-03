@@ -91,12 +91,19 @@ def _euro(txt: str) -> float | None:
 
 
 def ler_cartao(c: dict) -> dict:
-    """Campos do texto alternativo da foto do cartão: "<título>, Marca: X, Estado: Y, Tamaño: Z,
-    12.00 €, 13.30 €" (título pode ter vírgula; os rótulos não). Preço vem do texto do cartão."""
+    """Campos do texto alternativo da foto do cartão: "<título>, marca: X, estado: Y, tamaño: Z,
+    12.00 €, 13.30 €" (título pode ter vírgula; os rótulos não). Preço vem do texto do cartão.
+    Rótulo sem diferença de maiúscula: até 02/12/2026 ~10h55 BRT o Vinted escrevia "Marca:" e
+    depois passou a "marca:" (a sombra recusou tudo por "marca None" até a correção). Vale a
+    última ocorrência, porque o título vem antes e pode ter "marca: ..." no meio."""
     alt = c.get("alt") or ""
-    campo = lambda rot: (m.group(1).strip() if (m := re.search(rf"\b{rot}:\s*([^,]+)", alt)) else None)  # noqa: E731
-    return {"marca": campo("Marca"), "estado": campo("Estado"),
-            "talla": campo("Tamaño") or campo("Talla") or campo("Size"),
+
+    def campo(rot: str) -> str | None:
+        achados = re.findall(rf"\b{rot}:\s*([^,]+)", alt, re.I)
+        return achados[-1].strip() if achados else None
+
+    return {"marca": campo("marca"), "estado": campo("estado"),
+            "talla": campo("tamaño") or campo("talla") or campo("size"),
             "preco": _euro(c.get("preco") or "")}
 
 
