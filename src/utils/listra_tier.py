@@ -66,6 +66,11 @@ _CORES_LIMAO = ("verde-limão", "verde limão", "verde limao", "verde-limao", "v
                 "verde flúor", "verde neon", "verde lima", "lima")
 _LISTRAS_AZUL = ("azul", "marinho", "navy", "celeste", "turquesa")
 _LISTRAS_OK_LIMAO = _LISTRAS_AZUL + ("branc", "verde")  # "verde" = o próprio corpo lido como faixa
+# Laranja neon/fluo: mesmo resgate (Daniel, 02/12/2026, print do 11030062690 — laranja neon
+# com a listra clássica marinho/azul-claro/branca: "esse cara tem que passar"). Laranja
+# comum já é "ok" no agente de cor; aqui só entra o laranja que ele deu "ruim" (neon).
+_CORES_LARANJA_NEON = ("laranja",)
+_LISTRAS_OK_LARANJA = _LISTRAS_AZUL + ("branc", "laranja")  # "laranja" = o próprio corpo
 
 # Listra DOURADA ou BEGE: o cliente diz que "geralmente são ruins" (prata é ok) —
 # rebaixa a cor para no máximo "ok" (pontua pouco, só passa com preço bom). Não exclui:
@@ -81,12 +86,15 @@ _TIERS_ACIMA_DE_OK = ("boa", "muito_boa", "maravilhoso")
 def limao_salvavel(cor_short: str) -> bool:
     """Cor ruim que ainda pode ser salva pela listra (o run.py NÃO pula a listra)."""
     c = (cor_short or "").lower()
-    return any(k in c for k in _CORES_LIMAO)
+    return any(k in c for k in _CORES_LIMAO + _CORES_LARANJA_NEON)
 
 
-def _limao_com_listra_azul_branca(listras: list[str]) -> bool:
+def _limao_com_listra_azul_branca(listras: list[str], cor_short: str = "") -> bool:
+    """Listra com azul e só azul/branco (mais a cor do próprio corpo lida como faixa)."""
+    laranja = any(k in (cor_short or "").lower() for k in _CORES_LARANJA_NEON)
+    ok = _LISTRAS_OK_LARANJA if laranja else _LISTRAS_OK_LIMAO
     tem_azul = any(any(k in l for k in _LISTRAS_AZUL) for l in listras)
-    so_neutras = all(any(k in l for k in _LISTRAS_OK_LIMAO) for l in listras)
+    so_neutras = all(any(k in l for k in ok) for l in listras)
     return tem_azul and so_neutras
 
 
@@ -108,12 +116,13 @@ def avaliar_combo(cor_short: str, cores_listras: list[str], tier_cor: str) -> di
             "motivo": "sem listras laterais",
         }
 
-    # Verde-limão + listra azul/branca (só azul/branco) → ok (cliente compra; cs35).
-    if tier_cor == "ruim" and limao_salvavel(cor) and _limao_com_listra_azul_branca(listras):
+    # Verde-limão ou laranja neon + listra azul/branca (só azul/branco) → ok (cliente
+    # compra; cs35 e 11030062690).
+    if tier_cor == "ruim" and limao_salvavel(cor) and _limao_com_listra_azul_branca(listras, cor):
         return {
             "listra_tier": "neutra",  # sem o bônus de "salva": só deixa de excluir
             "tier_final": "ok",
-            "motivo": f"verde-limão com listra azul/branca {listras}: ruim→ok",
+            "motivo": f"{cor} com listra azul/branca {listras}: ruim→ok",
         }
 
     # Listra dourada/bege → cor no máximo "ok" (cliente: geralmente ruins; prata é ok).
