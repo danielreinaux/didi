@@ -6,6 +6,13 @@ name: Despertador (religa as rodadas às 07h)
 # dispara este workflow, que DORME até 07:00 BRT e dispara a 1ª rodada. Um job do GitHub dura
 # no máximo 6 h: quem acorda antes das 07h dispara outro despertador. Repositório público →
 # minutos de Actions grátis (dormir não custa nada).
+#
+# 03/12/2026: a máquina do despertador que dormia de madrugada caiu às 03h07 BRT ("The hosted
+# runner lost communication with the server") e o agendador do GitHub ficou mudo até 08h29
+# (nem o */5 do scrape-cron, nem a reserva das 06h17, nem a do vigia dispararam): 1h30 sem
+# radar. Agora todo despertador que vai dormir deixa um RESERVA na fila (o concurrency abaixo
+# guarda 1 rodando + 1 pendente): se a máquina cair, o reserva começa na hora, dorme o que
+# falta e dispara às 07h. Se nada cair, o reserva roda às 07h, vê a corrente andando e sai.
 on:
   workflow_dispatch:
   schedule:
@@ -43,14 +50,34 @@ jobs:
           EOF
           )
           echo "ação: $ACAO depois de ${ESPERA}s ($(TZ=America/Sao_Paulo date '+%d/%m %H:%M') BRT)"
+          if [ "$ESPERA" -gt 0 ]; then
+            # Reserva na fila para o caso de esta máquina cair enquanto dorme (03/12/2026).
+            gh workflow run despertador.yml --repo "${{ github.repository }}" --ref main \
+              && echo "reserva deixado na fila" || echo "não consegui deixar o reserva na fila"
+          fi
           sleep "$ESPERA"
           # O GitHub às vezes responde HTTP 500 no dispatch (30/10 11:21 a corrente parou assim):
           # tenta de novo por ~2 min antes de desistir.
           disparar() { for i in 1 2 3 4 5 6; do gh workflow run "$@" && return 0; echo "dispatch falhou ($i/6) — de novo em 20 s"; sleep 20; done; return 1; }
+          # Quantas execuções de um workflow ainda não terminaram ou começaram há menos de 10 min
+          # (vazio se não deu para ler: aí dispara mesmo, como antes).
+          andando() { gh run list -R "${{ github.repository }}" --workflow "$1" -L 10 --json status,createdAt \
+            --jq "[.[] | select(.status != \"completed\" or (.createdAt | fromdate) > (now - 600))] | length" 2>/dev/null || true; }
           if [ "$ACAO" = "rodada" ]; then
-            disparar scrape-cron.yml --repo "${{ github.repository }}" --ref main -f automatico=true
+            # Reserva (ou agendamento atrasado) com a corrente já andando: não dispara outra.
+            n=$(andando scrape-cron.yml)
+            if [ -z "$n" ] || [ "$n" = "0" ]; then
+              disparar scrape-cron.yml --repo "${{ github.repository }}" --ref main -f automatico=true
+            else
+              echo "a corrente de rodadas já está andando — nada a disparar"
+            fi
             # O vigia religa a corrente se ela morrer durante o dia (vigia.yml, 09/11/2026).
-            disparar vigia.yml --repo "${{ github.repository }}" --ref main || true
+            n=$(andando vigia.yml)
+            if [ -z "$n" ] || [ "$n" = "0" ]; then
+              disparar vigia.yml --repo "${{ github.repository }}" --ref main || true
+            else
+              echo "o vigia já está de pé"
+            fi
           else
             disparar despertador.yml --repo "${{ github.repository }}" --ref main
           fi
