@@ -1,55 +1,6 @@
 {
- "gerado_em": "2026-12-03T14:03:01.565113-03:00",
+ "gerado_em": "2026-12-03T14:07:36.592615-03:00",
  "rodadas": [
-  {
-   "run_id": "46917362808",
-   "quando": "2026-12-02T12:43:56.583258-03:00",
-   "status": "ok",
-   "custo_brl": 0.01,
-   "custo_usd": 0.002873,
-   "calls": 3,
-   "tok_in": 14175,
-   "tok_out": 576,
-   "novos": 4,
-   "candidatos": 56,
-   "ativos": 7858,
-   "descartados": 7632,
-   "sundek_usd": 0.002873,
-   "ville_usd": 0.0,
-   "etapas": {
-    "sundek:brand": 0.000262,
-    "sundek:orientacao": 0.002612,
-    "sundek:classify_tipo": 0.0
-   },
-   "marcas": [
-    "sundek",
-    "vilebrequin"
-   ],
-   "por_marca": {
-    "sundek": {
-     "custo_brl": 0.01,
-     "custo_usd": 0.002873,
-     "calls": 3,
-     "tok_in": 14175,
-     "tok_out": 576,
-     "novos": 1,
-     "candidatos": 34,
-     "ativos": 7408,
-     "descartados": 7204
-    },
-    "vilebrequin": {
-     "custo_brl": 0.0,
-     "custo_usd": 0.0,
-     "calls": 0,
-     "tok_in": 0,
-     "tok_out": 0,
-     "novos": 3,
-     "candidatos": 22,
-     "ativos": 450,
-     "descartados": 428
-    }
-   }
-  },
   {
    "run_id": "46918083942",
    "quando": "2026-12-02T12:47:30.957633-03:00",
@@ -9300,6 +9251,68 @@
      "novos": 4,
      "candidatos": 12,
      "ativos": 388,
+     "descartados": 376
+    }
+   }
+  },
+  {
+   "run_id": "47157796157",
+   "quando": "2026-12-03T14:07:29.512098-03:00",
+   "status": "ok",
+   "custo_brl": 0.1,
+   "custo_usd": 0.019021,
+   "calls": 22,
+   "tok_in": 128285,
+   "tok_out": 6143,
+   "novos": 13,
+   "candidatos": 46,
+   "ativos": 7831,
+   "descartados": 7614,
+   "sundek_usd": 0.003602,
+   "ville_usd": 0.015419,
+   "etapas": {
+    "sundek:brand": 0.000265,
+    "sundek:orientacao": 0.002609,
+    "sundek:classify_tipo": 0.0,
+    "sundek:color": 0.0,
+    "sundek:listra": 0.000727,
+    "sundek:elastico": 0.0,
+    "ville:marca": 0.0,
+    "ville:orientacao": 0.00338,
+    "ville:tartaruga": 0.0,
+    "ville:autenticidade": 0.0,
+    "ville:cor": 0.0,
+    "ville:etiqueta": 8.6e-05,
+    "ville:cordao": 0.003294,
+    "ville:fecho": 0.003065,
+    "ville:estado": 0.005595,
+    "ville:bolso_confere": 0.0
+   },
+   "marcas": [
+    "sundek",
+    "vilebrequin"
+   ],
+   "por_marca": {
+    "sundek": {
+     "custo_brl": 0.02,
+     "custo_usd": 0.003602,
+     "calls": 6,
+     "tok_in": 32808,
+     "tok_out": 1586,
+     "novos": 8,
+     "candidatos": 33,
+     "ativos": 7442,
+     "descartados": 7238
+    },
+    "vilebrequin": {
+     "custo_brl": 0.08,
+     "custo_usd": 0.015419,
+     "calls": 16,
+     "tok_in": 95477,
+     "tok_out": 4557,
+     "novos": 5,
+     "candidatos": 13,
+     "ativos": 389,
      "descartados": 376
     }
    }
