@@ -117,8 +117,12 @@ def avaliar_combo(cor_short: str, cores_listras: list[str], tier_cor: str) -> di
         }
 
     # Verde-limão ou laranja neon + listra azul/branca (só azul/branco) → ok (cliente
-    # compra; cs35 e 11030062690).
+    # compra; cs35 e 11030062690). O laranja neon vale como laranja comum (Daniel,
+    # 02/12/2026: "compravel"): com a listra neutra sobe como o laranja "ok" (→ boa).
     if tier_cor == "ruim" and limao_salvavel(cor) and _limao_com_listra_azul_branca(listras, cor):
+        if any(k in cor for k in _CORES_LARANJA_NEON):
+            r = avaliar_combo("laranja", listras, "ok")
+            return {**r, "motivo": f"{cor} (neon) com listra azul/branca {listras}: como laranja comum → {r['tier_final']}"}
         return {
             "listra_tier": "neutra",  # sem o bônus de "salva": só deixa de excluir
             "tier_final": "ok",
