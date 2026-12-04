@@ -1,51 +1,6 @@
 {
- "gerado_em": "2026-12-04T05:11:35.510480-03:00",
+ "gerado_em": "2026-12-04T07:04:43.606389-03:00",
  "rodadas": [
-  {
-   "run_id": "46977249906",
-   "quando": "2026-12-02T18:47:14.581050-03:00",
-   "status": "ok",
-   "custo_brl": 0.0,
-   "custo_usd": 0.0,
-   "calls": 0,
-   "tok_in": 0,
-   "tok_out": 0,
-   "novos": 5,
-   "candidatos": 47,
-   "ativos": 7859,
-   "descartados": 7642,
-   "sundek_usd": 0.0,
-   "ville_usd": 0.0,
-   "etapas": {},
-   "marcas": [
-    "sundek",
-    "vilebrequin"
-   ],
-   "por_marca": {
-    "sundek": {
-     "custo_brl": 0.0,
-     "custo_usd": 0.0,
-     "calls": 0,
-     "tok_in": 0,
-     "tok_out": 0,
-     "novos": 2,
-     "candidatos": 33,
-     "ativos": 7407,
-     "descartados": 7204
-    },
-    "vilebrequin": {
-     "custo_brl": 0.0,
-     "custo_usd": 0.0,
-     "calls": 0,
-     "tok_in": 0,
-     "tok_out": 0,
-     "novos": 3,
-     "candidatos": 14,
-     "ativos": 452,
-     "descartados": 438
-    }
-   }
-  },
   {
    "run_id": "46978027796",
    "quando": "2026-12-02T18:50:52.945920-03:00",
@@ -9393,6 +9348,61 @@
      "candidatos": 9,
      "ativos": 367,
      "descartados": 358
+    }
+   }
+  },
+  {
+   "run_id": "47311740980",
+   "quando": "2026-12-04T07:04:38.776927-03:00",
+   "status": "ok",
+   "custo_brl": 0.04,
+   "custo_usd": 0.007493,
+   "calls": 13,
+   "tok_in": 62742,
+   "tok_out": 2453,
+   "novos": 7,
+   "candidatos": 43,
+   "ativos": 7827,
+   "descartados": 7614,
+   "sundek_usd": 0.006448,
+   "ville_usd": 0.001045,
+   "etapas": {
+    "sundek:brand": 0.00054,
+    "sundek:orientacao": 0.005237,
+    "sundek:classify_tipo": 0.0,
+    "sundek:color": 0.0,
+    "sundek:listra": 0.000671,
+    "sundek:elastico": 0.0,
+    "ville:marca": 0.0,
+    "ville:orientacao": 0.001045,
+    "ville:tartaruga": 0.0
+   },
+   "marcas": [
+    "sundek",
+    "vilebrequin"
+   ],
+   "por_marca": {
+    "sundek": {
+     "custo_brl": 0.03,
+     "custo_usd": 0.006448,
+     "calls": 10,
+     "tok_in": 53594,
+     "tok_out": 2096,
+     "novos": 6,
+     "candidatos": 34,
+     "ativos": 7459,
+     "descartados": 7255
+    },
+    "vilebrequin": {
+     "custo_brl": 0.01,
+     "custo_usd": 0.001045,
+     "calls": 3,
+     "tok_in": 9148,
+     "tok_out": 357,
+     "novos": 1,
+     "candidatos": 9,
+     "ativos": 368,
+     "descartados": 359
     }
    }
   }
