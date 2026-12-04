@@ -30,7 +30,7 @@ def _ref_data_url(nome: str) -> str:
 
 
 def referencias_few_shot() -> list[dict]:
-    """6 exemplos de calibração:
+    """8 exemplos de calibração:
     - REF 1 POSITIVO fundo (gradiente azul→laranja → multicolor/gradiente)
     - REF 2 CONTRA-EXEMPLO fundo (azul ciano amassado → uniforme, NÃO multicolor)
     - REF 3 CONTRA-EXEMPLO animal (camaleões coloridos → tipo "outro", NÃO tartaruga)
@@ -39,15 +39,20 @@ def referencias_few_shot() -> list[dict]:
     - REF 5 EXCEÇÃO (tartaruga + estrela-do-mar → tartaruga_grande, compra)
     - REF 6 CONTRA-EXEMPLO (tartarugas marinho entre flores rosas em fundo turquesa → outro;
       anúncio 10918683326, que foi por e-mail como comprável em 22/11/2026)
+    - REF 7 LIMITE de tamanho (cv01 do gabarito: o MENOR tamanho que o cliente conta como grande —
+      "essas tartarugas são médias, mas pode considerar desse tamanho pra cima como grande")
+    - REF 8 CONTRA-EXEMPLO de tamanho (11054297014: tartaruguinhas coloridas miúdas e densas →
+      pequena; cliente 03/12/2026, sobre ela e o 11073865163: "não é tartaruga grande")
     """
     return [
         {
             "type": "text",
             "text": (
                 "════════ EXEMPLOS DE CALIBRAÇÃO (NÃO são o item a classificar) ════════\n"
-                "Você verá 6 fotos de REFERÊNCIA: REF 1 e 2 calibram o campo "
+                "Você verá 8 fotos de REFERÊNCIA: REF 1 e 2 calibram o campo "
                 "fundo_padrao, REF 3 calibra a detecção de ANIMAL (tartaruga × parecidos), "
-                "REF 4 a 6 calibram tartaruga com flores e com estrela-do-mar. "
+                "REF 4 a 6 calibram tartaruga com flores e com estrela-do-mar, "
+                "REF 7 e 8 calibram o TAMANHO da tartaruga (grande × pequena). "
                 "ATENÇÃO: estas fotos NÃO são o item que você vai classificar. NUNCA "
                 "descreva estas imagens no campo justificativa — a justificativa deve "
                 "descrever APENAS o ITEM real que vem DEPOIS das referências."
@@ -164,6 +169,41 @@ def referencias_few_shot() -> list[dict]:
         {
             "type": "text",
             "text": (
+                "[REF 7 — LIMITE DE TAMANHO: tipo = \"tartaruga_grande\"] Short preto com "
+                "tartarugas coloridas. É o MENOR tamanho que o cliente conta como grande: "
+                "\"essas tartarugas são médias, mas pode considerar desse tamanho pra cima como "
+                "grande\". Repare na ESCALA: cada tartaruga ocupa uma boa fração da largura da "
+                "perna (cabem só umas 4 lado a lado numa perna). Do tamanho destas ou MAIORES → "
+                "tartaruga_grande."
+            ),
+        },
+        {
+            "type": "image_url",
+            "image_url": {
+                "url": _ref_data_url("tamanho_limite_grande_cv01.jpg"),
+                "detail": "low",
+            },
+        },
+        {
+            "type": "text",
+            "text": (
+                "[REF 8 — CONTRA-EXEMPLO DE TAMANHO: tipo = \"tartaruga_pequena\"] Short azul "
+                "com tartaruguinhas coloridas MIÚDAS e numerosas (8 ou mais lado a lado numa "
+                "perna). Dá para reconhecer cada tartaruga, mas elas têm mais ou menos METADE "
+                "do tamanho das da REF 7. O cliente: \"não é tartaruga grande\" → "
+                "tartaruga_pequena."
+            ),
+        },
+        {
+            "type": "image_url",
+            "image_url": {
+                "url": _ref_data_url("tamanho_pequena_11054297014.jpg"),
+                "detail": "low",
+            },
+        },
+        {
+            "type": "text",
+            "text": (
                 "════════ FIM DAS REFERÊNCIAS — agora vem o ITEM a classificar ════════"
             ),
         },
@@ -178,17 +218,20 @@ O PADRÃO MAIS VALORIZADO É A TARTARUGA GRANDE. Preste atenção na escala.
 
 CATEGORIAS:
 
-TARTARUGA_GRANDE: o padrão CLÁSSICO da Vilebrequin ("Ronde des Tortues"), o mais
-  valorizado — e de LONGE o mais comum nos shorts de tartaruga.
-  O QUE DECIDE é a LEGIBILIDADE, não o tamanho absoluto: é tartaruga_grande
-  sempre que você CONSEGUE VER cada tartaruga como um motivo INDIVIDUAL e
-  reconhecível — dá pra distinguir casco, cabeça e patas de cada uma a olho nu.
-  Pode haver MUITAS tartarugas repetidas pelo tecido; o que importa é que cada
-  uma é um DESENHO DISTINTO e visível, não uma manchinha. Cobre tamanhos MÉDIO
-  a GRANDE.
-  ⚠️ NÃO exija que a tartaruga seja gigante nem que ocupe uma fração grande da
-  perna. Tartaruga de tamanho MÉDIO, claramente identificável e repetida, é
-  tartaruga_grande. (Erro comum: encolher tartarugas médias/nítidas pra "pequena".)
+TARTARUGA_GRANDE: tartarugas GRANDES ou MÉDIAS-GRANDES espalhadas pelo tecido — o
+  padrão mais valorizado.
+  O QUE DECIDE é o TAMANHO de cada tartaruga EM RELAÇÃO AO SHORT, comparado com a
+  REF 7 (LIMITE): o cliente marcou aquele tamanho como o MENOR que ainda conta como
+  grande ("desse tamanho pra cima"). Do tamanho da REF 7 ou MAIORES → tartaruga_grande.
+  COMO MEDIR: numa foto do short inteiro (frente ou costas), conte quantas
+  tartarugas cabem LADO A LADO na largura de UMA perna (da costura de fora até o
+  gancho). Na REF 7 cabem umas 4. Até ~6 → grande. Tartarugas do tamanho da REF 7,
+  MAIORES ou só UM POUCO menores → grande.
+  ⚠️ NÃO exija tartaruga gigante: as médias do tamanho da REF 7 são grandes. Mas
+  conseguir RECONHECER cada tartaruga NÃO basta: tartaruga nítida e MIÚDA é pequena.
+  ⚠️ Tartaruga TOM SOBRE TOM, aveludada ou de BAIXO CONTRASTE (mesma cor do tecido,
+  amarelo claro sobre branco): meça pelo CONTORNO de cada tartaruga — o baixo
+  contraste dá impressão de textura miúda, mas o desenho costuma ser médio/grande.
   ANTES de marcar tartaruga (de qualquer tamanho), CONFIRME a anatomia:
     • CASCO oval/redondo (carapaça) ocupando o centro do corpo;
     • cabeça PEQUENA saindo de um lado do casco;
@@ -197,12 +240,15 @@ TARTARUGA_GRANDE: o padrão CLÁSSICO da Vilebrequin ("Ronde des Tortues"), o ma
   Inclui: tartarugas de uma cor só, de várias cores ("mistas"), holográficas,
   degrade, prateadas, douradas — desde que dê pra RECONHECER cada tartaruga.
 
-TARTARUGA_PEQUENA: SÓ o caso do MICRO-PRINT — tartarugas MINÚSCULAS e MUITO
-  densas, tão pequenas que o tecido lê como uma TEXTURA salpicada/pontilhada e
-  você MAL distingue uma tartaruga da outra a olho nu (à distância parece um
-  padrãozinho de pontinhos, não tartarugas). É um caso RARO e menos valorizado.
-  ⚠️ Se você consegue VER e CONTAR tartarugas individuais com clareza, NÃO é
-  pequena — é tartaruga_grande. Na MENOR dúvida entre grande e pequena → GRANDE.
+TARTARUGA_PEQUENA: tartarugas CLARAMENTE menores que as da REF 7 — mais ou menos
+  METADE do tamanho delas ou menos, miúdas e numerosas, 7 ou mais lado a lado na
+  largura de uma perna — MESMO que dê para ver cada tartaruga com nitidez (REF 8;
+  cliente 03/12/2026: "não é tartaruga grande"). Inclui o micro-print salpicado,
+  onde as tartarugas viram pontinhos.
+  Tartarugas de TAMANHOS MISTURADOS: julgue pelo tamanho da MAIORIA. Se a maioria
+  é miúda e só umas poucas são maiores → pequena.
+  Na dúvida (tamanho parecido com o da REF 7, ou só um pouco menor) → grande. Só
+  marque pequena quando forem CLARAMENTE menores, como na REF 8.
   EXCEÇÃO — TARTARUGUINHAS EM GRADE GEOMÉTRICA (cliente 10/11/2026: "essa tartaruga não é
   média"): tartarugas PEQUENAS, todas iguais e de UMA cor só, ENFILEIRADAS formando um
   desenho geométrico regular — losangos/diamantes ou treliça em diagonal, com "buracos"
@@ -218,7 +264,8 @@ LISO: short sem estampa, em cor sólida. Pode ter:
     short de cor lisa, sem outras tartarugas espalhadas pelo tecido. É "liso" (o dono:
     "tem só uma tartaruga grande, mas o padrão é liso"); padrao_identificado =
     "tartaruga localizada". Se há VÁRIAS tartarugas espalhadas pelo tecido (grandes,
-    médias ou até tom sobre tom), NÃO é isto: é tartaruga_grande.
+    médias ou até tom sobre tom), NÃO é isto: é tartaruga (grande ou pequena, pelo
+    tamanho em relação à REF 7).
   - detalhe de fita ou cordão colorido na cintura
   O corpo do tecido não tem padrão repetido.
 
@@ -360,6 +407,7 @@ Responda APENAS com JSON válido:
   "cor_principal": "<cor>",
   "fundo_padrao": "uniforme" | "multicolor" | "gradiente" | "mesclado" | "indefinido",
   "tartaruga_variedade": "<descrição ou null>",
+  "tartarugas_na_largura": <quantas tartarugas cabem lado a lado na largura de UMA perna, ou null>,
   "padrao_identificado": "<nome do padrão se tipo=outro (ou o caso especial indicado acima), senão null>",
   "aparencia": "ok" | "desbotado" | "indefinido",
   "justificativa": "<frase curta DESCREVENDO O ITEM REAL, não as referências>",
@@ -371,10 +419,12 @@ def usuario(titulo: str) -> str:
     return (
         f'AGORA é o ITEM REAL a classificar (as fotos abaixo). Título: "{titulo}". '
         f'Classifique o padrão de estampa deste item. '
-        f'TAMANHO da tartaruga: se dá pra ver e reconhecer cada tartaruga '
-        f'individualmente (mesmo médias/repetidas), é tartaruga_grande. Só marque '
-        f'tartaruga_pequena no MICRO-PRINT salpicado, onde as tartarugas viram '
-        f'pontinhos indistinguíveis. Na dúvida entre grande e pequena → grande. '
+        f'TAMANHO da tartaruga: compare com a REF 7 (limite). Do tamanho dela, '
+        f'maiores ou só um pouco menores (até ~6 lado a lado numa perna) = '
+        f'tartaruga_grande. CLARAMENTE menores, mais ou menos metade do tamanho, '
+        f'miúdas e numerosas (7 ou mais lado a lado numa perna, como a REF 8) = '
+        f'tartaruga_pequena, mesmo que dê para ver cada uma. Tom sobre tom ou baixo '
+        f'contraste: meça pelo contorno da tartaruga. Na dúvida → grande. '
         f'ATENÇÃO ao campo "fundo_padrao": olhe apenas o FUNDO (corpo do tecido), '
         f'ignorando as tartarugas, amassados, sombras e reflexos de luz. Compare '
         f'com REF 1 (gradiente real = multicolor) e REF 2 (azul ciano amassado = '
