@@ -10,18 +10,30 @@ import { Archive, ArrowLeft } from "lucide-react";
 
 type Filtro = "todos" | "compravel" | "medio" | "nao_votados";
 type Ordem = "recentes" | "melhores";
+// Marca na lista principal: as duas juntas (padrão) ou só uma. Pedido do cliente em 29/11/2026:
+// "o padrão continua tudo junto, mas eu poderia ver só um ou só outro".
+type MarcaFiltro = "todas" | Loja;
+
+// A marca escolhida vale enquanto o app está aberto (ir a outra tela e voltar mantém). Ao abrir
+// o app de novo, volta para as duas, para nenhuma oferta passar despercebida.
+let marcaAberta: MarcaFiltro = "todas";
+function lembrarMarca(m: MarcaFiltro) {
+  marcaAberta = m;
+}
 
 // De quanto em quanto tempo a página confere se a lista mudou (o robô roda a cada ~5 min).
 const CHECAR_MS = 60_000;
 
-// A lista principal mostra Sundek e Ville juntas (12/11/2026); o card diz de qual marca é.
-// A visão "Arquivadas" continua por marca, com um seletor próprio (o do AppShell some nesta tela).
+// A lista principal mostra Sundek e Ville juntas (12/11/2026); o card diz de qual marca é, e um
+// seletor da página (04/12/2026) deixa ver só uma. A visão "Arquivadas" continua por marca, com o
+// seletor Sundek | Ville dela (o do AppShell some nesta tela).
 
 export default function Home() {
   const [items, setItems] = useState<Item[]>([]);
   const [reacoes, setReacoes] = useState<Record<string, Reaction>>({});
   const [obs, setObs] = useState<Record<string, string>>({});
   const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [marca, setMarca] = useState<MarcaFiltro>(() => marcaAberta);
   const loja = useLoja();
   // Ids arquivados (global, vindos do Redis) e se estamos na visão de arquivados.
   const [arquivados, setArquivados] = useState<Set<string>>(new Set());
@@ -71,6 +83,8 @@ export default function Home() {
             // arquivadas (que é por marca) abre já na marca certa.
             escolherLoja(lojaDaMarca(alvo.marca));
             setFiltro("todos");
+            lembrarMarca("todas");
+            setMarca("todas");
             setDestaqueId(id);
           } else {
             setAvisoLink("Esse anúncio já saiu da lista (vendido, apagado ou não passa mais nos critérios).");
@@ -133,6 +147,11 @@ export default function Home() {
       document.removeEventListener("visibilitychange", aoVoltar);
     };
   }, [carregarItens, checarAtualizacao]);
+
+  function mudarMarca(m: MarcaFiltro) {
+    lembrarMarca(m);
+    setMarca(m);
+  }
 
   function mudarOrdem(o: Ordem) {
     setOrdem(o);
@@ -204,18 +223,28 @@ export default function Home() {
 
   const itensLoja = verArquivados
     ? items.filter((i) => arquivados.has(i.id) && lojaDaMarca(i.marca) === loja)
-    : naoArquivados;
+    : naoArquivados.filter((i) => marca === "todas" || lojaDaMarca(i.marca) === marca);
 
   const compraveis = itensLoja.filter((i) => i.decisao === "compravel").length;
   const barganhas = itensLoja.filter((i) => i.decisao === "medio").length;
   const votados = itensLoja.filter((i) => reacoes[i.id]).length;
 
-  const filtrados = itensLoja.filter((i) => {
+  const passaFiltro = (i: Item) => {
     if (filtro === "compravel") return i.decisao === "compravel";
     if (filtro === "medio") return i.decisao === "medio";
     if (filtro === "nao_votados") return !reacoes[i.id];
     return true;
-  });
+  };
+  const filtrados = itensLoja.filter(passaFiltro);
+
+  // Número de cada opção do seletor de marca = quantos cards ela mostra com o filtro de baixo
+  // (com "Compráveis" ligado, conta só os compráveis de cada marca).
+  const nPorMarca: Record<MarcaFiltro, number> = { todas: 0, sundek: 0, ville: 0 };
+  for (const i of naoArquivados) {
+    if (!passaFiltro(i)) continue;
+    nPorMarca.todas++;
+    nPorMarca[lojaDaMarca(i.marca)]++;
+  }
   // "Mais recentes": publicação no Vinted (senão, entrada na lista). "Melhores": a ordem do
   // items.json (comprável primeiro, depois a nota).
   if (ordem === "recentes") {
@@ -251,6 +280,7 @@ export default function Home() {
   function verChegaram() {
     mudarOrdem("recentes");
     setFiltro("todos");
+    mudarMarca("todas");
     setVerArquivados(false);
     setChegaram([]);
     mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
@@ -264,15 +294,18 @@ export default function Home() {
   ];
 
   // Frase de resumo no topo (o que importa: quanto tem pra comprar agora).
+  const nomeMarca = marca === "todas" ? null : LOJA_META[marca].nome;
   const resumo = verArquivados
     ? itensLoja.length === 0
       ? `Nada arquivado da ${nomeLoja}.`
       : `${itensLoja.length} ${itensLoja.length === 1 ? "anúncio arquivado" : "anúncios arquivados"} da ${nomeLoja}. Desarquive para trazer de volta à lista.`
     : itensLoja.length === 0
-      ? "Nenhuma oferta à venda agora. Quando o robô achar uma, ela aparece aqui."
+      ? `Nenhuma oferta${nomeMarca ? ` da ${nomeMarca}` : ""} à venda agora. Quando o robô achar uma, ela aparece aqui.`
       : `${compraveis} ${compraveis === 1 ? "comprável" : "compráveis"} e ${barganhas} ${
           barganhas === 1 ? "barganha" : "barganhas"
-        } à venda agora, somando Sundek e Ville. Você avaliou ${votados} de ${itensLoja.length}.`;
+        } ${nomeMarca ? `da ${nomeMarca} à venda agora` : "à venda agora, somando Sundek e Ville"}. Você avaliou ${votados} de ${
+          itensLoja.length
+        }.`;
 
   return (
     <div ref={mainRef} className="h-full overflow-y-auto">
@@ -286,7 +319,11 @@ export default function Home() {
               <p className="mt-2 text-[15px] text-ink-2 max-w-[60ch]">{resumo}</p>
             </div>
             <button
-              onClick={() => setVerArquivados((v) => !v)}
+              onClick={() => {
+                // Abre as arquivadas na marca que está sendo vista (com "As duas", fica a última escolhida lá).
+                if (!verArquivados && marca !== "todas") escolherLoja(marca);
+                setVerArquivados((v) => !v);
+              }}
               aria-pressed={verArquivados}
               aria-label={verArquivados ? "Voltar às ofertas" : `Arquivadas (${nArquivados})`}
               className="flex-none h-9 px-2.5 sm:px-3 inline-flex items-center gap-2 rounded-lg text-sm bg-surface border border-line text-ink-2 hover:text-ink hover:border-line-strong transition-colors"
@@ -323,12 +360,34 @@ export default function Home() {
             </div>
           )}
 
+          {/* Lista principal: as duas marcas (padrão) ou só uma. */}
+          {!verArquivados && (
+            <div role="group" aria-label="Marca das ofertas" className="mt-4 flex w-fit p-1 rounded-lg bg-sunken">
+              {(["todas", ...LOJAS] as MarcaFiltro[]).map((m) => {
+                const on = marca === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => mudarMarca(m)}
+                    aria-pressed={on}
+                    translate="no"
+                    className={`h-8 px-3 inline-flex items-center gap-1.5 rounded-md text-sm font-medium transition-colors ${
+                      on ? SEGMENTED_ACTIVE : SEGMENTED_INACTIVE
+                    }`}
+                  >
+                    {m === "todas" ? "As duas" : LOJA_META[m].nome}
+                    <span className="num text-xs text-ink-3">{nPorMarca[m]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Filtros: fixos no topo ao rolar (o deep link desconta a altura deles). */}
           <div
             ref={headerRef}
-            className={`sticky top-0 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-canvas/95 backdrop-blur-sm flex items-center gap-2 ${
-              verArquivados ? "mt-1" : "mt-5"
-            }`}
+            className="sticky top-0 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 mt-1 bg-canvas/95 backdrop-blur-sm flex items-center gap-2"
           >
             <div className="flex-1 min-w-0 flex gap-1.5 overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Filtrar ofertas">
               {FILTROS.map(({ f, label, n }) => (
