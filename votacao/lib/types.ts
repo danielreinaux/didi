@@ -19,7 +19,7 @@ export interface Item {
   teto?: number;
   destaques: string[];
   flags?: string[]; // avisos (ex: verificar_autenticidade, rever_fotos, mancha) — Ville; rótulos em lib/marca.ts
-  ville?: AtributosVille; // ficha da Ville (padrão, cor e faixa, cordão, fecho, autenticidade, etiqueta)
+  ville?: AtributosVille; // ficha da Ville (padrão, cor e faixa, cordão, fecho, autenticidade, etiqueta da marca)
   conservacao?: Conservacao; // Ville: onde está a mancha (completa o aviso "mancha")
   por_que?: string;
   evidencias?: { listra?: string; bolso?: string; elastico?: string };

@@ -179,7 +179,10 @@ export interface AtributosVille {
   cordao?: string;        // branco | cinza | colorido | sem_cordao | indefinido
   fecho?: string;         // cordao | elastico | botao | fivela | velcro | indefinido
   autenticidade?: string; // original | suspeito | sem_foto_bolso | indefinido | falso
-  etiqueta?: boolean;
+  // Etiqueta DA MARCA (a costurada no cós) à vista nas fotos. Até 04/12/2026 vinha aqui `etiqueta`,
+  // que era a etiqueta de PAPEL de peça nova: o card dizia "Sem etiqueta" em todo usado, até nos
+  // compráveis, e parecia contrariar a regra do cliente ("sem etiqueta visível" → barganha).
+  etiqueta_marca?: boolean;
 }
 
 export type Tom = "bom" | "neutro" | "alerta" | "ruim";
@@ -273,12 +276,12 @@ export function fichaVille(a: AtributosVille | undefined | null): CampoFicha[] {
       tom: x?.tom ?? "neutro",
     });
   }
-  if (typeof a.etiqueta === "boolean") {
+  if (typeof a.etiqueta_marca === "boolean") {
     out.push({
-      chave: "etiqueta",
-      rotulo: "Etiqueta",
-      valor: a.etiqueta ? "Com etiqueta" : "Sem etiqueta",
-      tom: a.etiqueta ? "bom" : "neutro",
+      chave: "etiqueta_marca",
+      rotulo: "Etiqueta da marca",
+      valor: a.etiqueta_marca ? "À vista" : "Não aparece",
+      tom: a.etiqueta_marca ? "bom" : "alerta",
     });
   }
   return out;

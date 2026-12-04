@@ -80,10 +80,12 @@ def _destaques(it: dict) -> list[str]:
             d.append(f"cor {cor_nome} ({bucket})")
         elif cor_nome:
             d.append(f"cor {cor_nome}")
-        if (auth.get("autenticidade") or cl.get("autenticidade")) == "original":
+        # O bolso que "não casa" na 2ª olhada é suspeito (barganha com aviso): o e-mail mostrava
+        # "✓ Autêntico (bolso)" logo acima de "Confira o bolso" (11054297014, 03/12/2026).
+        if (auth.get("autenticidade") or cl.get("autenticidade")) == "original" and not bolso_nao_casa(it):
             d.append("autêntico (bolso)")
-        if et.get("tem_etiqueta") is True:
-            d.append("etiqueta")
+        if _etiqueta_papel(it):
+            d.append("nova, com etiqueta de papel")
         return d
 
     # ---- Sundek (comportamento original) ----
@@ -105,14 +107,20 @@ def _destaques(it: dict) -> list[str]:
 
 def _atributos_ville(it: dict) -> dict:
     """Ficha da Ville pro card do app (só exibição — as regras ficam em classify/score_ville.py):
-    padrão, cor e faixa de cor, fundo, cordão, fecho, autenticidade e etiqueta. Só o que veio."""
+    padrão, cor e faixa de cor, fundo, cordão, fecho, autenticidade e etiqueta da marca. Só o que veio.
+
+    "Etiqueta" no card é a DA MARCA (a costurada no cós, que mostra que é Vilebrequin), lida na
+    checagem de marca. Até 04/12/2026 o card mostrava a etiqueta de PAPEL (peça nova) com o rótulo
+    só "Etiqueta": todo usado aparecia "Sem etiqueta", inclusive comprável, e parecia furar a regra
+    do cliente de 01/12 ("sem etiqueta visível" → barganha), que é sobre a etiqueta da marca. A
+    etiqueta de papel continua valendo +5 no score e aparece no estado do anúncio e nos destaques."""
     cl = it.get("classificacao") or {}
     tart = it.get("tartaruga") if isinstance(it.get("tartaruga"), dict) else {}
     cor = it.get("cor") if isinstance(it.get("cor"), dict) else {}
     auth = it.get("autenticidade") if isinstance(it.get("autenticidade"), dict) else {}
     cordao = it.get("cordao") if isinstance(it.get("cordao"), dict) else {}
     fecho = it.get("fecho") if isinstance(it.get("fecho"), dict) else {}
-    et = it.get("etiqueta") if isinstance(it.get("etiqueta"), dict) else {}
+    marca = it.get("marca_check") if isinstance(it.get("marca_check"), dict) else {}
     bd = (it.get("score") or {}).get("breakdown") or {}
     a = {
         "padrao": cl.get("tipo"),
@@ -123,14 +131,15 @@ def _atributos_ville(it: dict) -> dict:
         "cordao": cordao.get("cordao_cor"),
         "fecho": fecho.get("tipo_fechamento"),
         "autenticidade": ("suspeito" if bolso_nao_casa(it) else auth.get("autenticidade") or cl.get("autenticidade")),
-        "etiqueta": et.get("tem_etiqueta") if isinstance(et.get("tem_etiqueta"), bool) else None,
+        # "sim" = etiqueta da marca à vista; "indefinido" = não aparece (vira barganha + "conferir_marca")
+        "etiqueta_marca": {"sim": True, "indefinido": False}.get(marca.get("e_vilebrequin")),
     }
     return {k: v for k, v in a.items() if v not in (None, "")}
 
 
 # Labels por chave de breakdown (cobre Sundek e Ville).
 _PTS_LABEL = {"tier": "cor", "padrao": "padrão", "tamanho": "tam", "elastico": "elástico",
-              "etiqueta": "etiqueta", "condicao": "condição", "listra_bonus": "listra",
+              "etiqueta": "etiq. de papel", "condicao": "condição", "listra_bonus": "listra",
               "autenticidade": "autent.", "cor": "cor", "fundo": "fundo", "preco": "preço"}
 # Ordem de exibição (chaves ausentes são ignoradas).
 _ORDEM = ("tier", "padrao", "cor", "fundo", "tamanho", "elastico", "etiqueta",
@@ -184,6 +193,17 @@ def _uk(it: dict, negociacao: dict) -> dict:
             neg["msg"] = f"{neg['msg']} (no UK: oferta ≈ {neg['oferta_original']})"
     return {"site": "uk", "preco_original": it.get("preco_gbp"), "moeda_original": "GBP",
             "cambio": cambio, "negociacao": neg}
+
+
+def _etiqueta_papel(it: dict) -> bool:
+    """Etiqueta de PAPEL (peça nova): a IA viu na foto OU o anúncio diz "novo com etiqueta".
+    Mesma regra do classify/score_ville._tem_etiqueta (que dá os +5), sem importá-lo."""
+    et = it.get("etiqueta") if isinstance(it.get("etiqueta"), dict) else {}
+    if et.get("tem_etiqueta") is True:
+        return True
+    estado = (it.get("estado") or "").lower()
+    return ("etiqueta" in estado or "etichett" in estado or "tag" in estado) and not (
+        "sin " in estado or "sem " in estado or "without" in estado or "senza" in estado)
 
 
 def bolso_nao_casa(it: dict) -> bool:
