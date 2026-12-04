@@ -1,5 +1,81 @@
 {
-  "por_etapa": {},
-  "duracao_s": 0.3,
-  "itens_processados": 0
+  "por_etapa": {
+    "marca": {
+      "openai/gpt-4o": {
+        "in": 6444,
+        "out": 476,
+        "calls": 7
+      }
+    },
+    "orientacao": {
+      "google/gemini-3.5-flash-lite": {
+        "in": 18317,
+        "out": 1558,
+        "calls": 7
+      }
+    },
+    "tartaruga": {
+      "openai/gpt-4o": {
+        "in": 43229,
+        "out": 833,
+        "calls": 7
+      }
+    },
+    "autenticidade": {
+      "openai/gpt-6.1-sol": {
+        "in": 2536,
+        "out": 140,
+        "calls": 1
+      }
+    },
+    "cor": {
+      "openai/gpt-4o-mini": {
+        "in": 6678,
+        "out": 67,
+        "calls": 1
+      }
+    },
+    "etiqueta": {
+      "qwen/qwen3.7-flash": {
+        "in": 1541,
+        "out": 73,
+        "calls": 1
+      }
+    },
+    "cordao": {
+      "google/gemini-3.5-flash-lite": {
+        "in": 4028,
+        "out": 55,
+        "calls": 1
+      }
+    },
+    "fecho": {
+      "google/gemini-3.5-flash-lite": {
+        "in": 3264,
+        "out": 62,
+        "calls": 1
+      }
+    },
+    "estado": {
+      "anthropic/claude-haiku-5.5": {
+        "in": 6690,
+        "out": 881,
+        "calls": 3
+      },
+      "google/gemini-3.5-flash-lite": {
+        "in": 2732,
+        "out": 46,
+        "calls": 1
+      }
+    },
+    "bolso_confere": {
+      "openai/gpt-6.1-sol": {
+        "in": 13002,
+        "out": 202,
+        "calls": 4
+      }
+    }
+  },
+  "duracao_s": 39.6,
+  "itens_processados": 8
 }
