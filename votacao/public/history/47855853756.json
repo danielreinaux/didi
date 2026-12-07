@@ -1,28 +1,28 @@
 {
- "run_id": "47673548248",
+ "run_id": "47855853756",
  "fonte": "deploy",
- "quando": "2026-12-06T13:35:46.910301-03:00",
+ "quando": "2026-12-07T12:39:50.395751-03:00",
  "commit": {
-  "sundek": "beebbbc98479b52369334c3fea8f8360ef449c11",
-  "ville": "beebbbc98479b52369334c3fea8f8360ef449c11"
+  "sundek": "a0557e02acbe97c5d37fd6dde677f862dc26311b",
+  "ville": "a0557e02acbe97c5d37fd6dde677f862dc26311b"
  },
- "run_url": "https://github.com/danielreinaux/didi/actions/runs/47673548248",
+ "run_url": "https://github.com/danielreinaux/didi/actions/runs/47855853756",
  "status": "ok",
  "jobs": [
   {
-   "name": "sundek",
-   "conclusion": "success",
-   "url": "https://github.com/danielreinaux/didi/actions/runs/47673548248/job/146158013990"
+   "name": "ville",
+   "conclusion": null,
+   "url": "https://github.com/danielreinaux/didi/actions/runs/47855853756/job/146756513364"
   },
   {
-   "name": "ville",
+   "name": "sundek",
    "conclusion": "success",
-   "url": "https://github.com/danielreinaux/didi/actions/runs/47673548248/job/146158014213"
+   "url": "https://github.com/danielreinaux/didi/actions/runs/47855853756/job/146756513886"
   },
   {
    "name": "deploy",
    "conclusion": null,
-   "url": "https://github.com/danielreinaux/didi/actions/runs/47673548248/job/146159352491"
+   "url": "https://github.com/danielreinaux/didi/actions/runs/47855853756/job/146759708405"
   }
  ],
  "marcas": [
@@ -31,38 +31,38 @@
  ],
  "metricas": {
   "sundek": {
-   "acervo_total": 30752,
-   "ativos": 7500,
-   "vendidos": 10366,
-   "removidos": 12886,
-   "candidatos": 34,
+   "acervo_total": 30835,
+   "ativos": 7532,
+   "vendidos": 10382,
+   "removidos": 12921,
+   "candidatos": 35,
    "compraveis": 26,
-   "barganha": 8,
-   "descartados": 7276,
-   "nao_classificados": 126,
+   "barganha": 9,
+   "descartados": 7329,
+   "nao_classificados": 105,
    "por_motivo": {
-    "sem_elastico_cor_fraca": 6698,
-    "nao_short": 1653,
-    "estampado": 1601,
-    "tamanho_XS": 592,
-    "cor_ruim": 554,
-    "tamanho_invalido": 521,
-    "sem_listra_sundek": 356,
-    "bolso_so_logo_colecao_antiga": 296,
-    "logo_grande": 292,
-    "infantil": 250,
-    "tamanho_XXL": 247,
+    "sem_elastico_cor_fraca": 6745,
+    "nao_short": 1665,
+    "estampado": 1604,
+    "tamanho_XS": 595,
+    "cor_ruim": 561,
+    "tamanho_invalido": 529,
+    "sem_listra_sundek": 360,
+    "bolso_so_logo_colecao_antiga": 297,
+    "logo_grande": 293,
+    "infantil": 252,
+    "tamanho_XXL": 248,
     "tecido_brilhoso": 153,
-    "nao_sundek": 138,
-    "tamanho_numerico_30": 110,
-    "listra_na_frente": 110,
-    "fechamento_botao": 94,
+    "nao_sundek": 140,
+    "tamanho_numerico_30": 111,
+    "listra_na_frente": 109,
+    "fechamento_botao": 93,
+    "bicolor": 75,
     "tamanho_numerico_29": 74,
-    "bicolor": 73,
     "desbotado": 72,
-    "fechamento_velcro": 68,
+    "fechamento_velcro": 71,
     "tamanho_numerico_36": 65,
-    "sem_bolso_traseiro": 35,
+    "sem_bolso_traseiro": 36,
     "tamanho_numerico_38": 30,
     "tamanho_numerico_28": 27,
     "piping_nao_e_listra_sundek": 25,
@@ -71,87 +71,130 @@
     "tamanho_numerico_39": 3,
     "tamanho_numerico_25": 1
    },
-   "novos": 4,
-   "custo_usd": 0.0,
-   "custo_brl": 0.0,
-   "tok_in": 0,
-   "tok_out": 0,
-   "calls": 0,
+   "novos": 6,
+   "custo_usd": 0.00156,
+   "custo_brl": 0.01,
+   "tok_in": 27528,
+   "tok_out": 1285,
+   "calls": 7,
    "duracao_s": null,
    "custo_piso": false,
-   "por_etapa": {}
+   "por_etapa": {
+    "brand": {
+     "tok_in": 1853,
+     "tok_out": 72,
+     "calls": 1,
+     "custo_usd": 0.000214
+    },
+    "orientacao": {
+     "tok_in": 1370,
+     "tok_out": 116,
+     "calls": 1,
+     "custo_usd": 0.000701
+    },
+    "classify_tipo": {
+     "tok_in": 6877,
+     "tok_out": 61,
+     "calls": 1,
+     "custo_usd": 0.0
+    },
+    "color": {
+     "tok_in": 6688,
+     "tok_out": 27,
+     "calls": 1,
+     "custo_usd": 0.0
+    },
+    "listra": {
+     "tok_in": 3820,
+     "tok_out": 657,
+     "calls": 1,
+     "custo_usd": 0.000645
+    },
+    "elastico": {
+     "tok_in": 6178,
+     "tok_out": 295,
+     "calls": 1,
+     "custo_usd": 0.0
+    },
+    "velcro_fly": {
+     "tok_in": 742,
+     "tok_out": 57,
+     "calls": 1,
+     "custo_usd": 0.0
+    }
+   }
   },
   "vilebrequin": {
-   "acervo_total": 3915,
-   "ativos": 302,
-   "vendidos": 1343,
-   "removidos": 2270,
-   "candidatos": 7,
-   "compraveis": 3,
-   "barganha": 4,
-   "descartados": 288,
-   "nao_classificados": 7,
+   "acervo_total": 3964,
+   "ativos": 331,
+   "vendidos": 1353,
+   "removidos": 2280,
+   "candidatos": 9,
+   "compraveis": 4,
+   "barganha": 5,
+   "descartados": 322,
+   "nao_classificados": 0,
    "por_motivo": {
-    "nao_short": 109,
-    "padrao_outro_nao_compra": 90,
+    "nao_short": 117,
+    "padrao_outro_nao_compra": 101,
+    "liso_fora_do_foco": 33,
     "nao_ville": 25,
-    "liso_fora_do_foco": 21,
-    "cor_liso_fora_whitelist": 18,
-    "tartaruga_com_flores": 8,
-    "pequena_fora_do_foco": 5,
+    "cor_liso_fora_whitelist": 17,
+    "tartaruga_com_flores": 12,
+    "fundo_multicolor": 7,
     "autenticidade_falsa": 5,
+    "pequena_fora_do_foco": 4,
     "tamanho_invalido": 2,
     "fundo_mesclado": 2,
+    "infantil": 2,
     "fecho_fivela": 1,
     "fundo_gradiente": 1,
     "desbotado": 1,
     "sem_evidencia_produto": 1,
-    "infantil": 1,
-    "fecho_botao": 1,
-    "fundo_multicolor": 1
+    "fecho_botao": 1
    },
-   "novos": 4,
+   "novos": 7,
    "custo_usd": 0.0,
    "custo_brl": 0.0,
    "tok_in": 0,
    "tok_out": 0,
    "calls": 0,
-   "duracao_s": 1.2,
+   "duracao_s": 0.4,
    "custo_piso": false,
    "por_etapa": {}
   },
   "total": {
-   "acervo_total": 34667,
-   "ativos": 7802,
-   "vendidos": 11709,
-   "removidos": 15156,
-   "candidatos": 41,
-   "compraveis": 29,
-   "barganha": 12,
-   "descartados": 7564,
-   "nao_classificados": 133,
-   "novos": 8,
-   "tok_in": 0,
-   "tok_out": 0,
-   "calls": 0,
-   "custo_usd": 0.0,
-   "custo_brl": 0.0
+   "acervo_total": 34799,
+   "ativos": 7863,
+   "vendidos": 11735,
+   "removidos": 15201,
+   "candidatos": 44,
+   "compraveis": 30,
+   "barganha": 14,
+   "descartados": 7651,
+   "nao_classificados": 105,
+   "novos": 13,
+   "tok_in": 27528,
+   "tok_out": 1285,
+   "calls": 7,
+   "custo_usd": 0.00156,
+   "custo_brl": 0.01
   }
  },
  "produtos_info": {
   "sundek": {
    "candidatos": 98,
-   "descartados_total": 7276,
+   "descartados_total": 7329,
    "descartados_incluidos": 120,
-   "nao_classificados_total": 126,
+   "nao_classificados_total": 105,
    "nao_classificados_incluidos": 40
   },
   "vilebrequin": {
-   "candidatos": 7,
-   "descartados_total": 288,
+   "candidatos": 9,
+   "descartados_total": 322,
    "descartados_incluidos": 120,
-   "nao_classificados_total": 7,
-   "nao_classificados_incluidos": 7
+   "nao_classificados_total": 0,
+   "nao_classificados_incluidos": 0
   }
  },
  "produtos": [
@@ -10207,119 +10250,6 @@
    }
   },
   {
-   "id": "9544074478",
-   "marca": "sundek",
-   "url": "https://www.vinted.es/items/9544074478-costume-rosso-sundek",
-   "titulo": "Costume rosso sundek",
-   "tamanho": "M",
-   "estado": "Muy bueno",
-   "preco": "25,00 €",
-   "preco_total": "26,95 €",
-   "fotos": [
-    "https://images1.vinted.net/t/05_00d92_2M8WU9SNTf2mjNcp8ATa2b6K/f800/af36ae5e.webp?s=8f56e943310dcd168a3ece49eed603d930752237",
-    "https://images1.vinted.net/t/02_0095b_uz6A2UYeSuZAgP9sPmX8id1w/f800/0bd1ba39.webp?s=17e794583e76967b055e06403338261c040d4209",
-    "https://images1.vinted.net/t/06_01a54_BnvNudiXXbCNqows9GQBSxAm/f800/d84e6bbe.webp?s=e33f5022b1528238802059cee2edb12fee5d0d09"
-   ],
-   "coletado_em": "2026-08-01T11:50:26.725134+00:00",
-   "primeiro_visto": "2026-08-01T11:54:11.267570+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "medio",
-   "score": 58,
-   "teto": 23,
-   "motivo": "tentar barganha",
-   "motivo_exclusao": "",
-   "breakdown": {
-    "tier": 8,
-    "tamanho": 20,
-    "elastico": 30,
-    "etiqueta": 0,
-    "listra_bonus": 0,
-    "preco": 0,
-    "ratio_preco_teto": 1.17
-   },
-   "flags": [],
-   "negociacao": {
-    "modo": "negociar",
-    "oferta": 21,
-    "msg": "🗨️ Pedem €25 — só vale até €21 (com a taxa, ≈ €22,75). Ofereça €21 ou pergunte: \"¿Me lo dejas en 21 €?\""
-   },
-   "criterios": {
-    "cor": {
-     "cor_principal": "vermelho médio",
-     "tier": "ok",
-     "justificativa": "O vermelho é médio e não é berrante.",
-     "cores_listras": [
-      "laranja",
-      "branca",
-      "azul-marinho"
-     ],
-     "listra_tier": "neutra",
-     "tier_final": "ok",
-     "combo_motivo": "listras ['laranja', 'branca', 'azul-marinho'] confirmam tier 'ok'"
-    },
-    "elastico": {
-     "tem_elastico": true,
-     "foto_elastico": 1,
-     "tipo_fechamento": "cordao",
-     "evidencia": "Cós com franzido regular (elástico) e cordão funcional visível na frente.",
-     "botao_fly": {
-      "tem_botao": false,
-      "tipo": "nenhum",
-      "o_que_vi_no_centro": "apenas dois ilhós para passagem do cordão na cintura frontal, sem botão ou snap central",
-      "evidencia": "apenas ilhós do cordão visíveis na frente, sem botão",
-      "_crop_modo": "faixa_central"
-     },
-     "versao": "v3-22/10"
-    },
-    "etiqueta": {
-     "tem_etiqueta": false,
-     "evidencia": "As fotos mostram apenas etiquetas de tecido costuradas internamente (marca, composição e tamanho), sem qualquer cartaz de papel ou papelão pendurado por cordão."
-    },
-    "classificacao": {
-     "tipo": "liso",
-     "corpo_tem_padrao_repetido": false,
-     "tem_logo_grande": false,
-     "aparencia": "ok",
-     "tecido_brilhoso": false,
-     "listra_na_frente": false,
-     "justificativa": "Corpo do short em uma cor sólida com listras laterais.",
-     "cores_listras": [
-      "laranja",
-      "branca",
-      "azul-marinho"
-     ],
-     "e_piping": false,
-     "tem_listra_lateral_sundek": true,
-     "bicolor": false,
-     "listra_evidencia": "Listra Sundek presente na lateral traseira do short, com faixas laranja, branca e azul-marinho no corpo do tecido.",
-     "tem_bolso_traseiro": true,
-     "bolso_traseiro_tem_nome": true,
-     "tem_bolso_frontal": false,
-     "bolso_evidencia": "Bolso traseiro presente com patch externo escuro contendo o sol e a palavra SUNDEK escrita",
-     "desbotado_check": {
-      "confirmado": false,
-      "votos": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "motivo": "",
-      "moletom": false
-     }
-    },
-    "marca_check": {
-     "e_sundek": "sim",
-     "marca_identificada": null,
-     "e_short": "sim",
-     "formato_identificado": "short",
-     "lote": false,
-     "qtd_pecas": 1,
-     "evidencia": "Etiqueta interna com logo Sundek (sol com ondas) e texto \"SUNDEK\"."
-    }
-   }
-  },
-  {
    "id": "9786066561",
    "marca": "sundek",
    "url": "https://www.vinted.es/items/9786066561-sundek-maat-m",
@@ -10872,6 +10802,127 @@
      "lote": false,
      "qtd_pecas": 1,
      "evidencia": "Etiqueta interna com logo Sundek (sol com ondas) e texto 'SUNDEK'. Short com pernas separadas e comprimento de bermuda."
+    }
+   }
+  },
+  {
+   "id": "11110092740",
+   "marca": "sundek",
+   "url": "https://www.vinted.es/items/11110092740-short-de-bain-sundek",
+   "titulo": "Short de bain sundek",
+   "tamanho": "L",
+   "estado": "Nuevo sin etiquetas",
+   "preco": "20,00 €",
+   "preco_total": "21,70 €",
+   "fotos": [
+    "https://images1.vinted.net/t/01_01592_w8cGkLEeymUkmhSrpHbbhKJF/f800/e43c5f5b.webp?s=59208995acfe860ecdb7bf03894965c1599d0ef5",
+    "https://images1.vinted.net/t/01_003c5_CXbYm8YJ6o1PKo3APDNKus2k/f800/57fb128c.webp?s=3d097e863c8823c1998262811b2962fe04cccb4e",
+    "https://images1.vinted.net/t/05_00055_aVfTpH9xaSCqfn9nauEicsj2/f800/37c97cb8.webp?s=cae11fe3742527adc0c62f8cd1f09eac37d194ee",
+    "https://images1.vinted.net/t/03_00ca6_rrZBj1Rr1ocm57y2zompEF9W/f800/db1bfd50.webp?s=c5c202cc0dcde5516b0a6f0a51a0359a8185a848"
+   ],
+   "coletado_em": "2026-12-06T16:51:59.421152+00:00",
+   "primeiro_visto": "2026-12-06T14:28:38.601011+00:00",
+   "status": "ativo",
+   "novo": false,
+   "decisao": "medio",
+   "score": 54,
+   "teto": 18,
+   "motivo": "tentar barganha",
+   "motivo_exclusao": "",
+   "breakdown": {
+    "tier": 8,
+    "tamanho": 16,
+    "elastico": 30,
+    "etiqueta": 0,
+    "listra_bonus": 0,
+    "preco": 0,
+    "ratio_preco_teto": 1.21
+   },
+   "flags": [],
+   "negociacao": {
+    "modo": "negociar",
+    "oferta": 16,
+    "msg": "🗨️ Pedem €20 — só vale até €16 (com a taxa, ≈ €17,50). Ofereça €16 ou pergunte: \"¿Me lo dejas en 16 €?\""
+   },
+   "criterios": {
+    "cor": {
+     "cor_principal": "vermelho",
+     "tier": "ok",
+     "justificativa": "Vermelho médio, não é berrante.",
+     "cores_listras": [
+      "azul clara",
+      "branca",
+      "bege"
+     ],
+     "listra_tier": "neutra",
+     "tier_final": "ok",
+     "combo_motivo": "listras ['azul clara', 'branca', 'bege'] sem impacto no tier 'ok'"
+    },
+    "elastico": {
+     "tem_elastico": true,
+     "foto_elastico": 2,
+     "tipo_fechamento": "cordao",
+     "evidencia": "Cós com elástico nitidamente franzido na foto 2 e cordão funcional na foto 1; sem botão ou velcro visível no fly.",
+     "botao_fly": {
+      "tem_botao": false,
+      "tipo": "nenhum",
+      "o_que_vi_no_centro": "cós elástico franzido, cordão branco saindo na frente e costura central da braguilha sem nenhum botão ou snap visível",
+      "evidencia": "cós elástico com cordão e sem botão na braguilha",
+      "_crop_modo": "faixa_central"
+     },
+     "confere": {
+      "tem_elastico": true,
+      "o_que_vejo": "Cós vermelho com muitas pregas pequenas, densas e paralelas, em formato de sanfona, ao longo da faixa, com pespontos acima e abaixo.",
+      "foto": 2,
+      "vista": "costas",
+      "modo": "caixa",
+      "modelo": "anthropic/claude-haiku-5.5"
+     }
+    },
+    "etiqueta": {
+     "tem_etiqueta": false,
+     "evidencia": "As imagens mostram apenas a etiqueta de tecido costurada internamente no cós (com marca e tamanho), sem qualquer hang tag de papel ou papelão pendurado por cordão."
+    },
+    "classificacao": {
+     "tipo": "liso",
+     "corpo_tem_padrao_repetido": false,
+     "tem_logo_grande": false,
+     "aparencia": "ok",
+     "tecido_brilhoso": false,
+     "listra_na_frente": false,
+     "justificativa": "Corpo do short em uma cor sólida sem padrão gráfico.",
+     "cores_listras": [
+      "azul clara",
+      "branca",
+      "bege"
+     ],
+     "e_piping": false,
+     "tem_listra_lateral_sundek": true,
+     "bicolor": false,
+     "listra_evidencia": "Listra Sundek presente no formato de arco nas costas do short, com três faixas paralelas de cores azul clara, branca e bege, no painel do corpo do short.",
+     "tem_bolso_traseiro": true,
+     "bolso_traseiro_tem_nome": true,
+     "tem_bolso_frontal": false,
+     "bolso_evidencia": "Bolso traseiro presente com patch externo contendo o nome SUNDEK visível",
+     "desbotado_check": {
+      "confirmado": false,
+      "votos": [
+       "desbotado",
+       "ok",
+       "ok"
+      ],
+      "motivo": "desgaste_fisico: Na foto de close-up, a borda do patch Sundek aparece levemente felpuda/esbranquiçada, mas o bordado está legível e o desgaste é mínimo.",
+      "moletom": false
+     }
+    },
+    "marca_check": {
+     "e_sundek": "sim",
+     "marca_identificada": null,
+     "e_short": "sim",
+     "formato_identificado": "short",
+     "lote": false,
+     "qtd_pecas": 1,
+     "evidencia": "Etiqueta interna com logo Sundek e patch no bolso traseiro com logo Sundek e texto \"SUNDEK\"."
     }
    }
   },
@@ -12485,6 +12536,75 @@
    }
   },
   {
+   "id": "11112962706",
+   "marca": "sundek",
+   "url": "https://www.vinted.es/items/11112962706-costume-sundek-m505-16",
+   "titulo": "Costume Sundek M505 16”",
+   "tamanho": "M",
+   "estado": "Nuevo sin etiquetas",
+   "preco": "35,00 €",
+   "preco_total": "37,45 €",
+   "fotos": [
+    "https://images1.vinted.net/t/05_025ca_B2Ar7FakGaUFPmHsCYNbdeHL/f800/fe0f6a08.webp?s=25f7fc248c4ea681a5fb767540a31c56ff1393da",
+    "https://images1.vinted.net/t/05_00116_N8ahn2r2eHShbJuuzPFHSkNx/f800/b8ef99f0.webp?s=62d24f0f0998625086e9008d5d774eeb4e53751a",
+    "https://images1.vinted.net/t/04_00cfe_G2wsNgA91dL2HASHCVTc2yi3/f800/e62319d2.webp?s=d66c7b2f12c53f920d43940c958a93d1452b8a57",
+    "https://images1.vinted.net/t/01_00f1a_Mo2LpqFqKnkKCgKXC5RnA2SL/f800/86e38d65.webp?s=c6b26b4e5ea128a684030eca4971ec54fa7e3fc6"
+   ],
+   "coletado_em": "2026-12-06T22:16:22.373843+00:00",
+   "primeiro_visto": "2026-12-06T17:15:12.672277+00:00",
+   "status": "ativo",
+   "novo": false,
+   "decisao": "descartado",
+   "score": 73,
+   "teto": 27,
+   "motivo": "preço €37.45 acima do teto €27.00 × 1.25",
+   "motivo_exclusao": "",
+   "breakdown": {
+    "tier": 8,
+    "tamanho": 20,
+    "elastico": 30,
+    "etiqueta": 10,
+    "listra_bonus": 5,
+    "preco": 0,
+    "ratio_preco_teto": 1.39
+   },
+   "flags": [],
+   "negociacao": {},
+   "criterios": {
+    "cor": {
+     "cor_principal": "verde-limão",
+     "tier": "ruim",
+     "justificativa": "Cor fluorescente, sem apelo de mercado.",
+     "cores_listras": [],
+     "listra_tier": "sem_listra",
+     "tier_final": "ruim",
+     "combo_motivo": "sem listras laterais"
+    },
+    "classificacao": {
+     "tipo": "liso",
+     "corpo_tem_padrao_repetido": false,
+     "tem_logo_grande": false,
+     "aparencia": "ok",
+     "tecido_brilhoso": false,
+     "listra_na_frente": false,
+     "justificativa": "Corpo do short em uma cor sólida com listras laterais.",
+     "descarte_garantido": {
+      "etapa": "cor",
+      "motivo": "preço €37.45 acima do teto €27.00 × 1.25"
+     }
+    },
+    "marca_check": {
+     "e_sundek": "sim",
+     "marca_identificada": null,
+     "e_short": "sim",
+     "formato_identificado": "short",
+     "lote": false,
+     "qtd_pecas": 1,
+     "evidencia": "Etiqueta interna com logo Sundek (sol com ondas) e texto \"SUNDEK\". Cordão com ponta escrita \"SUNDEK\"."
+    }
+   }
+  },
+  {
    "id": "10725021978",
    "marca": "sundek",
    "url": "https://www.vinted.es/items/10725021978-short-de-bain-sundek",
@@ -13080,75 +13200,6 @@
      "lote": false,
      "qtd_pecas": 1,
      "evidencia": "Etiqueta interna com logo Sundek e texto \"SUNDEK SWIMWEAR\", tag de papel com logo Sundek e texto \"FOLLOW THE SUN\" no cós."
-    }
-   }
-  },
-  {
-   "id": "10662685261",
-   "marca": "sundek",
-   "url": "https://www.vinted.es/items/10662685261-costume-sundek",
-   "titulo": "Costume Sundek",
-   "tamanho": "L",
-   "estado": "Muy bueno",
-   "preco": "35,00 €",
-   "preco_total": "37,45 €",
-   "fotos": [
-    "https://images1.vinted.net/t/06_00b90_Gdjymsj28fuCBCZuRBkX1d1v/f800/392eaad6.webp?s=067458091c6291f4902fd5f2a093212beeec0f85",
-    "https://images1.vinted.net/t/05_025c6_3EfskfxP4NvmXkphxLa2zZ8S/f800/b41f1a1d.webp?s=1fd12a89e3a8baced9dcca480bc6532faa1ddc6c",
-    "https://images1.vinted.net/t/02_01bb2_1TcC1qtzEtySaSRay28AsjDZ/f800/797e02f9.webp?s=c04bbcd27e3577f5be5bfd8fab5dad605beef4a9",
-    "https://images1.vinted.net/t/05_004e5_vdGn69R2TpiaudhC2ZKGB2ii/f800/68c9ecbd.webp?s=b25b4aae59b19df78556cf337a74e8ddcf578604"
-   ],
-   "coletado_em": "2026-11-04T18:30:24.014243+00:00",
-   "primeiro_visto": "2026-11-04T13:54:22.248388+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "descartado",
-   "score": 69,
-   "teto": 22,
-   "motivo": "preço €37.45 acima do teto €22.00 × 1.25",
-   "motivo_exclusao": "",
-   "breakdown": {
-    "tier": 8,
-    "tamanho": 16,
-    "elastico": 30,
-    "etiqueta": 10,
-    "listra_bonus": 5,
-    "preco": 0,
-    "ratio_preco_teto": 1.7
-   },
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "cor": {
-     "cor_principal": "vermelho médio",
-     "tier": "ok",
-     "justificativa": "O vermelho é médio e não é berrante.",
-     "cores_listras": [],
-     "listra_tier": "sem_listra",
-     "tier_final": "ok",
-     "combo_motivo": "sem listras laterais"
-    },
-    "classificacao": {
-     "tipo": "liso",
-     "corpo_tem_padrao_repetido": false,
-     "tem_logo_grande": false,
-     "aparencia": "ok",
-     "tecido_brilhoso": false,
-     "listra_na_frente": false,
-     "justificativa": "Corpo do short em uma cor sólida com listras laterais.",
-     "descarte_garantido": {
-      "etapa": "cor",
-      "motivo": "preço €37.45 acima do teto €22.00 × 1.25"
-     }
-    },
-    "marca_check": {
-     "e_sundek": "sim",
-     "marca_identificada": null,
-     "e_short": "sim",
-     "formato_identificado": "short",
-     "lote": false,
-     "qtd_pecas": 1,
-     "evidencia": "Logo Sundek no bolso traseiro e etiqueta interna com logo Sundek e \"SUNDEK\" escrito ao contrário\"."
     }
    }
   },
@@ -15111,100 +15162,6 @@
    }
   },
   {
-   "id": "10991259519",
-   "marca": "sundek",
-   "url": "https://www.vinted.es/items/10991259519-short-de-bain-noir-homme-sundek-surfwear-arc-en-ciel-cordon-maillot-taille-m-logo-brode",
-   "titulo": "Short de bain noir Homme Sundek surfwear arc-en-ciel cordon maillot taille M logo brodé",
-   "tamanho": "M",
-   "estado": "Muy bueno",
-   "preco": "23,50 €",
-   "preco_total": "25,38 €",
-   "fotos": [
-    "https://images1.vinted.net/t/03_0081c_BzxSgk72ZU1gavrm7BJvg3BW/f800/135900d0.webp?s=2c4cbe7b99eba8d464b8209f7c9ea752f10dacc6",
-    "https://images1.vinted.net/t/01_006b1_wvzm6T87T1MQh4yzvHF2zWUH/f800/9878c947.webp?s=b0b5c41c01179ec5f9800065c9588965edfc6923",
-    "https://images1.vinted.net/t/04_00bd9_4dcM3um6xETQrb758SN5V7gf/f800/06904ae0.webp?s=7e6a058818509812dd99b02b835eb51f572683fd",
-    "https://images1.vinted.net/t/06_0026b_ua7B1oKwnTakJSo5d7e12XdQ/f800/a2eb5080.webp?s=7b656e0908230588e49b3dbc59696abf2a6d102c"
-   ],
-   "coletado_em": "2026-11-27T16:26:57.135572+00:00",
-   "primeiro_visto": "2026-11-27T16:28:43.483036+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "descartado",
-   "score": 65,
-   "teto": 41,
-   "motivo": "sem elástico, Preto acima de €15",
-   "motivo_exclusao": "",
-   "breakdown": {
-    "tier": 30,
-    "tamanho": 20,
-    "elastico": -15,
-    "etiqueta": 10,
-    "listra_bonus": 0,
-    "preco": 20,
-    "ratio_preco_teto": 0.62
-   },
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "cor": {
-     "cor_principal": "Preto",
-     "tier": "maravilhoso",
-     "justificativa": "Preto de nylon comum, atende aos critérios de alta demanda.",
-     "cores_listras": [
-      "vermelho",
-      "amarelo",
-      "bege-claro"
-     ],
-     "listra_tier": "neutra",
-     "tier_final": "maravilhoso",
-     "combo_motivo": "listras ['vermelho', 'amarelo', 'bege-claro'] sem impacto no tier 'maravilhoso'"
-    },
-    "elastico": {
-     "tem_elastico": false,
-     "foto_elastico": null,
-     "tipo_fechamento": "cordao",
-     "evidencia": "Cós plano e estruturado nas vistas externas e internas; cordão por ilhós nas fotos 2 e 6, sem botão ou velcro visível no fly.",
-     "velcro_fly": {
-      "tem_velcro": false,
-      "foto_braguilha_aberta": -1,
-      "o_que_vi": "braguilha fechada com cordão e ilhós",
-      "evidencia": "braguilha fechada sem velcro visível"
-     }
-    },
-    "classificacao": {
-     "tipo": "liso",
-     "corpo_tem_padrao_repetido": false,
-     "tem_logo_grande": false,
-     "aparencia": "ok",
-     "tecido_brilhoso": false,
-     "listra_na_frente": false,
-     "justificativa": "Corpo do short é de uma cor sólida com listras laterais.",
-     "cores_listras": [
-      "vermelho",
-      "amarelo",
-      "bege-claro"
-     ],
-     "e_piping": false,
-     "tem_listra_lateral_sundek": true,
-     "bicolor": false,
-     "listra_evidencia": "Listra Sundek presente no arco ao redor do bolso traseiro, com faixas vermelha, amarela e bege-clara, no painel do short.",
-     "descarte_garantido": {
-      "etapa": "elastico",
-      "motivo": "sem elástico, Preto acima de €15"
-     }
-    },
-    "marca_check": {
-     "e_sundek": "sim",
-     "marca_identificada": null,
-     "e_short": "sim",
-     "formato_identificado": "short",
-     "lote": false,
-     "qtd_pecas": 1,
-     "evidencia": "Logo Sundek no bolso traseiro e etiqueta interna com o logo Sundek e \"100% NYLON\". Faixa arco-íris na lateral."
-    }
-   }
-  },
-  {
    "id": "11002794600",
    "marca": "sundek",
    "url": "https://www.vinted.es/items/11002794600-short-de-bain-homme-noir-taille-32-m-sundek",
@@ -16001,86 +15958,6 @@
      "lote": false,
      "qtd_pecas": 1,
      "evidencia": "Etiqueta interna com 'SUNDEK' e logo visível, faixa multicolorida no cós, formato de short com pernas separadas."
-    }
-   }
-  },
-  {
-   "id": "10662675199",
-   "marca": "sundek",
-   "url": "https://www.vinted.es/items/10662675199-costume-sundek",
-   "titulo": "Costume Sundek",
-   "tamanho": "L",
-   "estado": "Muy bueno",
-   "preco": "30,00 €",
-   "preco_total": "32,20 €",
-   "fotos": [
-    "https://images1.vinted.net/t/05_016cf_sjUiw4La1uwZrYzc2kFMnAqw/f800/3f1fa808.webp?s=87af14527a63cc50a2e09e696369c5042ed2173d",
-    "https://images1.vinted.net/t/02_0131a_7GN2MoUbi5ueV6n4xTiLTq2r/f800/c698b263.webp?s=fe3ed5a4a6a3466bad9face0d40d1c8f5c8ff208",
-    "https://images1.vinted.net/t/01_00ca2_Ct8yXgsVVj5ypoGej6tYtht5/f800/01364c92.webp?s=2a286f7de51c4715a7aa5ae87a9d2a434faf55a3",
-    "https://images1.vinted.net/t/05_0147d_EomPYTKRu93EHTuNLCFXdtkW/f800/83becce0.webp?s=7b7f5fc25576aa2691febd3eefc135cf803dc31f"
-   ],
-   "coletado_em": "2026-11-04T18:25:50.378810+00:00",
-   "primeiro_visto": "2026-11-04T13:54:22.248388+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "descartado",
-   "score": 64,
-   "teto": 22,
-   "motivo": "preço €32.20 acima do teto €22.00 × 1.25",
-   "motivo_exclusao": "",
-   "breakdown": {
-    "tier": 8,
-    "tamanho": 16,
-    "elastico": 30,
-    "etiqueta": 10,
-    "listra_bonus": 0,
-    "preco": 0,
-    "ratio_preco_teto": 1.46
-   },
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "cor": {
-     "cor_principal": "azul médio",
-     "tier": "boa",
-     "justificativa": "O azul é claramente médio/claro, não saturado.",
-     "cores_listras": [
-      "rosa",
-      "branca"
-     ],
-     "listra_tier": "penaliza",
-     "tier_final": "ok",
-     "combo_motivo": "listra rosa ['rosa', 'branca'] desvaloriza 'azul médio': boa→ok"
-    },
-    "classificacao": {
-     "tipo": "liso",
-     "corpo_tem_padrao_repetido": false,
-     "tem_logo_grande": false,
-     "aparencia": "ok",
-     "tecido_brilhoso": false,
-     "listra_na_frente": false,
-     "justificativa": "Corpo do short em uma cor sólida com listras laterais.",
-     "cores_listras": [
-      "rosa",
-      "branca"
-     ],
-     "e_piping": false,
-     "tem_listra_lateral_sundek": true,
-     "bicolor": false,
-     "listra_evidencia": "Listra Sundek presente: arco de faixas rosa e branca no painel traseiro (Foto 1) e faixas correspondentes nas laterais (Foto 5).",
-     "descarte_garantido": {
-      "etapa": "listra",
-      "motivo": "preço €32.20 acima do teto €22.00 × 1.25"
-     }
-    },
-    "marca_check": {
-     "e_sundek": "sim",
-     "marca_identificada": null,
-     "e_short": "sim",
-     "formato_identificado": "short",
-     "lote": false,
-     "qtd_pecas": 1,
-     "evidencia": "Etiqueta interna com logo Sundek (meio sol com ondas) e texto \"SUNDEK\" visível. Peça com pernas separadas e comprimento de short."
     }
    }
   },
@@ -18142,6 +18019,75 @@
      "lote": false,
      "qtd_pecas": 1,
      "evidencia": "Etiqueta interna com \"SUNDEK\" e o logo do sol com ondas. Short com pernas separadas e comprimento de praia."
+    }
+   }
+  },
+  {
+   "id": "11112442185",
+   "marca": "sundek",
+   "url": "https://www.vinted.es/items/11112442185-short-de-bain-fermeture-a-lacets-doublure-filet-bleu-homme-taille-xl-sundek-surfwear-ecusson-logo",
+   "titulo": "Short de bain fermeture à lacets doublure filet bleu Homme taille XL Sundek surfwear écusson logo",
+   "tamanho": "XL",
+   "estado": "Muy bueno",
+   "preco": "25,00 €",
+   "preco_total": "26,95 €",
+   "fotos": [
+    "https://images1.vinted.net/t/06_01fa4_qGK3jJyAtTxMdxWZBKzvonEJ/f800/2bfcfa5d.webp?s=110b774886ad9f4a144d61c2a6ae7b9d8ebfdebc",
+    "https://images1.vinted.net/t/05_012c9_wLPCf7YTKgyvp7qRf7MhjP3f/f800/9ee5bb44.webp?s=a39db77b80e95bcb04346dfc5ba5f0d06ad8a31b",
+    "https://images1.vinted.net/t/04_01408_W2E4CJScHRz4b2pRTnYBBZ9n/f800/bda6910a.webp?s=f681cd28d8752550bca92683846b74f5f81f2df0",
+    "https://images1.vinted.net/t/05_01271_9RLX5Diyt74yRGtq6gyrmSvu/f800/287fec19.webp?s=d254884ccbd70553abdf90739bb26f3b96b81c43"
+   ],
+   "coletado_em": "2026-12-06T19:05:45.258061+00:00",
+   "primeiro_visto": "2026-12-06T16:45:39.516347+00:00",
+   "status": "ativo",
+   "novo": false,
+   "decisao": "descartado",
+   "score": 61,
+   "teto": 19,
+   "motivo": "preço €26.95 acima do teto €19.00 × 1.25",
+   "motivo_exclusao": "",
+   "breakdown": {
+    "tier": 8,
+    "tamanho": 8,
+    "elastico": 30,
+    "etiqueta": 10,
+    "listra_bonus": 5,
+    "preco": 0,
+    "ratio_preco_teto": 1.42
+   },
+   "flags": [],
+   "negociacao": {},
+   "criterios": {
+    "cor": {
+     "cor_principal": "Azul claro",
+     "tier": "ok",
+     "justificativa": "A cor é visivelmente clara e não saturada.",
+     "cores_listras": [],
+     "listra_tier": "sem_listra",
+     "tier_final": "ok",
+     "combo_motivo": "sem listras laterais"
+    },
+    "classificacao": {
+     "tipo": "liso",
+     "corpo_tem_padrao_repetido": false,
+     "tem_logo_grande": false,
+     "aparencia": "ok",
+     "tecido_brilhoso": false,
+     "listra_na_frente": false,
+     "justificativa": "Corpo do short em uma cor sólida sem padrão gráfico.",
+     "descarte_garantido": {
+      "etapa": "cor",
+      "motivo": "preço €26.95 acima do teto €19.00 × 1.25"
+     }
+    },
+    "marca_check": {
+     "e_sundek": "sim",
+     "marca_identificada": null,
+     "e_short": "sim",
+     "formato_identificado": "short",
+     "lote": false,
+     "qtd_pecas": 1,
+     "evidencia": "Etiqueta interna com \"SUNDEK\" e logo \"meio-sol\" no bolso traseiro."
     }
    }
   },
@@ -20221,6 +20167,74 @@
      "lote": false,
      "qtd_pecas": 1,
      "evidencia": "Logo Sundek no bolso traseiro e etiqueta interna com logo Sundek e texto 'SUNDEK'. Faixa tricolor característica no cós."
+    }
+   }
+  },
+  {
+   "id": "11115387705",
+   "marca": "sundek",
+   "url": "https://www.vinted.co.uk/items/11115387705-mens-sundek-swim-shorts",
+   "titulo": "Men’s Sundek swim shorts",
+   "tamanho": "S",
+   "estado": "Very good",
+   "preco": "24,00 €",
+   "preco_total": "26,04 €",
+   "fotos": [
+    "https://images1.vinted.net/t/02_005ba_uFdpyJErCKyNQoJMvgRo8YXV/f800/7f0ce234.webp?s=259085bfee238f048ab4ef372feb275cc2b69e02",
+    "https://images1.vinted.net/t/02_01e0b_nBvBtfSzmuHqRKb4SKHPFL1H/f800/b36e7f06.webp?s=7fc2807ad1e19d0ab6f0f1d7dace3692c57d4ca8",
+    "https://images1.vinted.net/t/01_005d7_wTr4AJLqeg1Bg5gu452v66wL/f800/36b735df.webp?s=57ef6dfb2a69d6a0c477f1b945f1c5ef53aa3755"
+   ],
+   "coletado_em": "2026-12-06T19:33:43.088722+00:00",
+   "primeiro_visto": "2026-12-06T19:34:43.283245+00:00",
+   "status": "ativo",
+   "novo": false,
+   "decisao": "descartado",
+   "score": 57,
+   "teto": 17,
+   "motivo": "preço €26.04 acima do teto €17.00 × 1.25",
+   "motivo_exclusao": "",
+   "breakdown": {
+    "tier": 8,
+    "tamanho": 4,
+    "elastico": 30,
+    "etiqueta": 10,
+    "listra_bonus": 5,
+    "preco": 0,
+    "ratio_preco_teto": 1.53
+   },
+   "flags": [],
+   "negociacao": {},
+   "criterios": {
+    "cor": {
+     "cor_principal": "Vermelho médio",
+     "tier": "ok",
+     "justificativa": "O vermelho é aceitável, não é berrante.",
+     "cores_listras": [],
+     "listra_tier": "sem_listra",
+     "tier_final": "ok",
+     "combo_motivo": "sem listras laterais"
+    },
+    "classificacao": {
+     "tipo": "liso",
+     "corpo_tem_padrao_repetido": false,
+     "tem_logo_grande": false,
+     "aparencia": "ok",
+     "tecido_brilhoso": false,
+     "listra_na_frente": false,
+     "justificativa": "Corpo do short em uma cor sólida sem padrão gráfico.",
+     "descarte_garantido": {
+      "etapa": "cor",
+      "motivo": "preço €26.04 acima do teto €17.00 × 1.25"
+     }
+    },
+    "marca_check": {
+     "e_sundek": "sim",
+     "marca_identificada": null,
+     "e_short": "sim",
+     "formato_identificado": "short",
+     "lote": false,
+     "qtd_pecas": 1,
+     "evidencia": "Logo Sundek no bolso traseiro, etiqueta interna com \"SUNDEK\" e \"SINCE 1958\" (implícito pelo logo), faixa multicolorida característica no cós."
     }
    }
   },
@@ -22419,6 +22433,113 @@
    }
   },
   {
+   "id": "11124540128",
+   "marca": "vilebrequin",
+   "url": "https://www.vinted.co.uk/items/11124540128-mens-swimming-shorts",
+   "titulo": "Men's swimming shorts",
+   "tamanho": "XL",
+   "estado": "New with tags",
+   "preco": "84,00 €",
+   "preco_total": "89,04 €",
+   "fotos": [
+    "https://images1.vinted.net/t/05_003f5_jZu5Rc5Kua5WvJt3y58bmw93/f800/93a9acbd.webp?s=aa87bd672d1b480cd52814b33542bc15097822f3",
+    "https://images1.vinted.net/t/02_001af_zWeizX1Mpag5EFLxbyFfDzyN/f800/e04daaa1.webp?s=d3d71573e10a7d1ed6e5e6b2586103e7d0f04085",
+    "https://images1.vinted.net/t/06_01e83_4zoKY8bfC4K6nDJqThSqQQdC/f800/931e1e42.webp?s=c82ba65427429a154c1c10b8373d2d3401656de6",
+    "https://images1.vinted.net/t/05_02444_tZ97nK7RtfaPbrsu8Uv3H5BT/f800/446acbb7.webp?s=1a43c3fd47bba513a942645755d382f93ea67a55"
+   ],
+   "coletado_em": "2026-12-07T14:13:48.213225+00:00",
+   "primeiro_visto": "2026-12-07T14:14:28.489375+00:00",
+   "status": "ativo",
+   "novo": false,
+   "decisao": "compravel",
+   "score": 59,
+   "teto": 80,
+   "motivo": "",
+   "motivo_exclusao": "",
+   "breakdown": {
+    "padrao": 40,
+    "cor": 6,
+    "tamanho": 3,
+    "etiqueta": 5,
+    "autenticidade": 5,
+    "preco": 0,
+    "ratio_preco_teto": 1.11,
+    "cor_bucket": "aceitavel",
+    "fundo_problema": false,
+    "colecao_antiga": false
+   },
+   "flags": [],
+   "negociacao": {
+    "modo": "negociar",
+    "oferta": 80,
+    "msg": "🗨️ Pedir desconto: \"What's your best price?\" — alvo ≤ €80."
+   },
+   "criterios": {
+    "cor": {
+     "cor_principal": "verde",
+     "cor_fundo": "verde",
+     "neon": false,
+     "metalico": false,
+     "evidencia": "Na foto 1, o fundo entre as estampas é claramente verde, comparado com o vermelho da colcha.",
+     "confianca": 0.9
+    },
+    "etiqueta": {
+     "tem_etiqueta": false,
+     "evidencia": "Nas fotos é possível ver o logotipo da marca Vilebrequin costurado no cós e a cordão de ajuste, mas não há nenhuma etiqueta de papel ou papelão pendurada por um fio ou arame."
+    },
+    "classificacao": {
+     "tipo": "tartaruga_grande",
+     "autenticidade": "original"
+    },
+    "marca_check": {
+     "e_vilebrequin": "sim",
+     "e_short": "sim",
+     "evidencia": "Etiqueta interna e tag com 'VILEBREQUIN' visíveis, além de ser um short de banho masculino com cordão/elástico na cintura.",
+     "confianca": 1.0
+    },
+    "tartaruga": {
+     "tipo": "tartaruga_grande",
+     "cor_principal": "verde",
+     "fundo_padrao": "uniforme",
+     "tartaruga_variedade": "tartarugas verdes",
+     "tartarugas_na_largura": 4,
+     "padrao_identificado": null,
+     "aparencia": "ok",
+     "justificativa": "Short verde com tartarugas grandes e estrelas do mar, fundo uniforme.",
+     "confianca": 0.95
+    },
+    "autenticidade": {
+     "cortes": [],
+     "autenticidade": "original",
+     "sinal": "nenhum",
+     "foto_bolso": 3,
+     "evidencia": "Na foto 3, as tartarugas e estrelas-do-mar se integram entre o bolso e o tecido ao redor, inclusive na linha inferior da aba, sem cortes ou sobreposições visíveis no contorno. Não aparece etiquetinha interna com o número clonado nas fotos enviadas.",
+     "confianca": 0.95,
+     "confere": {
+      "nao_casa": 0,
+      "leituras": [
+       "nao_da_pra_ver",
+       "nao_da_pra_ver",
+       "nao_da_pra_ver"
+      ],
+      "pontos": [],
+      "foto": 3,
+      "bolso_aparece": false
+     }
+    },
+    "cordao": {
+     "cordao_cor": "colorido",
+     "evidencia": "Na quarta e na quinta foto (visão geral com o cordão à mostra e close da ponteira), o cordão do cós é verde.",
+     "confianca": 1.0
+    },
+    "fecho": {
+     "tipo_fechamento": "cordao",
+     "evidencia": "Nas fotos 4 e 5 é possível ver claramente o cordão de ajuste com ponteira metálica com o logo da Vilebrequin. Nas fotos 1 e 2 aparecem os ilhoses na frente do cós.",
+     "confianca": 1.0
+    }
+   }
+  },
+  {
    "id": "10449817886",
    "marca": "vilebrequin",
    "url": "https://www.vinted.es/items/10449817886-costume-mare-vilebrequin-uomo-beige-tartarughe-ricamate-taglia-m",
@@ -22507,101 +22628,104 @@
    }
   },
   {
-   "id": "10792284763",
+   "id": "11124974470",
    "marca": "vilebrequin",
-   "url": "https://www.vinted.es/items/10792284763-vilebrequin-moorea-swim-shorts-turtles-world-map-navy-l",
-   "titulo": "Vilebrequin Moorea Swim Shorts Turtles World Map Navy L",
-   "tamanho": "L",
-   "estado": "Nuevo sin etiquetas",
-   "preco": "70,00 €",
-   "preco_total": "74,20 €",
+   "url": "https://www.vinted.es/items/11124974470-villebrequin-zwembroek-xl",
+   "titulo": "Villebrequin zwembroek xl",
+   "tamanho": "XL",
+   "estado": "Muy bueno",
+   "preco": "50,00 €",
+   "preco_total": "53,20 €",
    "fotos": [
-    "https://images1.vinted.net/t/05_00d8b_p2QnvHpJMDHfmePhSoJtby3Q/f800/0c75e594.webp?s=98eba7aeb79d090705c49ad5aa067006913b0db5",
-    "https://images1.vinted.net/t/03_0211c_DrUfMshhK8mJfGt8EwRvMEgb/f800/7c813a2b.webp?s=04a71cd4e7c5cd02528352e6a6c233273a054918",
-    "https://images1.vinted.net/t/03_00889_YGhnpeB2cWA2h6ygNEYkefEG/f800/a34bdd94.webp?s=5d5a531d17072e2f2f03d9e18180887d9046254d",
-    "https://images1.vinted.net/t/04_014f1_9JFr5sDik6buJqpWUvGkaH2r/f800/3741cb4a.webp?s=9d2a1063827773d55c49ce9de7031ac3ce36969d"
+    "https://images1.vinted.net/t/01_01047_2yYszgUS1oGMaeu7HBL1DyD6/f800/baa0c867.webp?s=657b6ecfec35baa3e3053ccef89619e723adf1c4",
+    "https://images1.vinted.net/t/06_0184f_CUJuYhK98DJbHDhdBDyrsop8/f800/98e9be8e.webp?s=55f6397c75fd23e4b28fabef03cfb3a82de8f2c9",
+    "https://images1.vinted.net/t/06_00a1e_i3Wht1FAiqyMJG38xfAmEdKk/f800/87fee201.webp?s=e5af5d950f30e195d81fd85a0b50b852fa347129"
    ],
-   "coletado_em": "2026-11-13T14:56:43.433496+00:00",
-   "primeiro_visto": "2026-11-13T14:58:48.446064+00:00",
+   "coletado_em": "2026-12-07T14:45:00.178104+00:00",
+   "primeiro_visto": "2026-12-07T14:46:24.692896+00:00",
    "status": "ativo",
-   "novo": false,
+   "novo": true,
    "decisao": "medio",
-   "score": 64,
+   "score": 66,
    "teto": 80,
-   "motivo": "estampado sem foto do bolso — pedir foto traseira ao vendedor",
+   "motivo": "autenticidade suspeita — analisar antes de comprar",
    "motivo_exclusao": "",
    "breakdown": {
     "padrao": 40,
-    "cor": 15,
-    "tamanho": 12,
-    "etiqueta": 0,
+    "cor": 6,
+    "tamanho": 3,
+    "etiqueta": 5,
     "autenticidade": 0,
     "colecao_antiga": true,
-    "preco": 5,
-    "ratio_preco_teto": 0.93,
-    "cor_bucket": "preferida",
+    "preco": 20,
+    "ratio_preco_teto": 0.67,
+    "cor_bucket": "aceitavel",
     "fundo_problema": false
    },
    "flags": [
-    "pedir_foto_traseira",
     "verificar_autenticidade",
     "colecao_antiga",
     "possivel_desbotado"
    ],
    "negociacao": {
     "modo": "fechar",
-    "oferta": 65,
-    "msg": "💰 Oferecer €65 — \"por 65 aceita?\". Se recusar, ainda vale o preço pedido."
+    "oferta": 45,
+    "msg": "💰 Oferecer €45 — \"por 45 aceita?\". Se recusar, ainda vale o preço pedido."
    },
    "criterios": {
     "cor": {
-     "cor_principal": "azul marinho",
-     "cor_fundo": "azul marinho",
+     "cor_principal": "verde claro",
+     "cor_fundo": "verde claro",
      "neon": false,
      "metalico": false,
-     "evidencia": "Na primeira foto, o fundo entre as estampas é um azul escuro, comparado ao forro branco que é visivelmente mais claro.",
+     "evidencia": "Na primeira foto, o fundo é claramente mais claro e verde do que as estampas escuras.",
      "confianca": 0.9
     },
     "etiqueta": {
-     "tem_etiqueta": false,
-     "evidencia": "As fotos mostram apenas a etiqueta de marca e a etiqueta de composição costuradas internamente no cós, sem qualquer cartão ou tag pendente por cordão visível."
+     "tem_etiqueta": true,
+     "evidencia": "Na terceira foto, é possível ver um pequeno cartão retangular (provavelmente papelão) preso a uma fita/plástico transparente ao lado do saquinho de armazenamento, caracterizando o hang tag pendente."
     },
     "classificacao": {
      "tipo": "tartaruga_grande",
-     "autenticidade": "sem_foto_bolso"
+     "autenticidade": "suspeito"
     },
     "marca_check": {
      "e_vilebrequin": "sim",
      "e_short": "sim",
-     "evidencia": "Etiqueta interna com 'VILEBREQUIN' visível e design de short de banho masculino.",
+     "evidencia": "Etiqueta interna com 'VILEBREQUIN' visível e estampa de tartarugas característica. Short de banho masculino com cordão na cintura.",
      "confianca": 1.0
     },
     "tartaruga": {
      "tipo": "tartaruga_grande",
-     "cor_principal": "navy",
+     "cor_principal": "verde",
      "fundo_padrao": "uniforme",
-     "tartaruga_variedade": "tartarugas brancas",
+     "tartaruga_variedade": "tartarugas pretas",
+     "tartarugas_na_largura": 4,
      "padrao_identificado": null,
      "aparencia": "ok",
-     "justificativa": "Short navy com tartarugas grandes brancas e padrão de mapa-múndi.",
+     "justificativa": "Short verde com tartarugas pretas grandes espalhadas, fundo uniforme.",
      "confianca": 0.95
     },
     "autenticidade": {
-     "cortes": [],
-     "autenticidade": "sem_foto_bolso",
+     "cortes": [
+      "Linha inferior da aba, à direita: a tartaruga é interrompida na borda da aba, sem continuação correspondente no tecido abaixo.",
+      "Base do bolso: fragmentos de uma tartaruga terminam na costura e encostam na tartaruga maior do tecido abaixo, formando um desenho deformado."
+     ],
+     "autenticidade": "suspeito",
      "sinal": "nenhum",
-     "foto_bolso": null,
-     "evidencia": "A foto 1 mostra a frente; a foto 2 mostra o interior, sem permitir examinar o bolso traseiro. As etiquetas visíveis não mostram a combinação de tartaruga, tamanho e número da etiqueta clonada descrita.",
-     "confianca": 0.99
+     "foto_bolso": 3,
+     "evidencia": "2 de 3 leituras viram tartaruga cortada no contorno do bolso; conferir. Na foto 3, a estampa não se completa na linha inferior da aba e na base do bolso. A foto 2 mostra a etiqueta da marca e o tamanho XL, mas não mostra a etiquetinha com número para verificar clonagem.",
+     "confianca": 0.9,
+     "votos_bolso": "2/3"
     },
     "cordao": {
      "cordao_cor": "cinza",
-     "evidencia": "Na primeira foto frontal, o cordão amarrado na cintura é visível e possui coloração cinza.",
+     "evidencia": "Nas fotos 1 e 2 é possível ver claramente o cordão trançado de cor cinza amarrado na frente do cós.",
      "confianca": 1.0
     },
     "fecho": {
      "tipo_fechamento": "cordao",
-     "evidencia": "Na primeira foto é possível ver claramente o cordão cinza amarrado na parte frontal da cintura do short.",
+     "evidencia": "Nas fotos 1 e 2 é possível ver claramente o cós com elástico e o cordão/cadarço com ponteiras metálicas amarrado na parte frontal.",
      "confianca": 1.0
     }
    }
@@ -22714,6 +22838,106 @@
     "fecho": {
      "tipo_fechamento": "cordao",
      "evidencia": "Nas fotos 1 e 2 é possível ver claramente o cordão preto trançado com ponteiras metálicas na frente do cós franzido do short.",
+     "confianca": 1.0
+    }
+   }
+  },
+  {
+   "id": "10792284763",
+   "marca": "vilebrequin",
+   "url": "https://www.vinted.es/items/10792284763-vilebrequin-moorea-swim-shorts-turtles-world-map-navy-l",
+   "titulo": "Vilebrequin Moorea Swim Shorts Turtles World Map Navy L",
+   "tamanho": "L",
+   "estado": "Nuevo sin etiquetas",
+   "preco": "95,00 €",
+   "preco_total": "100,45 €",
+   "fotos": [
+    "https://images1.vinted.net/t/05_00d8b_p2QnvHpJMDHfmePhSoJtby3Q/f800/0c75e594.webp?s=98eba7aeb79d090705c49ad5aa067006913b0db5",
+    "https://images1.vinted.net/t/03_0211c_DrUfMshhK8mJfGt8EwRvMEgb/f800/7c813a2b.webp?s=04a71cd4e7c5cd02528352e6a6c233273a054918",
+    "https://images1.vinted.net/t/03_00889_YGhnpeB2cWA2h6ygNEYkefEG/f800/a34bdd94.webp?s=5d5a531d17072e2f2f03d9e18180887d9046254d",
+    "https://images1.vinted.net/t/04_014f1_9JFr5sDik6buJqpWUvGkaH2r/f800/3741cb4a.webp?s=9d2a1063827773d55c49ce9de7031ac3ce36969d"
+   ],
+   "coletado_em": "2026-11-13T14:56:43.433496+00:00",
+   "primeiro_visto": "2026-11-13T14:58:48.446064+00:00",
+   "status": "ativo",
+   "novo": false,
+   "decisao": "medio",
+   "score": 59,
+   "teto": 80,
+   "motivo": "estampado sem foto do bolso — pedir foto traseira ao vendedor",
+   "motivo_exclusao": "",
+   "breakdown": {
+    "padrao": 40,
+    "cor": 15,
+    "tamanho": 12,
+    "etiqueta": 0,
+    "autenticidade": 0,
+    "colecao_antiga": true,
+    "preco": 0,
+    "ratio_preco_teto": 1.26,
+    "cor_bucket": "preferida",
+    "fundo_problema": false
+   },
+   "flags": [
+    "pedir_foto_traseira",
+    "verificar_autenticidade",
+    "colecao_antiga",
+    "possivel_desbotado"
+   ],
+   "negociacao": {
+    "modo": "negociar",
+    "oferta": 80,
+    "msg": "🗨️ Pedir desconto: \"What's your best price?\" — alvo ≤ €80."
+   },
+   "criterios": {
+    "cor": {
+     "cor_principal": "azul marinho",
+     "cor_fundo": "azul marinho",
+     "neon": false,
+     "metalico": false,
+     "evidencia": "Na primeira foto, o fundo entre as estampas é um azul escuro, comparado ao forro branco que é visivelmente mais claro.",
+     "confianca": 0.9
+    },
+    "etiqueta": {
+     "tem_etiqueta": false,
+     "evidencia": "As fotos mostram apenas a etiqueta de marca e a etiqueta de composição costuradas internamente no cós, sem qualquer cartão ou tag pendente por cordão visível."
+    },
+    "classificacao": {
+     "tipo": "tartaruga_grande",
+     "autenticidade": "sem_foto_bolso"
+    },
+    "marca_check": {
+     "e_vilebrequin": "sim",
+     "e_short": "sim",
+     "evidencia": "Etiqueta interna com 'VILEBREQUIN' visível e design de short de banho masculino.",
+     "confianca": 1.0
+    },
+    "tartaruga": {
+     "tipo": "tartaruga_grande",
+     "cor_principal": "navy",
+     "fundo_padrao": "uniforme",
+     "tartaruga_variedade": "tartarugas brancas",
+     "padrao_identificado": null,
+     "aparencia": "ok",
+     "justificativa": "Short navy com tartarugas grandes brancas e padrão de mapa-múndi.",
+     "confianca": 0.95
+    },
+    "autenticidade": {
+     "cortes": [],
+     "autenticidade": "sem_foto_bolso",
+     "sinal": "nenhum",
+     "foto_bolso": null,
+     "evidencia": "A foto 1 mostra a frente; a foto 2 mostra o interior, sem permitir examinar o bolso traseiro. As etiquetas visíveis não mostram a combinação de tartaruga, tamanho e número da etiqueta clonada descrita.",
+     "confianca": 0.99
+    },
+    "cordao": {
+     "cordao_cor": "cinza",
+     "evidencia": "Na primeira foto frontal, o cordão amarrado na cintura é visível e possui coloração cinza.",
+     "confianca": 1.0
+    },
+    "fecho": {
+     "tipo_fechamento": "cordao",
+     "evidencia": "Na primeira foto é possível ver claramente o cordão cinza amarrado na parte frontal da cintura do short.",
      "confianca": 1.0
     }
    }
@@ -28530,265 +28754,6 @@
      "tipo": "nao_short",
      "motivo": "camisa",
      "confianca": 1
-    }
-   }
-  },
-  {
-   "id": "11109505499",
-   "marca": "vilebrequin",
-   "url": "https://www.vinted.es/items/11109505499-short-de-bain-vilebrequin-vert-homme-taille-m-elastique-poche-arriere-a-rabat-broderie-tortue",
-   "titulo": "Short de bain Vilebrequin vert Homme taille M élastique poche arrière à rabat broderie tortue",
-   "tamanho": "M",
-   "estado": "Muy bueno",
-   "preco": "79,00 €",
-   "preco_total": "83,65 €",
-   "fotos": [
-    "https://images1.vinted.net/t/06_01aff_2zWBxYEbYgt64FsxnYnY54Lv/f800/c10edb43.webp?s=1a686f04c7f279c3e97d375eb0985c97ee83c403",
-    "https://images1.vinted.net/t/06_02680_rNdNT8ZneW6Sn46s56AVgrht/f800/36441219.webp?s=b98cdfe65b970175fef5d54f4598030e5d1a22b7",
-    "https://images1.vinted.net/t/04_0145d_A5XTsiWmEuWuWHYLSNabsig8/f800/14b1d9d9.webp?s=f5e25dc9d2267d816b96dfbbffa1f44695b0389e",
-    "https://images1.vinted.net/t/05_0050b_qvvw7tWsNrvoZYWsMvjRxW9J/f800/3afc34ec.webp?s=e22d78d13f9d6cc449ef34bb826b03fdd101666e"
-   ],
-   "coletado_em": "2026-12-06T16:32:36.413366+00:00",
-   "primeiro_visto": "2026-12-06T13:54:06.761337+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "nao_classificado",
-   "score": 0,
-   "teto": 0,
-   "motivo": "sem classificação (erro/cota/rede) — reprocessar",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "classificacao": {
-     "tipo": "erro",
-     "erro": "marca: Error code: 401 - Incorrect API key provided: sk-proj-********************************************************************************************************************************************************07YA. You can find your API key at https://platform.openai.com/account/api-keys.",
-     "etapa": "marca",
-     "tentativas": 1,
-     "em": "2026-12-06T16:33:27.053182+00:00"
-    }
-   }
-  },
-  {
-   "id": "11109525662",
-   "marca": "vilebrequin",
-   "url": "https://www.vinted.es/items/11109525662-short-de-bain-tortues-floral-vert-et-blanc-beachwear-swimshorts-vilebrequin-men-taille-l",
-   "titulo": "Short de bain tortues floral vert et blanc beachwear swimshorts Vilebrequin Men taille L",
-   "tamanho": "L",
-   "estado": "Muy bueno",
-   "preco": "52,00 €",
-   "preco_total": "55,30 €",
-   "fotos": [
-    "https://images1.vinted.net/t/06_01c97_UdNNEh174h3dwdfzAkkayzCw/f800/59a5c295.webp?s=f625fccf2bde304227828e8a83a0f7ce51e02096",
-    "https://images1.vinted.net/t/06_024dd_smCCq5EjEgqwU3v7YPaKb2jq/f800/80bad1b6.webp?s=fa0b0a188e5154ee6c6588a292cd34760d6dce74",
-    "https://images1.vinted.net/t/04_002e1_jxJ6eGzEJkWVaf1ci11A5znZ/f800/12b9761b.webp?s=d9c013c99d850f58f601ed2102f8556044b11d80",
-    "https://images1.vinted.net/t/03_00481_8dQ9kSp9nUnX6A7myD3hmWmC/f800/86d97967.webp?s=36e7ea369eed8e0b406d9f2824f22adc95bab900"
-   ],
-   "coletado_em": "2026-12-06T16:32:39.045486+00:00",
-   "primeiro_visto": "2026-12-06T13:57:17.740250+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "nao_classificado",
-   "score": 0,
-   "teto": 0,
-   "motivo": "sem classificação (erro/cota/rede) — reprocessar",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "classificacao": {
-     "tipo": "erro",
-     "erro": "marca: Error code: 401 - Incorrect API key provided: sk-proj-********************************************************************************************************************************************************07YA. You can find your API key at https://platform.openai.com/account/api-keys.",
-     "etapa": "marca",
-     "tentativas": 0,
-     "em": "2026-12-06T16:33:27.154310+00:00"
-    }
-   }
-  },
-  {
-   "id": "11109582428",
-   "marca": "vilebrequin",
-   "url": "https://www.vinted.co.uk/items/11109582428-vilbrequin-mens-open-neck-polo-shirt-short-sleeve-green",
-   "titulo": "Vilbrequin men’s open neck polo shirt short sleeve green",
-   "tamanho": "M",
-   "estado": "Very good",
-   "preco": "36,00 €",
-   "preco_total": "38,64 €",
-   "fotos": [
-    "https://images1.vinted.net/t/05_004d5_LLMoqodZQuswmTytB316TYbL/f800/4fc57469.webp?s=700936021c23e2b1cfda83c2b46f0692d13f9f97",
-    "https://images1.vinted.net/t/04_00841_t3Z2cBSjg3JyW9NtLaEveVtk/f800/82bbd19d.webp?s=15e50880c66f76fff8259ab744f5b6e2907bb525",
-    "https://images1.vinted.net/t/02_00c35_NsFSjoEkdWtb53GCbFWNjqYu/f800/10a620e7.webp?s=72666948036c5e376949bce49ec8d6f21a5c3ea1",
-    "https://images1.vinted.net/t/06_026bc_Fs3m7WpfrJdvZ4h6Ag7R2kad/f800/164b0967.webp?s=4f9e74fb956120996b76644852cb14d2a76af305"
-   ],
-   "coletado_em": "2026-12-06T13:57:07.230565+00:00",
-   "primeiro_visto": "2026-12-06T13:57:17.740250+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "nao_classificado",
-   "score": 0,
-   "teto": 0,
-   "motivo": "sem classificação (erro/cota/rede) — reprocessar",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "classificacao": {
-     "tipo": "erro",
-     "erro": "marca: Error code: 401 - Incorrect API key provided: sk-proj-********************************************************************************************************************************************************07YA. You can find your API key at https://platform.openai.com/account/api-keys.",
-     "etapa": "marca",
-     "tentativas": 0,
-     "em": "2026-12-06T16:33:27.147141+00:00"
-    }
-   }
-  },
-  {
-   "id": "11110801425",
-   "marca": "vilebrequin",
-   "url": "https://www.vinted.co.uk/items/11110801425-vilebrequin-swimming-shorts-size-large",
-   "titulo": "Vilebrequin swimming shorts size large",
-   "tamanho": "L",
-   "estado": "Very good",
-   "preco": "30,00 €",
-   "preco_total": "32,34 €",
-   "fotos": [
-    "https://images1.vinted.net/t/05_01337_LnEuN1HF2t7FTYnqXNvBXtoE/f800/ac54cbe9.webp?s=bf06a9ad0b0c7bbe7f5a2a2fb883847a03d598b4",
-    "https://images1.vinted.net/t/03_020c0_tUed357o58vmVFZkWgBcC4VF/f800/fbe82707.webp?s=07fc951b78f1db160e66440860175b529aa768c6",
-    "https://images1.vinted.net/t/06_025d1_ZHPArn4UP3VE6NAvyBgrVrTo/f800/1c31a8f8.webp?s=e29906efd38161c4687ada99a8b58a61fe75d108",
-    "https://images1.vinted.net/t/06_01dff_J3aP1qv5NyTnCa21ouw2iuWL/f800/454e3744.webp?s=fc7c4efd067f3936ee2fab0755123f89cfa33acd"
-   ],
-   "coletado_em": "2026-12-06T15:10:58.244768+00:00",
-   "primeiro_visto": "2026-12-06T15:11:06.375191+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "nao_classificado",
-   "score": 0,
-   "teto": 0,
-   "motivo": "sem classificação (erro/cota/rede) — reprocessar",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "classificacao": {
-     "tipo": "erro",
-     "erro": "marca: Error code: 401 - Incorrect API key provided: sk-proj-********************************************************************************************************************************************************07YA. You can find your API key at https://platform.openai.com/account/api-keys.",
-     "etapa": "marca",
-     "tentativas": 0,
-     "em": "2026-12-06T16:33:27.276024+00:00"
-    }
-   }
-  },
-  {
-   "id": "11110838972",
-   "marca": "vilebrequin",
-   "url": "https://www.vinted.es/items/11110838972-costume-da-bagno-vilebrequin-moorea-xl-arancione-corallina-pesce-stelle-marine",
-   "titulo": "Costume da bagno Vilebrequin Moorea XL arancione corallina pesce stelle marine",
-   "tamanho": "XL",
-   "estado": "Muy bueno",
-   "preco": "40,00 €",
-   "preco_total": "42,70 €",
-   "fotos": [
-    "https://images1.vinted.net/t/01_01339_34CFuKTtdz7GhS8QV2ZrbnFv/f800/7072f353.webp?s=2be1587fb7482cbf626daf70aaf29b153a126b28",
-    "https://images1.vinted.net/t/03_01b7d_rKKK4jAQCi7MTtqtk3Leo8LM/f800/544b5de4.webp?s=34887caadb02d0bb6e3e12c8c49892c4b5e3c224",
-    "https://images1.vinted.net/t/04_00658_PQsRwZbRYUDvEtzddLk7vMqb/f800/63861ef7.webp?s=fa782f1f51a6a18977eedc2896b835f1768c5baf",
-    "https://images1.vinted.net/t/04_01cdb_ZEYhQ2Hn3k8P3djyMXnnRqHe/f800/87cc6fc2.webp?s=d7dc54091088215b5db778b530b157f4be992b50"
-   ],
-   "coletado_em": "2026-12-06T16:32:33.518396+00:00",
-   "primeiro_visto": "2026-12-06T15:11:06.375191+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "nao_classificado",
-   "score": 0,
-   "teto": 0,
-   "motivo": "sem classificação (erro/cota/rede) — reprocessar",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "classificacao": {
-     "tipo": "erro",
-     "erro": "marca: Error code: 401 - Incorrect API key provided: sk-proj-********************************************************************************************************************************************************07YA. You can find your API key at https://platform.openai.com/account/api-keys.",
-     "etapa": "marca",
-     "tentativas": 0,
-     "em": "2026-12-06T16:33:27.029235+00:00"
-    }
-   }
-  },
-  {
-   "id": "11111698063",
-   "marca": "vilebrequin",
-   "url": "https://www.vinted.es/items/11111698063-costume-vilbrequin",
-   "titulo": "Costume Vilbrequin",
-   "tamanho": "XL",
-   "estado": "Nuevo sin etiquetas",
-   "preco": "60,00 €",
-   "preco_total": "63,70 €",
-   "fotos": [
-    "https://images1.vinted.net/t/06_0244b_BnnNJyWY2eRYYo3prPczpwvB/f800/de458598.webp?s=c0317d4f443517d153957adbc8d9e3451ba6f483",
-    "https://images1.vinted.net/t/01_0175a_8PrzoZ2yxTC7bBNkAcFnUGg2/f800/69e1de89.webp?s=dcdf7b68a5fe5a76f9f249e85d89c64dc4f42518",
-    "https://images1.vinted.net/t/05_021cd_oJw6zNBG2S6BGn6DeuQSMFqk/f800/2fafad6b.webp?s=b2360b2518c2ce515b614afc466838bfb0d434f3",
-    "https://images1.vinted.net/t/06_01c16_8PkJkRCSGEKoWUXpeat6cCCd/f800/d927dbb4.webp?s=b748ed155e29b1694549f6d78d0ba49b40d7efab"
-   ],
-   "coletado_em": "2026-12-06T16:32:30.693999+00:00",
-   "primeiro_visto": "2026-12-06T16:00:43.184540+00:00",
-   "status": "ativo",
-   "novo": true,
-   "decisao": "nao_classificado",
-   "score": 0,
-   "teto": 0,
-   "motivo": "sem classificação (erro/cota/rede) — reprocessar",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "classificacao": {
-     "tipo": "erro",
-     "erro": "marca: Error code: 401 - Incorrect API key provided: sk-proj-********************************************************************************************************************************************************07YA. You can find your API key at https://platform.openai.com/account/api-keys.",
-     "etapa": "marca",
-     "tentativas": 0,
-     "em": "2026-12-06T16:33:26.939208+00:00"
-    }
-   }
-  },
-  {
-   "id": "11111726544",
-   "marca": "vilebrequin",
-   "url": "https://www.vinted.es/items/11111726544-short-de-bain-vilebrequin-uni-maillot-beige-homme-taille-l-rabat-boutonne-serrage-ajustable",
-   "titulo": "Short de bain Vilebrequin uni maillot beige Homme taille L rabat boutonné serrage ajustable",
-   "tamanho": "L",
-   "estado": "Muy bueno",
-   "preco": "69,00 €",
-   "preco_total": "73,15 €",
-   "fotos": [
-    "https://images1.vinted.net/t/02_020a4_u99mxyMwfWJ4HBovXrbiRma8/f800/9987320f.webp?s=8a779ec2fb6f93a8c24d30efe1a53f398c34e6e2",
-    "https://images1.vinted.net/t/02_01b80_rLyyrL5S3eDRQ8R3a9bXex99/f800/f5ded7f4.webp?s=cb0fbf6544381d55b7c0cc1537834e934b423837",
-    "https://images1.vinted.net/t/06_000ec_JEqcfY9sfh5JRR1BMBswF2zg/f800/664ed958.webp?s=37870f59412472a53c65bd89e3c0a233f9e122ed",
-    "https://images1.vinted.net/t/06_0185c_n8Tpdq1jVsGcvUosEdcaeAYw/f800/35ee3f44.webp?s=df1d35baac293a3d42145879679eb28fe23fa990"
-   ],
-   "coletado_em": "2026-12-06T16:32:26.642104+00:00",
-   "primeiro_visto": "2026-12-06T16:04:25.823009+00:00",
-   "status": "ativo",
-   "novo": true,
-   "decisao": "nao_classificado",
-   "score": 0,
-   "teto": 0,
-   "motivo": "sem classificação (erro/cota/rede) — reprocessar",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "classificacao": {
-     "tipo": "erro",
-     "erro": "marca: Error code: 401 - Incorrect API key provided: sk-proj-********************************************************************************************************************************************************07YA. You can find your API key at https://platform.openai.com/account/api-keys.",
-     "etapa": "marca",
-     "tentativas": 0,
-     "em": "2026-12-06T16:33:26.958887+00:00"
     }
    }
   }
