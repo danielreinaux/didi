@@ -59,12 +59,19 @@ jobs:
           # O GitHub às vezes responde HTTP 500 no dispatch (30/10 11:21 a corrente parou assim):
           # tenta de novo por ~2 min antes de desistir.
           disparar() { for i in 1 2 3 4 5 6; do gh workflow run "$@" && return 0; echo "dispatch falhou ($i/6) — de novo em 20 s"; sleep 20; done; return 1; }
-          # Quantas execuções de um workflow ainda não terminaram ou começaram há menos de 10 min
-          # (vazio se não deu para ler: aí dispara mesmo, como antes).
+          # Quantas execuções de um workflow estão rodando, começaram há menos de 10 min, ou estão
+          # na fila há menos de 15 min (vazio se não deu para ler: aí dispara mesmo, como antes).
+          # Rodada "na fila" há mais de 15 min é fantasma e NÃO conta: em 07/12/2026 a 47899497755
+          # ficou "queued" para sempre, sem job, e este despertador e o vigia acharam que a corrente
+          # estava andando — radar parado de 07/12 16h11 a 08/12 18h51.
           andando() { gh run list -R "${{ github.repository }}" --workflow "$1" -L 10 --json status,createdAt \
-            --jq "[.[] | select(.status != \"completed\" or (.createdAt | fromdate) > (now - 600))] | length" 2>/dev/null || true; }
+            --jq "[.[] | ((.createdAt | fromdate) as \$c | select(.status == \"in_progress\" or \$c > (now - 600) or (.status != \"completed\" and \$c > (now - 900))))] | length" 2>/dev/null || true; }
+          fantasmas() { gh run list -R "${{ github.repository }}" --workflow "$1" -L 10 --json status,createdAt,databaseId \
+            --jq "[.[] | select(.status != \"completed\" and .status != \"in_progress\" and (.createdAt | fromdate) < (now - 900)) | .databaseId] | join(\" \")" 2>/dev/null || true; }
+          avisa_fantasmas() { f=$(fantasmas "$1"); [ -n "$f" ] && echo "::warning::$1: rodada(s) presa(s) na fila há mais de 15 min, ignoradas: $f" || true; }
           if [ "$ACAO" = "rodada" ]; then
             # Reserva (ou agendamento atrasado) com a corrente já andando: não dispara outra.
+            avisa_fantasmas scrape-cron.yml; avisa_fantasmas vigia.yml
             n=$(andando scrape-cron.yml)
             if [ -z "$n" ] || [ "$n" = "0" ]; then
               disparar scrape-cron.yml --repo "${{ github.repository }}" --ref main -f automatico=true

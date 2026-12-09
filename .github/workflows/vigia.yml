@@ -44,9 +44,14 @@ jobs:
             if [ "$H" -lt 7 ] || [ "$H" -ge 20 ]; then
               echo "$(agora) fora da janela das rodadas — o despertador cuida da manhã"; exit 0
             fi
-            # Rodadas que ainda não terminaram (andando, na fila ou esperando a anterior).
-            ativos=$(gh run list -R "$REPO" --workflow scrape-cron.yml -L 10 --json status \
-                       --jq '[.[] | select(.status != "completed")] | length' 2>/dev/null)
+            # Rodadas rodando, ou na fila / esperando a anterior há menos de 15 min. Na fila há mais
+            # de 15 min é fantasma e não conta (07/12/2026: a 47899497755 ficou "queued" para
+            # sempre, sem job, e este vigia passou o dia achando que a corrente andava).
+            ativos=$(gh run list -R "$REPO" --workflow scrape-cron.yml -L 10 --json status,createdAt \
+                       --jq '[.[] | select(.status == "in_progress" or (.status != "completed" and (.createdAt | fromdate) > (now - 900)))] | length' 2>/dev/null)
+            presas=$(gh run list -R "$REPO" --workflow scrape-cron.yml -L 10 --json status,createdAt,databaseId \
+                       --jq '[.[] | select(.status != "completed" and .status != "in_progress" and (.createdAt | fromdate) < (now - 900)) | .databaseId] | join(" ")' 2>/dev/null)
+            [ -n "$presas" ] && echo "::warning::$(agora) rodada(s) presa(s) na fila há mais de 15 min, ignoradas: $presas" || true
             ultima=$(gh run list -R "$REPO" --workflow scrape-cron.yml -L 1 --json updatedAt \
                        --jq '.[0].updatedAt' 2>/dev/null)
             if [ -z "$ativos" ] || [ -z "$ultima" ]; then
