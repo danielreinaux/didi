@@ -644,7 +644,10 @@ def _prune_orfaos(ids_validos: set[str]) -> None:
     if not OUT_DIR.exists():
         return
     for f in OUT_DIR.glob("*.json"):
-        if f.name == "index.json":
+        # produtos.json (busca global, refeito só 1x por hora) e custo.json não são rodadas. A poda
+        # apagava o produtos.json em toda rodada com HISTORY_PRODUTOS=0, e a busca do /history
+        # ficava sem arquivo no app publicado (09/12/2026).
+        if f.name in ("index.json", "produtos.json", "custo.json"):
             continue
         if f.stem not in ids_validos:
             f.unlink()
