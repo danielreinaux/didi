@@ -2,7 +2,7 @@
 
 // Moldura do produto: barra lateral (computador) ou barra de topo + abas embaixo (celular).
 // Mostra o monitor ativo, o seletor de marca (Sundek | Ville, ver lib/marca.ts; vale pra todas
-// as telas menos Ofertas, que junta as duas marcas numa lista só) e se o robô está buscando. Cada página continua dona da sua rolagem
+// as telas menos Ofertas e Perdidas, que juntam as duas marcas numa lista só) e se o robô está buscando. Cada página continua dona da sua rolagem
 // (h-full overflow-y-auto) — o shell é uma coluna flex que não sobrepõe nada.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,6 +14,7 @@ import {
   ListX,
   MoreHorizontal,
   Tag,
+  TagX,
   ThumbsUp,
   X,
 } from "lucide-react";
@@ -28,6 +29,7 @@ type ItemNav = { href: string; label: string; icon: LucideIcon; dica: string };
 
 const NAV: ItemNav[] = [
   { href: "/", label: "Ofertas", icon: Tag, dica: "Anúncios que passaram nas suas regras" },
+  { href: "/perdidas", label: "Perdidas", icon: TagX, dica: "Ofertas que venderam antes de você arquivar ou comprar" },
   { href: "/descartados", label: "Descartados", icon: ListX, dica: "O que a IA cortou e por quê" },
   { href: "/resultados", label: "Votos", icon: ThumbsUp, dica: "Suas avaliações das ofertas" },
   { href: "/history", label: "Histórico", icon: History, dica: "Cada rodada do robô" },
@@ -37,6 +39,10 @@ const NAV: ItemNav[] = [
 // No celular cabem 4 abas + "Mais".
 const ABAS = NAV.slice(0, 4);
 const MAIS = NAV.slice(4);
+
+// Telas que juntam Sundek e Ville numa lista só, com o seletor de marca na própria página
+// (As duas | Sundek | Ville): nelas o seletor do shell some.
+const JUNTAS = new Set(["/", "/perdidas"]);
 
 // Janela em que o robô roda (horário de Brasília): a mesma das rodadas no GitHub
 // (RADAR_INICIO / RADAR_FIM no scrape-cron.yml; 05:30–20:00 desde 09/12/2026).
@@ -109,9 +115,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
   const loja = useLoja();
   const meta = LOJA_META[loja];
-  // Ofertas mostra as duas marcas numa lista só (12/11/2026): nela o seletor não vale e some
-  // (as arquivadas têm um seletor próprio na página). As outras telas seguem por marca.
-  const juntas = pathname === "/";
+  // Ofertas mostra as duas marcas numa lista só (12/11/2026), e Perdidas também (08/12/2026): nelas
+  // o seletor não vale e some (cada uma tem o seu na página). As outras telas seguem por marca.
+  const juntas = JUNTAS.has(pathname);
   const [status, setStatus] = useState<StatusLista | null>(null);
   const [agora, setAgora] = useState(() => Date.now());
   const [maisAberto, setMaisAberto] = useState(false);

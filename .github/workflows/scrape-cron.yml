@@ -599,6 +599,15 @@ jobs:
         if: always()
         run: python -m src.build.votacao_items
 
+      # Aba "Perdidas" (09/12/2026, src/build/perdidas.py — stdlib): registra quem entrou na lista do
+      # app e, de quem saiu, o que foi vendido enquanto estava nela (lê o items.json acima, os acervos e
+      # o perdidas.json da rodada anterior, que guarda o registro). Arquivadas e compradas saem no
+      # navegador (API do app). Nunca derruba a rodada: se falhar, o app mostra a lista anterior.
+      - name: Monta perdidas.json (aba Perdidas)
+        timeout-minutes: 3
+        if: always()
+        run: python -m src.build.perdidas || echo "::warning::perdidas.json não foi atualizado"
+
       # data/saude.json (09/12/2026, src/build/saude.py): o que o vigia lê para avisar quando a busca
       # para de trazer anúncio, a IA falha ou uma oferta do app não vira e-mail. Nunca derruba o job.
       - name: Saúde do radar (data/saude.json)
@@ -665,6 +674,7 @@ jobs:
           git config user.email "bot@didi.local"
           git add -A votacao/public/history votacao/public/items.json votacao/public/status.json votacao/public/descartados.json
           git add data/saude.json 2>/dev/null || true
+          git add votacao/public/perdidas.json 2>/dev/null || true
           if git diff --cached --quiet -- votacao/public/items.json; then
             echo "items_mudou=false" >> "$GITHUB_OUTPUT"
           else

@@ -48,3 +48,34 @@ export function hora(iso: string | null | undefined): string | null {
   if (Number.isNaN(t)) return null;
   return new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
+
+/** "04/12, 14:35" no fuso do aparelho. */
+export function diaHora(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return null;
+  return new Date(t).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+/** "04/12" no fuso do aparelho (ou no fuso pedido: as datas de início do config são em UTC). */
+export function dia(iso: string | null | undefined, timeZone?: string): string | null {
+  if (!iso) return null;
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return null;
+  return new Date(t).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", timeZone });
+}
+
+/** Minutos por extenso curto: "menos de 1 min", "25 min", "1 h 31 min", "3 h", "2 dias e 4 h". */
+export function duracao(min: number): string {
+  const m = Math.max(0, Math.round(min));
+  if (m < 1) return "menos de 1 min";
+  if (m < 60) return `${m} min`;
+  if (m < 1440) {
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    return r ? `${h} h ${r} min` : `${h} h`;
+  }
+  const d = Math.floor(m / 1440);
+  const h = Math.floor((m % 1440) / 60);
+  return `${d} ${d === 1 ? "dia" : "dias"}${h ? ` e ${h} h` : ""}`;
+}
