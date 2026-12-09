@@ -1,6 +1,7 @@
-name: Despertador (religa as rodadas às 07h)
+name: Despertador (religa as rodadas de manhã)
 
-# A corrente de rodadas (scrape-cron.yml) para às 20h BRT e precisa ser religada às 07h. O
+# A corrente de rodadas (scrape-cron.yml) para às 20h BRT e precisa ser religada de manhã (05:30
+# desde 09/12/2026; janela nas variáveis RADAR_INICIO/RADAR_FIM, "H:MM"). O
 # agendador do GitHub NÃO é confiável pra isso: em 27/10 e 28/10/2026 nenhum dos */5 das 07h às
 # 09h disparou e o robô ficou parado até alguém disparar à mão. Agora a última rodada do dia
 # dispara este workflow, que DORME até 07:00 BRT e dispara a 1ª rodada. Um job do GitHub dura
@@ -16,7 +17,9 @@ name: Despertador (religa as rodadas às 07h)
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 9 * * *'     # reserva: 06:17 BRT (se a corrente da noite não chamou)
+    # reserva: 03:17 BRT (se a corrente da noite não chamou). Era 06:17; mais cedo porque o
+    # agendador do GitHub chega a atrasar horas e a janela pode começar antes (RADAR_INICIO).
+    - cron: '17 6 * * *'
 
 permissions:
   actions: write             # dispara o scrape-cron.yml (e o próximo despertador)
@@ -30,20 +33,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
-      - name: Dorme até 07:00 BRT e dispara a 1ª rodada
+      - name: Dorme até a hora de início (RADAR_INICIO, BRT) e dispara a 1ª rodada
         env:
           GH_TOKEN: ${{ github.token }}
+          # Janela das rodadas (BRT, "H:MM"): variáveis do repositório, padrão 05:30–20:00.
+          RADAR_INICIO: ${{ vars.RADAR_INICIO || '5:30' }}
+          RADAR_FIM: ${{ vars.RADAR_FIM || '20:00' }}
         run: |
           if [ "${{ vars.RODADA_CONTINUA }}" = "false" ]; then echo "rodadas pausadas — nada a fazer"; exit 0; fi
           read ACAO ESPERA < <(python3 - <<'EOF'
+          import os
           from datetime import datetime, timedelta, timezone
+          def hm(s):  # "5:30", "05:30" ou "7"
+              h, _, m = s.strip().partition(":")
+              return int(h), int(m or 0)
           agora = datetime.now(timezone(timedelta(hours=-3)))  # BRT (sem horário de verão)
-          if 7 <= agora.hour < 20:
+          (ih, im), (fh, fm) = hm(os.environ["RADAR_INICIO"]), hm(os.environ["RADAR_FIM"])
+          ini = agora.replace(hour=ih, minute=im, second=0, microsecond=0)
+          fim = agora.replace(hour=fh, minute=fm, second=0, microsecond=0)
+          if ini <= agora < fim:
               print("rodada 0")  # já é horário de rodada: dispara agora
           else:
-              alvo = agora.replace(hour=7, minute=0, second=0, microsecond=0)
-              if agora.hour >= 20:
-                  alvo += timedelta(days=1)
+              alvo = ini if agora < ini else ini + timedelta(days=1)
               falta = int((alvo - agora).total_seconds())
               limite = 5 * 3600 + 30 * 60  # o job morre em 6 h
               print(f"despertador {limite}" if falta > limite else f"rodada {falta}")
@@ -59,27 +70,32 @@ jobs:
           # O GitHub às vezes responde HTTP 500 no dispatch (30/10 11:21 a corrente parou assim):
           # tenta de novo por ~2 min antes de desistir.
           disparar() { for i in 1 2 3 4 5 6; do gh workflow run "$@" && return 0; echo "dispatch falhou ($i/6) — de novo em 20 s"; sleep 20; done; return 1; }
-          # Quantas execuções de um workflow estão rodando, começaram há menos de 10 min, ou estão
-          # na fila há menos de 15 min (vazio se não deu para ler: aí dispara mesmo, como antes).
-          # Rodada "na fila" há mais de 15 min é fantasma e NÃO conta: em 07/12/2026 a 47899497755
-          # ficou "queued" para sempre, sem job, e este despertador e o vigia acharam que a corrente
-          # estava andando — radar parado de 07/12 16h11 a 08/12 18h51.
-          andando() { gh run list -R "${{ github.repository }}" --workflow "$1" -L 10 --json status,createdAt \
-            --jq "[.[] | ((.createdAt | fromdate) as \$c | select(.status == \"in_progress\" or \$c > (now - 600) or (.status != \"completed\" and \$c > (now - 900))))] | length" 2>/dev/null || true; }
-          fantasmas() { gh run list -R "${{ github.repository }}" --workflow "$1" -L 10 --json status,createdAt,databaseId \
-            --jq "[.[] | select(.status != \"completed\" and .status != \"in_progress\" and (.createdAt | fromdate) < (now - 900)) | .databaseId] | join(\" \")" 2>/dev/null || true; }
-          avisa_fantasmas() { f=$(fantasmas "$1"); [ -n "$f" ] && echo "::warning::$1: rodada(s) presa(s) na fila há mais de 15 min, ignoradas: $f" || true; }
+          # Rodadas andando DE VERDADE (09/12/2026, mesma regra do vigia, .github/scripts/vigia.py):
+          # "in_progress" há menos de 75 min (o job tem teto de 60) ou na fila há menos de 15 min.
+          # Na fila há mais de 15 min é fantasma e NÃO conta: em 07/12/2026 a 47899497755 ficou
+          # "queued" para sempre, sem job, e este despertador e o vigia acharam que a corrente estava
+          # andando — radar parado de 07/12 16h11 a 08/12 18h51. Saiu também a regra "começou há
+          # menos de 10 min", que contava rodada JÁ TERMINADA (a do agendador do GitHub disparada fora
+          # de hora, por exemplo) e fazia o despertador não ligar o radar.
+          # Vazio se não deu para ler: aí dispara mesmo, como antes.
+          andando() { gh run list -R "${{ github.repository }}" --workflow scrape-cron.yml -L 10 --json status,createdAt \
+            --jq "[.[] | ((now - (.createdAt | fromdate)) as \$i | select((.status == \"in_progress\" and \$i < 4500) or (.status != \"completed\" and .status != \"in_progress\" and \$i < 900)))] | length" 2>/dev/null || true; }
+          # O vigia fica "in_progress" até 5,5 h: para ele, rodando de qualquer idade conta.
+          vigia_de_pe() { gh run list -R "${{ github.repository }}" --workflow vigia.yml -L 10 --json status,createdAt \
+            --jq "[.[] | select(.status == \"in_progress\" or (.status != \"completed\" and (now - (.createdAt | fromdate)) < 900))] | length" 2>/dev/null || true; }
+          presas() { gh run list -R "${{ github.repository }}" --workflow scrape-cron.yml -L 10 --json status,createdAt,databaseId \
+            --jq "[.[] | ((now - (.createdAt | fromdate)) as \$i | select(.status != \"completed\" and ((.status == \"in_progress\" and \$i >= 4500) or (.status != \"in_progress\" and \$i >= 900)))) | .databaseId] | join(\" \")" 2>/dev/null || true; }
           if [ "$ACAO" = "rodada" ]; then
             # Reserva (ou agendamento atrasado) com a corrente já andando: não dispara outra.
-            avisa_fantasmas scrape-cron.yml; avisa_fantasmas vigia.yml
-            n=$(andando scrape-cron.yml)
+            p=$(presas); [ -n "$p" ] && echo "::warning::rodada(s) presa(s), ignorada(s): $p" || true
+            n=$(andando)
             if [ -z "$n" ] || [ "$n" = "0" ]; then
               disparar scrape-cron.yml --repo "${{ github.repository }}" --ref main -f automatico=true
             else
               echo "a corrente de rodadas já está andando — nada a disparar"
             fi
             # O vigia religa a corrente se ela morrer durante o dia (vigia.yml, 09/11/2026).
-            n=$(andando vigia.yml)
+            n=$(vigia_de_pe)
             if [ -z "$n" ] || [ "$n" = "0" ]; then
               disparar vigia.yml --repo "${{ github.repository }}" --ref main || true
             else

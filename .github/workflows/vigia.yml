@@ -1,22 +1,33 @@
-name: Vigia (religa as rodadas se a corrente parar de dia)
+name: Vigia (religa as rodadas e avisa quando o radar tem problema)
 
 # 09/11/2026: o GitHub falhou em 2 rodadas (15:04 e 15:08 BRT; a 2ª nem criou os jobs,
 # "workflow file issue") e a corrente morreu, porque cada rodada só dispara a seguinte no fim.
 # O */5 do schedule do scrape-cron não religou (o agendador do GitHub perde disparos) e o robô
 # ficou 1h38 parado, até o despertador de reserva rodar.
 #
-# O vigia fica acordado das 07h às 20h BRT. A cada 5 min confere se há rodada andando ou na
-# fila; se não há e a última terminou há mais de 12 min, dispara outra. Um job dura no máximo
-# 6 h: perto disso ele chama o próximo vigia. O despertador chama o 1º vigia do dia junto com
-# a 1ª rodada; o schedule abaixo é só reserva. Repositório público → minutos grátis.
+# 09/12/2026 (repaginada, ver .github/scripts/vigia.py):
+# - confere a corrente a cada 2 min (eram 5) e religa se nada anda há 7 min (eram 12);
+# - rodada presa na fila há 15+ min ou "rodando" há 75+ min não conta como corrente andando
+#   (07/12/2026: uma rodada fantasma "queued" deixou o radar parado de 07/12 16h11 a 08/12 18h51);
+# - a cada 10 min confere a saúde (saldo do OpenRouter, rodadas falhando, busca sem anúncios, IA
+#   falhando, oferta sem e-mail, app parado) e abre/fecha sozinho uma issue com o rótulo
+#   radar-alerta. Com o secret ALERTA_TO, também manda e-mail (nunca para o cliente);
+# - no fim da janela garante que o despertador da manhã está de pé.
+#
+# O despertador chama o 1º vigia do dia junto com a 1ª rodada, e cada rodada chama o vigia se ele
+# não estiver de pé; o schedule abaixo é só reserva. Um job dura no máximo 6 h: perto disso ele
+# chama o próximo vigia. Repositório público → minutos grátis.
+# Janela: variáveis do repositório RADAR_INICIO / RADAR_FIM (BRT, "H:MM"; padrão 05:30–20:00).
 # Pausa junto com as rodadas: variável do repositório RODADA_CONTINUA=false.
 on:
   workflow_dispatch:
   schedule:
-    - cron: '23 10,13,16,19 * * *'   # reserva: 07:23, 10:23, 13:23, 16:23 BRT
+    - cron: '47 8,11,14,17 * * *'    # reserva: 05:47, 08:47, 11:47, 14:47 BRT
 
 permissions:
-  actions: write             # lê as rodadas e dispara o scrape-cron.yml (e o próximo vigia)
+  actions: write             # lê as rodadas e dispara o scrape-cron.yml (e o próximo vigia/despertador)
+  issues: write              # abre/comenta/fecha os alertas (rótulo radar-alerta)
+  contents: read             # lê data/saude.json e o script
 
 concurrency:
   group: vigia
@@ -27,46 +38,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
-      - name: Confere a corrente a cada 5 min (07h–20h BRT)
+      - name: Script do vigia
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          fetch-depth: 1
+
+      - name: Confere a corrente (2 min) e a saúde do radar (10 min)
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-        run: |
-          set +e
-          if [ "${{ vars.RODADA_CONTINUA }}" = "false" ]; then echo "rodadas pausadas — nada a fazer"; exit 0; fi
-          disparar() { for i in 1 2 3 4 5 6; do gh workflow run "$@" && return 0; echo "dispatch falhou ($i/6) — de novo em 20 s"; sleep 20; done; return 1; }
-          agora() { TZ=America/Sao_Paulo date '+%d/%m %H:%M'; }
-          inicio=$(date +%s)
-          # Folga na largada: às 07h o despertador acabou de disparar a 1ª rodada.
-          sleep 120
-          while true; do
-            H=$(TZ=America/Sao_Paulo date +%-H)
-            if [ "$H" -lt 7 ] || [ "$H" -ge 20 ]; then
-              echo "$(agora) fora da janela das rodadas — o despertador cuida da manhã"; exit 0
-            fi
-            # Rodadas rodando, ou na fila / esperando a anterior há menos de 15 min. Na fila há mais
-            # de 15 min é fantasma e não conta (07/12/2026: a 47899497755 ficou "queued" para
-            # sempre, sem job, e este vigia passou o dia achando que a corrente andava).
-            ativos=$(gh run list -R "$REPO" --workflow scrape-cron.yml -L 10 --json status,createdAt \
-                       --jq '[.[] | select(.status == "in_progress" or (.status != "completed" and (.createdAt | fromdate) > (now - 900)))] | length' 2>/dev/null)
-            presas=$(gh run list -R "$REPO" --workflow scrape-cron.yml -L 10 --json status,createdAt,databaseId \
-                       --jq '[.[] | select(.status != "completed" and .status != "in_progress" and (.createdAt | fromdate) < (now - 900)) | .databaseId] | join(" ")' 2>/dev/null)
-            [ -n "$presas" ] && echo "::warning::$(agora) rodada(s) presa(s) na fila há mais de 15 min, ignoradas: $presas" || true
-            ultima=$(gh run list -R "$REPO" --workflow scrape-cron.yml -L 1 --json updatedAt \
-                       --jq '.[0].updatedAt' 2>/dev/null)
-            if [ -z "$ativos" ] || [ -z "$ultima" ]; then
-              echo "$(agora) não consegui ler as rodadas — confiro de novo em 5 min"
-            elif [ "$ativos" = "0" ]; then
-              parada=$(( $(date +%s) - $(date -d "$ultima" +%s) ))
-              if [ "$parada" -gt 720 ]; then
-                echo "$(agora) nenhuma rodada há $((parada / 60)) min — religando a corrente"
-                disparar scrape-cron.yml --repo "$REPO" --ref main -f automatico=true
-              fi
-            fi
-            if [ $(( $(date +%s) - inicio )) -gt $(( 5 * 3600 + 30 * 60 )) ]; then
-              echo "$(agora) perto do limite de 6 h do job — chamando o próximo vigia"
-              disparar vigia.yml --repo "$REPO" --ref main
-              exit 0
-            fi
-            sleep 300
-          done
+          RADAR_INICIO: ${{ vars.RADAR_INICIO || '5:30' }}
+          RADAR_FIM: ${{ vars.RADAR_FIM || '20:00' }}
+          RODADA_CONTINUA: ${{ vars.RODADA_CONTINUA }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # Opcional: e-mail do dono do radar para receber os alertas também por e-mail.
+          ALERTA_TO: ${{ secrets.ALERTA_TO }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: python3 .github/scripts/vigia.py

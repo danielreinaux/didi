@@ -6,15 +6,37 @@ name: Scrape + Classify (Sundek + Ville)
 # então as rodadas emendam uma na outra; o deploy de uma rodada corre em paralelo com o scrape
 # da seguinte (arquivos diferentes). Ciclo ≈ duração do job sundek (~4-5 min). O agendador do
 # GitHub perde/atrasa disparos — por isso o */5: sobram tentativas para não ficar buraco.
+#
+# Repaginada de 09/12/2026:
+# - janela das rodadas nas variáveis do repositório RADAR_INICIO / RADAR_FIM (BRT, "H:MM"), lida
+#   aqui, no despertador e no vigia. Padrão 05:30–20:00 (05:30 pedido do Daniel em 08/12/2026;
+#   antes 07h: às 07h BRT já são 11h na Espanha e ~19% dos e-mails do Sundek saíam na 1ª rodada);
+# - o agendador do GitHub disparou só 27 das ~2.500 rodadas do */5 entre 23/11 e 08/12, quase
+#   todas horas atrasadas e fora da janela (04h47, 05h06, 20h37…) — e essas rodadas mandavam
+#   e-mail ao cliente de madrugada (02/12 04h50). Disparo do agendador fora da janela agora não
+#   faz nada (passo "Marca o início da rodada"); o */5 fica só como reserva dentro da janela;
+# - ambiente Python e Chromium em cache de verdade: antes, toda rodada instalava a versão mais
+#   nova do Playwright e baixava o Chromium de novo (~30 s por job), porque o cache do navegador
+#   era de uma versão antiga;
+# - a coleta da Espanha só abre o anúncio novo ou com preço mudado (scrape/enxuta.py): a busca
+#   do Sundek caiu de ~2 min para ~30 s, então a rodada seguinte começa ~2 min antes;
+# - tetos de tempo em todos os passos e no job deploy (sem teto, um deploy travado segurava o app
+#   por até 6 h);
+# - cada rodada confere se o vigia está de pé e chama um se não estiver; o vigia abre issue
+#   (rótulo radar-alerta) quando o radar tem problema que o verde do Actions não mostra.
 on:
   schedule:
-    - cron: '*/5 10-22 * * *'   # 07:00–19:55 BRT
+    - cron: '*/5 8-22 * * *'    # 05:00–19:55 BRT (fora da janela não faz nada; reserva da corrente)
   workflow_dispatch:        # permite disparar manual também
     inputs:
       automatico:
         description: "Disparada pela rodada anterior (corrente das 07h–20h), não por uma pessoa"
         type: boolean
         default: false
+      avisar:
+        description: "Mandar e-mail ao cliente nesta rodada (false = rodada de teste: o que ela achar sai no e-mail da rodada seguinte)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write            # pra commitar os JSONs de dados de volta no repo
@@ -25,6 +47,9 @@ permissions:
 # sido impresso se perdia e não dava para ver em que anúncio ou site travou.
 env:
   PYTHONUNBUFFERED: '1'
+  # Janela das rodadas em BRT, "H:MM" (variáveis do repositório; padrão 05:30–20:00).
+  RADAR_INICIO: ${{ vars.RADAR_INICIO || '5:30' }}
+  RADAR_FIM: ${{ vars.RADAR_FIM || '20:00' }}
 
 jobs:
   sundek:
@@ -33,16 +58,36 @@ jobs:
     # timeout — aí nem o passo que dispara a próxima rodada roda e a corrente morre até o
     # despertador. Agora cada passo de navegador/IA tem teto próprio (estoura → o passo falha
     # e os if:always() seguem, inclusive o disparo); o teto do job é só o último recurso.
-    timeout-minutes: 60
+    # 75 min (era 60, 09/12/2026): a soma dos tetos dos passos passa de 60, e estourar o teto do
+    # job pula o disparo da próxima rodada. O vigia só conta "rodando" até 75 min.
+    timeout-minutes: 75
     concurrency:
       group: scrape-sundek
       cancel-in-progress: false
+    outputs:
+      rodou: ${{ steps.inicio.outputs.rodou }}
     steps:
       # Hora de início da rodada, para o disparo da próxima saber se a falha foi rápida (ver lá).
+      # Disparo do AGENDADOR fora da janela (atrasado horas pelo GitHub) não faz nada: todos os
+      # passos abaixo têm `env.RODAR == '1'` (os if:always() também, senão rodariam e-mail e
+      # disparo mesmo assim). Disparo manual ou da corrente roda sempre.
       - name: Marca o início da rodada
-        run: echo "INICIO_RODADA=$(date +%s)" >> "$GITHUB_ENV"
+        id: inicio
+        run: |
+          echo "INICIO_RODADA=$(date +%s)" >> "$GITHUB_ENV"
+          # Janela em minutos do dia (BRT). RADAR_INICIO/RADAR_FIM aceitam "5:30", "05:30" ou "7".
+          min_dia() { local h=${1%%:*} m=0; [ "$h" != "$1" ] && m=${1#*:}; echo $(( 10#$h * 60 + 10#$m )); }
+          na_janela() { local a; a=$(min_dia "$(TZ=America/Sao_Paulo date +%H:%M)"); [ "$a" -ge "$(min_dia "$RADAR_INICIO")" ] && [ "$a" -lt "$(min_dia "$RADAR_FIM")" ]; }
+          if [ "${{ github.event_name }}" = "schedule" ] && ! na_janela; then
+            echo "::notice::disparo do agendador do GitHub fora da janela ($(TZ=America/Sao_Paulo date '+%d/%m %H:%M') BRT) — rodada ignorada"
+            echo "RODAR=0" >> "$GITHUB_ENV"; echo "rodou=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "RODAR=1" >> "$GITHUB_ENV"; echo "rodou=1" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Checkout repo
+        if: env.RODAR == '1'
+        timeout-minutes: 5
         uses: actions/checkout@v4
         with:
           # fetch-depth: 50 — o passo de commit dá `git rebase`, e com checkout raso
@@ -52,24 +97,60 @@ jobs:
           fetch-depth: 50
 
       - name: Setup Python 3.12
+        id: py
+        if: env.RODAR == '1'
+        timeout-minutes: 5
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: 'pip'
 
+      # Ambiente Python inteiro em cache (09/12/2026). Antes o pip instalava a cada rodada a versão
+      # MAIS NOVA de cada pacote (requirements.txt só tem mínimos): quando saía um Playwright novo,
+      # o Chromium da versão nova era baixado de novo em toda rodada (~30 s por job; o cache do
+      # navegador, preso à chave antiga, nunca se atualizava) e qualquer versão nova com defeito
+      # entrava direto na produção. Agora as versões ficam fixas no ambiente em cache; para
+      # atualizar, mexer no requirements.txt (a chave muda e o ambiente é montado de novo).
+      - name: Cache do ambiente Python
+        id: venv
+        if: env.RODAR == '1'
+        timeout-minutes: 4
+        continue-on-error: true    # sem cache o passo seguinte monta o ambiente (~40 s)
+        uses: actions/cache@v4
+        with:
+          path: ~/venv-didi
+          key: venv-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt') }}
+
+      # Sem cache (ou com o ambiente do cache quebrado), monta de novo aqui mesmo.
+      - name: Ambiente Python
+        if: env.RODAR == '1'
+        timeout-minutes: 6
+        run: |
+          if ! ~/venv-didi/bin/python -c "import playwright, openai, PIL, dotenv, requests" 2>/dev/null; then
+            echo "ambiente Python sem cache (ou quebrado) — montando"
+            rm -rf ~/venv-didi
+            python -m venv ~/venv-didi
+            ~/venv-didi/bin/pip install -q -r requirements.txt
+          fi
+          echo "$HOME/venv-didi/bin" >> "$GITHUB_PATH"
+          echo "PW_VERSAO=$(~/venv-didi/bin/python -c 'import importlib.metadata as m; print(m.version("playwright"))')" >> "$GITHUB_ENV"
+
+      # Chromium em cache pela versão do Playwright do ambiente (antes: pelo requirements.txt).
       - name: Cache do Chromium (Playwright)
+        if: env.RODAR == '1'
+        timeout-minutes: 4
+        continue-on-error: true    # sem cache o "Install deps" baixa o Chromium (~30 s)
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          key: playwright-${{ runner.os }}-${{ env.PW_VERSAO }}
 
       # As bibliotecas de sistema do Chromium (apt, --with-deps) levavam de 30 s a 9,5 min por
       # rodada; a imagem ubuntu do GitHub já traz quase todas (vem com o Chrome). Agora só
       # instala se o Chromium não abrir.
       - name: Install deps
+        if: env.RODAR == '1'
         timeout-minutes: 6
         run: |
-          pip install -r requirements.txt
           playwright install chromium
           python -c "from playwright.sync_api import sync_playwright as s; p = s().start(); p.chromium.launch().close(); p.stop()" \
             || { echo "Chromium não abriu — instalando as dependências de sistema"; playwright install-deps chromium; }
@@ -77,6 +158,8 @@ jobs:
       # Rodando a cada ~5 min, os 20 mais novos do catálogo cobrem os anúncios novos
       # (eram 60 quando rodava a cada 40 min).
       - name: Scrape Sundek
+        id: scrape
+        if: env.RODAR == '1'
         timeout-minutes: 10
         env:
           HEADLESS: 'true'
@@ -84,6 +167,7 @@ jobs:
         run: python -m src.scrape.sundek
 
       - name: Classify Sundek
+        if: env.RODAR == '1'
         timeout-minutes: 15
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -107,7 +191,9 @@ jobs:
       #   commitado até o checkout desta rodada: ~6 min a mais do anúncio ao e-mail.
       - name: Notificar por email (Sundek)
         timeout-minutes: 3
-        if: always()
+        # avisar=false só no disparo manual de teste. No agendador `inputs` vem vazio (e vazio == false
+        # nas expressões do GitHub), por isso a checagem do evento.
+        if: always() && env.RODAR == '1' && (github.event_name != 'workflow_dispatch' || inputs.avisar)
         continue-on-error: true
         env:
           SMTP_USER: ${{ secrets.SMTP_USER }}
@@ -124,15 +210,19 @@ jobs:
 
       # Revisita itens do acervo que sumiram do scrape e marca os vendidos/removidos.
       # Sem OpenAI — só scraping. if:always() pra rodar mesmo se o classify falhar.
+      # --max 10 (era 15, 09/12/2026): com a coleta enxuta a rodada ficou ~2 min mais curta, então
+      # há quase o dobro de rodadas por hora — revisita mais anúncios por hora do que antes, e este
+      # passo, que já era o mais lento depois da coleta, não segura a rodada seguinte.
       - name: Verifica vendidos
         timeout-minutes: 6
-        if: always()
+        if: always() && env.RODAR == '1'
         env:
           HEADLESS: 'true'
-        run: python -m src.scrape.verifica_vendidos --max 15
+        run: python -m src.scrape.verifica_vendidos --max 10
 
       - name: Build analise.html
-        if: always()
+        timeout-minutes: 5
+        if: always() && env.RODAR == '1'
         run: |
           # 1x por hora (rodada que começa nos primeiros 15 min da hora) ou disparo manual:
           # são 2 cópias de 4 MB commitadas a cada vez.
@@ -155,7 +245,7 @@ jobs:
       # falhar ou o job estourar o timeout (senão o progresso de ~1-3h se perde).
       - name: Commit dados de volta no repo
         timeout-minutes: 5
-        if: always()
+        if: always() && env.RODAR == '1'
         run: |
           git config user.name "Didi Bot"
           git config user.email "bot@didi.local"
@@ -192,35 +282,56 @@ jobs:
       # (o job sundek só roda um por vez; a próxima espera este terminar). O */5 do schedule
       # fica de reserva pra religar a corrente. Rodada que falhou espera 5 min antes (evita
       # laço rápido de falhas). Pra pausar: variável do repositório RODADA_CONTINUA=false.
-      - name: Dispara a próxima rodada (corrente 07h–20h)
-        if: always()
+      # Busca da Espanha vazia duas vezes (scrape/enxuta.py, avisar_busca_vazia): a rodada seguiu
+      # (o Vinted UK foi analisado e o commit saiu), mas termina VERMELHA para não parecer normal.
+      - name: Confere a busca da Espanha
+        if: always() && env.RODAR == '1' && steps.scrape.outputs.busca_vazia == '1'
+        run: |
+          echo "::error::a busca filtrada do Vinted (Espanha) voltou vazia nesta rodada — ver o passo de coleta"
+          exit 1
+
+      - name: Dispara a próxima rodada (corrente na janela RADAR_INICIO–RADAR_FIM)
+        timeout-minutes: 10
+        if: always() && env.RODAR == '1'
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           # O GitHub às vezes responde HTTP 500 no dispatch (30/10 11:21 a corrente parou assim):
           # tenta de novo por ~2 min antes de desistir.
           disparar() { for i in 1 2 3 4 5 6; do gh workflow run "$@" && return 0; echo "dispatch falhou ($i/6) — de novo em 20 s"; sleep 20; done; return 1; }
-          H=$(TZ=America/Sao_Paulo date +%-H)
+          # Janela em minutos do dia (BRT). RADAR_INICIO/RADAR_FIM aceitam "5:30", "05:30" ou "7".
+          min_dia() { local h=${1%%:*} m=0; [ "$h" != "$1" ] && m=${1#*:}; echo $(( 10#$h * 60 + 10#$m )); }
+          na_janela() { local a; a=$(min_dia "$(TZ=America/Sao_Paulo date +%H:%M)"); [ "$a" -ge "$(min_dia "$RADAR_INICIO")" ] && [ "$a" -lt "$(min_dia "$RADAR_FIM")" ]; }
           if [ "${{ vars.RODADA_CONTINUA }}" = "false" ]; then echo "pausado — não dispara"; exit 0; fi
-          if [ "$H" -lt 7 ] || [ "$H" -ge 20 ]; then
-            # Fim do dia: o despertador dorme até 07:00 BRT e religa a corrente (o */5 do
+          if ! na_janela; then
+            # Fim do dia: o despertador dorme até RADAR_INICIO e religa a corrente (o */5 do
             # schedule não disparou nenhuma vez de manhã em 27 e 28/10).
-            echo "fora da janela — chamando o despertador das 07h"
-            disparar despertador.yml --repo "${{ github.repository }}" --ref main
+            echo "fora da janela — chamando o despertador"
+            disparar despertador.yml --repo "$REPO" --ref main
             exit 0
           fi
           if [ "${{ job.status }}" != "success" ]; then
-            # Só a falha RÁPIDA espera 5 min (24/11/2026): é ela que faria um laço de falhas. A
-            # rodada que falhou por estourar um teto de tempo já ficou parada o bastante; esperar
-            # mais 5 min deixava o radar 15 a 20 min sem olhar o Vinted.
+            # Só a falha RÁPIDA espera (24/11/2026): é ela que faria um laço de falhas. Desde
+            # 09/12/2026 a espera é de 90 s (era 5 min) e "rápida" é menos de 3 min: com a coleta
+            # enxuta, a rodada normal dura ~2 min, e 5 min de espera deixavam o radar cego por uma
+            # falha isolada (busca do Vinted que não abriu, por exemplo).
             DUR=$(( $(date +%s) - ${INICIO_RODADA:-$(date +%s)} ))
-            if [ "$DUR" -lt 300 ]; then
-              echo "rodada com falha em ${DUR}s — esperando 5 min"; sleep 300
+            if [ "$DUR" -lt 180 ]; then
+              echo "rodada com falha em ${DUR}s — esperando 90 s"; sleep 90
             else
               echo "rodada com falha depois de ${DUR}s — dispara a próxima sem esperar"
             fi
           fi
-          disparar scrape-cron.yml --repo "${{ github.repository }}" --ref main -f automatico=true
+          disparar scrape-cron.yml --repo "$REPO" --ref main -f automatico=true
+          # O vigia religa a corrente se ela cair; a corrente religa o vigia se ele cair (09/12/2026).
+          # Conta o vigia rodando (dura até 5,5 h) ou na fila há menos de 15 min. Sem leitura: não mexe.
+          n=$(gh run list -R "$REPO" --workflow vigia.yml -L 10 --json status,createdAt \
+                --jq '[.[] | select(.status == "in_progress" or (.status != "completed" and (now - (.createdAt | fromdate)) < 900))] | length' 2>/dev/null || true)
+          if [ "$n" = "0" ]; then
+            echo "::warning::o vigia não estava de pé — chamando um"
+            disparar vigia.yml --repo "$REPO" --ref main || true
+          fi
 
   # Vilebrequin: mesma cadência do Sundek, agora EM PARALELO com ele (sem needs).
   # Antes tinha `needs: sundek` pra não competir cota de OpenAI, mas a conta hoje está
@@ -243,7 +354,22 @@ jobs:
       group: scrape-ville
       cancel-in-progress: false
     steps:
+      # Mesma regra do job sundek: disparo do agendador fora da janela não faz nada.
+      - name: Confere a janela
+        run: |
+          # Janela em minutos do dia (BRT). RADAR_INICIO/RADAR_FIM aceitam "5:30", "05:30" ou "7".
+          min_dia() { local h=${1%%:*} m=0; [ "$h" != "$1" ] && m=${1#*:}; echo $(( 10#$h * 60 + 10#$m )); }
+          na_janela() { local a; a=$(min_dia "$(TZ=America/Sao_Paulo date +%H:%M)"); [ "$a" -ge "$(min_dia "$RADAR_INICIO")" ] && [ "$a" -lt "$(min_dia "$RADAR_FIM")" ]; }
+          if [ "${{ github.event_name }}" = "schedule" ] && ! na_janela; then
+            echo "::notice::disparo do agendador do GitHub fora da janela — rodada ignorada"
+            echo "RODAR=0" >> "$GITHUB_ENV"
+          else
+            echo "RODAR=1" >> "$GITHUB_ENV"
+          fi
+
       - name: Checkout repo
+        if: env.RODAR == '1'
+        timeout-minutes: 5
         uses: actions/checkout@v4
         with:
           fetch-depth: 50   # histórico recente p/ o rebase ter merge-base (ver job sundek)
@@ -255,26 +381,59 @@ jobs:
           ref: main
 
       - name: Setup Python 3.12
+        id: py
+        if: env.RODAR == '1'
+        timeout-minutes: 5
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: 'pip'
 
+      # Ambiente Python e Chromium em cache: ver o job sundek.
+      - name: Cache do ambiente Python
+        id: venv
+        if: env.RODAR == '1'
+        timeout-minutes: 4
+        continue-on-error: true    # sem cache o passo seguinte monta o ambiente (~40 s)
+        uses: actions/cache@v4
+        with:
+          path: ~/venv-didi
+          key: venv-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt') }}
+
+      # Sem cache (ou com o ambiente do cache quebrado), monta de novo aqui mesmo.
+      - name: Ambiente Python
+        if: env.RODAR == '1'
+        timeout-minutes: 6
+        run: |
+          if ! ~/venv-didi/bin/python -c "import playwright, openai, PIL, dotenv, requests" 2>/dev/null; then
+            echo "ambiente Python sem cache (ou quebrado) — montando"
+            rm -rf ~/venv-didi
+            python -m venv ~/venv-didi
+            ~/venv-didi/bin/pip install -q -r requirements.txt
+          fi
+          echo "$HOME/venv-didi/bin" >> "$GITHUB_PATH"
+          echo "PW_VERSAO=$(~/venv-didi/bin/python -c 'import importlib.metadata as m; print(m.version("playwright"))')" >> "$GITHUB_ENV"
+
+      # Chromium em cache pela versão do Playwright do ambiente (antes: pelo requirements.txt).
       - name: Cache do Chromium (Playwright)
+        if: env.RODAR == '1'
+        timeout-minutes: 4
+        continue-on-error: true    # sem cache o "Install deps" baixa o Chromium (~30 s)
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+          key: playwright-${{ runner.os }}-${{ env.PW_VERSAO }}
 
       - name: Install deps
+        if: env.RODAR == '1'
         timeout-minutes: 6
         run: |
-          pip install -r requirements.txt
           playwright install chromium
           python -c "from playwright.sync_api import sync_playwright as s; p = s().start(); p.chromium.launch().close(); p.stop()" \
             || { echo "Chromium não abriu — instalando as dependências de sistema"; playwright install-deps chromium; }
 
       - name: Scrape Ville
+        id: scrape
+        if: env.RODAR == '1'
         timeout-minutes: 10
         env:
           HEADLESS: 'true'
@@ -282,6 +441,7 @@ jobs:
         run: python -m src.scrape.ville
 
       - name: Classify Ville
+        if: env.RODAR == '1'
         timeout-minutes: 15
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -299,7 +459,9 @@ jobs:
       # - continue-on-error: SMTP fora do ar não marca a rodada como falha.
       - name: Notificar por email (Ville)
         timeout-minutes: 3
-        if: always()
+        # avisar=false só no disparo manual de teste. No agendador `inputs` vem vazio (e vazio == false
+        # nas expressões do GitHub), por isso a checagem do evento.
+        if: always() && env.RODAR == '1' && (github.event_name != 'workflow_dispatch' || inputs.avisar)
         continue-on-error: true
         env:
           SMTP_USER: ${{ secrets.SMTP_USER }}
@@ -321,7 +483,7 @@ jobs:
       # página oferta_ville mostrava anúncios já vendidos como se estivessem à venda.
       - name: Verifica vendidos (Ville)
         timeout-minutes: 6
-        if: always()
+        if: always() && env.RODAR == '1'
         env:
           HEADLESS: 'true'
         run: python -m src.scrape.verifica_vendidos --marca ville --max 15
@@ -331,7 +493,7 @@ jobs:
       # votacao_items = items.json dos cards Next.js; JÁ junta Sundek + Ville numa só.
       - name: Build analise-ville + oferta_ville
         timeout-minutes: 5
-        if: always()
+        if: always() && env.RODAR == '1'
         run: |
           python -m src.build.analise_ville
           python -m src.build.oferta_ville
@@ -343,7 +505,8 @@ jobs:
       # if: always() → persiste o checkpoint do classify mesmo se um passo anterior
       # falhar ou o job estourar o timeout (senão o progresso se perde).
       - name: Commit dados de volta no repo
-        if: always()
+        timeout-minutes: 5
+        if: always() && env.RODAR == '1'
         run: |
           git config user.name "Didi Bot"
           git config user.email "bot@didi.local"
@@ -375,6 +538,14 @@ jobs:
           echo "::error::não consegui empurrar os dados após 5 tentativas"
           exit 1
 
+      # Busca da Espanha vazia duas vezes (scrape/enxuta.py, avisar_busca_vazia): a rodada seguiu
+      # (o Vinted UK foi analisado e o commit saiu), mas termina VERMELHA para não parecer normal.
+      - name: Confere a busca da Espanha
+        if: always() && env.RODAR == '1' && steps.scrape.outputs.busca_vazia == '1'
+        run: |
+          echo "::error::a busca filtrada do Vinted (Espanha) voltou vazia nesta rodada — ver o passo de coleta"
+          exit 1
+
   # Deploy ÚNICO no fim. Antes cada job (sundek e ville) rodava `vercel --prod` e os
   # dois davam alias no mesmo domínio (votacao-two), então o último a terminar vencia.
   # Pior: o ville fazia checkout do github.sha (commit que disparou o run), NÃO do
@@ -393,13 +564,18 @@ jobs:
     needs: [sundek]
     # publica o último estado commitado mesmo se um job falhar — mas não quando o sundek foi
     # CANCELADO (disparo pendente substituído por um mais novo: nada novo a publicar).
-    if: always() && needs.sundek.result != 'cancelled'
+    # rodou == '1': disparo do agendador fora da janela não publica nada (ver o job sundek).
+    if: always() && needs.sundek.result != 'cancelled' && needs.sundek.outputs.rodou == '1'
     runs-on: ubuntu-latest
+    # Sem teto, um deploy travado (npx vercel) segurava o app parado por até 6 h, com as rodadas
+    # seguintes esperando na fila do concurrency abaixo (09/12/2026).
+    timeout-minutes: 20
     concurrency:
       group: deploy-votacao
       cancel-in-progress: false
     steps:
       - name: Checkout main atualizado
+        timeout-minutes: 5
         uses: actions/checkout@v4
         with:
           ref: main        # tip atual do main (com os commits desta rodada), não o github.sha
@@ -419,25 +595,61 @@ jobs:
       # no push (conflito de rebase). Precisa vir ANTES do snapshot e da notificação, que
       # leem o items.json.
       - name: Monta items.json combinado (fonte única)
+        timeout-minutes: 5
         if: always()
         run: python -m src.build.votacao_items
+
+      # data/saude.json (09/12/2026, src/build/saude.py): o que o vigia lê para avisar quando a busca
+      # para de trazer anúncio, a IA falha ou uma oferta do app não vira e-mail. Nunca derruba o job.
+      - name: Saúde do radar (data/saude.json)
+        timeout-minutes: 3
+        if: always()
+        run: python -m src.build.saude || echo "::warning::data/saude.json não foi montado"
+
+      # "1x por hora" de verdade (09/12/2026). Antes era "toda rodada dos primeiros 15 min da hora":
+      # pensado para rodadas a cada ~10 min, com as rodadas a cada ~3,5 min já dava 4 deploys na
+      # Vercel e 4 commits do produtos.json (~58 MB) por hora, e com a coleta enxuta (~2 min) daria
+      # ~7 — passando do limite de 100 deploys por dia do plano da Vercel. Agora:
+      # - produtos.json: refeito quando o último commit dele (API do GitHub) tem 50+ min;
+      # - deploy sem mudança no items.json: quando o app PUBLICADO (status.json do site) tem 50+ min.
+      # Se a consulta falhar, volta à regra antiga (primeiros 15 min da hora). Manual: sempre.
+      - name: Hora de refazer a busca global e publicar?
+        id: hora
+        timeout-minutes: 2
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && !inputs.automatico }}
+        run: |
+          agora=$(date +%s); min=$(date -u +%-M)
+          idade() { [ -n "$1" ] && t=$(date -d "$1" +%s 2>/dev/null) && echo $(( (agora - t) / 60 )) || echo ""; }
+          ult=$(gh api "repos/${{ github.repository }}/commits?path=votacao/public/history/produtos.json&per_page=1" \
+                  --jq '.[0].commit.committer.date' 2>/dev/null || true)
+          site=$(curl -fsS -m 15 "https://votacao-two.vercel.app/status.json?ci=$agora" 2>/dev/null \
+                  | python3 -c 'import json,sys; print(json.load(sys.stdin).get("gerado_em") or "")' 2>/dev/null || true)
+          ip=$(idade "$ult"); is=$(idade "$site")
+          echo "produtos.json commitado há ${ip:-?} min; app publicado gerado há ${is:-?} min"
+          decide() { if [ "$MANUAL" = "true" ]; then echo 1; elif [ -z "$1" ]; then [ "$min" -lt 15 ] && echo 1 || echo 0; elif [ "$1" -ge 50 ]; then echo 1; else echo 0; fi; }
+          echo "produtos=$(decide "$ip")" >> "$GITHUB_OUTPUT"
+          echo "publicar=$(decide "$is")" >> "$GITHUB_OUTPUT"
 
       # Gera o snapshot DESTA rodada pro /history ANTES do deploy, pra o Vercel já
       # publicar o histórico atualizado. run_id = $GITHUB_RUN_ID (1 arquivo por run;
       # o index guarda as últimas N e o builder poda os órfãos). Modo working-tree:
       # lê os JSONs que os jobs sundek/ville acabaram de commitar.
       - name: Snapshot do histórico da rodada (/history)
+        timeout-minutes: 5
         if: always()
         env:
           # Token do próprio Actions — o history.py usa pra ler status + link dos
           # logs de cada job do run (rota /history). Precisa de `actions: read`.
           GH_TOKEN: ${{ github.token }}
         run: |
-          # produtos.json (busca global do /history, ~67 MB) só 1x por hora ou no manual.
-          if [ "$(date -u +%-M)" -lt 15 ] || [ "${{ github.event_name == 'workflow_dispatch' && !inputs.automatico }}" = "true" ]; then
-            export HISTORY_PRODUTOS=1
-          else
+          # produtos.json (busca global do /history, ~58 MB) só 1x por hora ou no manual (passo acima).
+          if [ "${{ steps.hora.outputs.produtos }}" = "0" ]; then
             export HISTORY_PRODUTOS=0
+          else
+            export HISTORY_PRODUTOS=1
           fi
           python -m src.build.history
 
@@ -446,11 +658,13 @@ jobs:
       # o Vercel já subiria; o commit é pra durar.
       - name: Commit do snapshot do histórico + items.json
         id: commit_history
+        timeout-minutes: 5
         if: always()
         run: |
           git config user.name "Didi Bot"
           git config user.email "bot@didi.local"
           git add -A votacao/public/history votacao/public/items.json votacao/public/status.json votacao/public/descartados.json
+          git add data/saude.json 2>/dev/null || true
           if git diff --cached --quiet -- votacao/public/items.json; then
             echo "items_mudou=false" >> "$GITHUB_OUTPUT"
           else
@@ -469,6 +683,7 @@ jobs:
           exit 1
 
       - name: Deploy no Vercel
+        timeout-minutes: 8
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_KEY }}
           # IDs do projeto Vercel "votacao" (publicado em votacao-two.vercel.app).
@@ -477,11 +692,11 @@ jobs:
           VERCEL_ORG_ID: team_m72m6r8zJFJfCmPq0cUZrGbt
           VERCEL_PROJECT_ID: prj_FljhhdpJqaicpJ6ywAOfurCawmkQ
         run: |
-          # Com rodadas a cada ~10 min: deploy só quando a lista do app (items.json) mudou,
-          # 1x por hora (pro /history) ou no disparo manual — o plano da Vercel limita deploys/dia.
-          if [ "${{ steps.commit_history.outputs.items_mudou }}" != "true" ] \
-             && [ "$(date -u +%-M)" -ge 15 ] && [ "${{ github.event_name == 'workflow_dispatch' && !inputs.automatico }}" != "true" ]; then
-            echo "items.json igual e fora do começo da hora — sem deploy"; exit 0
+          # Deploy só quando a lista do app (items.json) mudou, 1x por hora (pro /history e o
+          # status.json; passo "Hora de refazer...") ou no disparo manual — o plano da Vercel
+          # limita deploys/dia (100).
+          if [ "${{ steps.commit_history.outputs.items_mudou }}" != "true" ] && [ "${{ steps.hora.outputs.publicar }}" != "1" ]; then
+            echo "items.json igual e o app publicado tem menos de 50 min — sem deploy"; exit 0
           fi
           cd votacao
           npx vercel --prod --token="$VERCEL_TOKEN" --yes
