@@ -38,31 +38,39 @@ const NAV: ItemNav[] = [
 const ABAS = NAV.slice(0, 4);
 const MAIS = NAV.slice(4);
 
-// Janela em que o robô roda (horário de Brasília).
-const HORA_INICIO = 7;
-const HORA_FIM = 20;
+// Janela em que o robô roda (horário de Brasília): a mesma das rodadas no GitHub
+// (RADAR_INICIO / RADAR_FIM no scrape-cron.yml; 05:30–20:00 desde 09/12/2026).
+const INICIO_MIN = 5 * 60 + 30;
+const FIM_MIN = 20 * 60;
+const INICIO_TEXTO = "05:30";
 
 function ativo(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function horaBrasilia(agora: number) {
-  return Number(
-    new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" }).format(agora)
-  );
+// Minutos desde a meia-noite em Brasília (o "24" de alguns navegadores à meia-noite vira 0).
+function minutoBrasilia(agora: number) {
+  const partes = new Intl.DateTimeFormat("pt-BR", {
+    hour: "numeric",
+    minute: "numeric",
+    hour12: false,
+    timeZone: "America/Sao_Paulo",
+  }).formatToParts(agora);
+  const valor = (tipo: string) => Number(partes.find((p) => p.type === tipo)?.value ?? 0);
+  return (valor("hour") % 24) * 60 + valor("minute");
 }
 
 type Robo = { tom: "ok" | "atencao" | "pausa"; titulo: string; detalhe: string };
 
 function situacaoRobo(status: StatusLista | null, agora: number): Robo | null {
   if (!status) return null;
-  const h = horaBrasilia(agora);
-  const dentro = h >= HORA_INICIO && h < HORA_FIM;
+  const m = minutoBrasilia(agora);
+  const dentro = m >= INICIO_MIN && m < FIM_MIN;
   const idadeMin = (agora - Date.parse(status.gerado_em)) / 60000;
   const quando = `Lista de ${hora(status.gerado_em)}`;
-  if (!dentro) return { tom: "pausa", titulo: "Robô pausado até 07:00", detalhe: quando };
+  if (!dentro) return { tom: "pausa", titulo: `Robô pausado até ${INICIO_TEXTO}`, detalhe: quando };
   if (idadeMin > 75) return { tom: "atencao", titulo: "Sem atualização recente", detalhe: quando };
-  return { tom: "ok", titulo: "Buscando a cada 5 min", detalhe: quando };
+  return { tom: "ok", titulo: "Buscando a cada 2 a 3 min", detalhe: quando };
 }
 
 const COR_TOM = { ok: "bg-buy", atencao: "bg-deal", pausa: "bg-ink-3" } as const;
@@ -253,7 +261,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {robo && (
             <span className="flex-1 flex items-center justify-end gap-1.5 text-xs text-ink-2 min-w-0" aria-live="polite">
               <span className={`w-1.5 h-1.5 rounded-full flex-none ${COR_TOM[robo.tom]}`} aria-hidden />
-              <span className="truncate">{robo.tom === "pausa" ? "Pausado até 07:00" : robo.detalhe}</span>
+              <span className="truncate">{robo.tom === "pausa" ? `Pausado até ${INICIO_TEXTO}` : robo.detalhe}</span>
             </span>
           )}
         </header>
