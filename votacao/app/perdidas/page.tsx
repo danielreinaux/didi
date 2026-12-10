@@ -19,6 +19,9 @@
 // venda: cortando pela venda aparecia uma que entrou em 07/12 e vendeu em 08/12 (Daniel: "pq 07/12
 // rolou?"). O resumo, o filtro e o "fora da conta" valem para o mesmo período; o perdidas.json
 // continua com o histórico inteiro.
+// Filtros de data e de nota (10/12/2026, Daniel: "coloque filtro de nota e de data"): o período é
+// pela entrada no app (de/até, no fuso do Brasil; o padrão continua DESDE_AJUSTE) e a nota é a
+// mínima do card. Valem para tudo: contagem das marcas, resumo, divergência e "fora da conta".
 import { type ReactNode, useEffect, useState } from "react";
 import Image from "next/image";
 import { Check, ExternalLink } from "lucide-react";
@@ -36,8 +39,27 @@ function lembrarMarca(m: MarcaFiltro) {
   marcaAberta = m;
 }
 
+// Os filtros de data e nota também valem enquanto o app está aberto; ao abrir de novo, o padrão.
+interface Filtros {
+  de: string; // "AAAA-MM-DD" (entrada no app a partir deste dia) ou "" (desde o começo)
+  ate: string; // "AAAA-MM-DD" (até este dia, inclusive) ou "" (até hoje)
+  notaMin: number; // 0 = qualquer nota
+}
+
 const POR_PAGINA = 30;
-const DESDE_AJUSTE = "2026-12-08T00:00:00-03:00";
+// Padrão do filtro de data: o dia da repaginada da pipeline (3fe5934).
+const DESDE_AJUSTE = "2026-12-08";
+const PADRAO: Filtros = { de: DESDE_AJUSTE, ate: "", notaMin: 0 };
+const NOTAS = [0, 50, 60, 70, 80, 90];
+const FUSO_BR = "-03:00"; // Brasil, sem horário de verão desde 2019
+let filtrosAbertos: Filtros = PADRAO;
+function lembrarFiltros(f: Filtros) {
+  filtrosAbertos = f;
+}
+/** "2026-12-08" → "08/12" */
+const diaCurto = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+/** Dia (no Brasil) de um horário ISO, no formato do campo de data: "2026-10-21". */
+const diaBR = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
 // Diferença entre o e-mail e a entrada no app que já é divergência. O normal: no Sundek o e-mail
 // sai ~2 min antes (o job sundek avisa e o deploy publica depois); na Ville, até ~5 min antes ou
 // depois (ela entra no app no deploy seguinte ao job dela).
@@ -139,6 +161,7 @@ export default function Perdidas() {
   const [marca, setMarca] = useState<MarcaFiltro>(() => marcaAberta);
   const [soDivergentes, setSoDivergentes] = useState(false);
   const [limite, setLimite] = useState(POR_PAGINA);
+  const [filtros, setFiltros] = useState<Filtros>(() => filtrosAbertos);
 
   useEffect(() => {
     fetch(`/perdidas.json?t=${Date.now()}`, { cache: "no-store" })
@@ -157,6 +180,13 @@ export default function Perdidas() {
   function mudarMarca(m: MarcaFiltro) {
     lembrarMarca(m);
     setMarca(m);
+    setLimite(POR_PAGINA);
+  }
+
+  function mudarFiltros(mudou: Partial<Filtros>) {
+    const f = { ...filtros, ...mudou };
+    lembrarFiltros(f);
+    setFiltros(f);
     setLimite(POR_PAGINA);
   }
 
@@ -185,7 +215,16 @@ export default function Perdidas() {
   const carregando = !erro && (!lista || !resolvidas);
   const motivos = resolvidas?.motivos ?? new Map<string, Motivo>();
   const motivoDe = (id: string): Motivo | undefined => (compradas.has(id) ? "comprada" : motivos.get(id));
-  const todas = (lista?.itens ?? []).filter((p) => Date.parse(p.entrou_em) >= Date.parse(DESDE_AJUSTE));
+  // Período (entrada no app, de/até no fuso do Brasil) e nota mínima.
+  const { de, ate, notaMin } = filtros;
+  const inicio = de ? Date.parse(`${de}T00:00:00${FUSO_BR}`) : -Infinity;
+  const fim = ate ? Date.parse(`${ate}T23:59:59.999${FUSO_BR}`) : Infinity;
+  const noFiltro = (p: Perdida) => {
+    const t = Date.parse(p.entrou_em);
+    return t >= inicio && t <= fim && (notaMin === 0 || (p.score ?? -1) >= notaMin);
+  };
+  const filtrado = de !== PADRAO.de || ate !== PADRAO.ate || notaMin !== PADRAO.notaMin;
+  const todas = (lista?.itens ?? []).filter(noFiltro);
   const emailDe = new Map(todas.map((p) => [p.id, infoEmail(p, lista?.email_desde)]));
   const daMarca = (p: Perdida) => marca === "todas" || lojaDaMarca(p.marca) === marca;
   const divergente = (p: Perdida) => !!emailDe.get(p.id)?.divergente;
@@ -209,17 +248,32 @@ export default function Perdidas() {
     if (m && daMarca(p)) fora[m]++;
   }
 
-  // Início da conta: o ajuste do radar (as duas marcas já estavam ao vivo bem antes), no fuso do Brasil.
-  const desde = dia(DESDE_AJUSTE, "America/Sao_Paulo");
+  // Período do resumo: "desde 08/12", "entre 01/11 e 30/11", "em 05/12", "até 30/11"; sem data
+  // nenhuma, desde a primeira perdida do arquivo.
+  const primeira = (lista?.itens ?? []).reduce<string | null>((m, p) => (!m || p.entrou_em < m ? p.entrou_em : m), null);
+  const primeiroDia = primeira ? diaBR(primeira) : undefined;
+  const periodo =
+    de && ate
+      ? de === ate
+        ? `em ${diaCurto(de)}`
+        : `entre ${diaCurto(de)} e ${diaCurto(ate)}`
+      : de
+        ? `desde ${diaCurto(de)}`
+        : ate
+          ? `até ${diaCurto(ate)}`
+          : `desde ${primeiroDia ? diaCurto(primeiroDia) : "o começo"}`;
+  const comNota = notaMin > 0 ? ` com nota ${notaMin} ou mais` : "";
 
   const n = daVez.length;
   const total = daVez.reduce((s, p) => s + (p.preco_base ?? 0), 0);
   const metade = n ? mediana(daVez.map((p) => p.minutos)) : 0;
   const rapidas = daVez.filter((p) => p.minutos <= 30).length;
   const nomeMarca = marca === "todas" ? null : LOJA_META[marca].nome;
-  // "que entraram na sua lista desde 08/12" / "da Ville que entrou no app desde 08/12"
+  // "com nota 70 ou mais que entraram na sua lista desde 08/12" / "da Ville que entrou no app desde 08/12"
   const deQuem = (uma: boolean) =>
-    `${nomeMarca ? `da ${nomeMarca} ` : ""}que ${uma ? "entrou" : "entraram"} ${nomeMarca ? "no app" : "na sua lista"} desde ${desde}`;
+    `${nomeMarca ? `da ${nomeMarca}` : ""}${comNota} que ${uma ? "entrou" : "entraram"} ${
+      nomeMarca ? "no app" : "na sua lista"
+    } ${periodo}`.trim();
 
   const resumo = carregando || erro
     ? "Ofertas da sua lista que foram vendidas no Vinted antes de você arquivar ou comprar."
@@ -267,6 +321,55 @@ export default function Perdidas() {
                 );
               })}
             </div>
+
+            {/* Período pela entrada no app (padrão: desde o ajuste do radar, 08/12) e nota mínima. */}
+            {/* No celular: o rótulo numa linha e as duas datas lado a lado, dividindo a largura. */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 w-full sm:w-auto text-sm text-ink-2">
+              <span className="w-full sm:w-auto">Entrou no app</span>
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <input
+                  type="date"
+                  aria-label="Entrou no app a partir de"
+                  value={de}
+                  min={primeiroDia}
+                  max={ate || undefined}
+                  onChange={(e) => mudarFiltros({ de: e.target.value })}
+                  className="h-9 px-2 flex-1 min-w-0 sm:flex-none rounded-lg bg-surface border border-line text-sm text-ink num"
+                />
+                <span>até</span>
+                <input
+                  type="date"
+                  aria-label="Entrou no app até"
+                  value={ate}
+                  min={de || primeiroDia}
+                  onChange={(e) => mudarFiltros({ ate: e.target.value })}
+                  className="h-9 px-2 flex-1 min-w-0 sm:flex-none rounded-lg bg-surface border border-line text-sm text-ink num"
+                />
+              </div>
+            </div>
+            <label className="flex items-center gap-2 text-sm text-ink-2">
+              Nota
+              <select
+                value={notaMin}
+                onChange={(e) => mudarFiltros({ notaMin: Number(e.target.value) })}
+                className="h-9 pl-3 pr-8 rounded-lg bg-surface border border-line text-sm text-ink appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%234b5462%22 stroke-width=%222.5%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-no-repeat bg-[right_0.7rem_center]"
+              >
+                {NOTAS.map((v) => (
+                  <option key={v} value={v}>
+                    {v === 0 ? "Qualquer nota" : `${v} ou mais`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {filtrado && (
+              <button
+                type="button"
+                onClick={() => mudarFiltros(PADRAO)}
+                className="h-9 px-2 text-sm text-ink-2 hover:text-ink underline underline-offset-2"
+              >
+                Limpar filtros
+              </button>
+            )}
 
             {/* Só as com o e-mail fora do normal (pedido do Daniel: "pega as divergências"). */}
             {!carregando && !erro && (nDivergentes > 0 || soDivergentes) && (
@@ -333,6 +436,13 @@ export default function Perdidas() {
                       <p className="text-ink font-medium">
                         Nenhuma oferta perdida{nomeMarca ? ` da ${nomeMarca}` : ""} com divergência no e-mail.
                       </p>
+                    ) : filtrado ? (
+                      <>
+                        <p className="text-ink font-medium">
+                          Nenhuma oferta perdida{nomeMarca ? ` da ${nomeMarca}` : ""} com esses filtros.
+                        </p>
+                        <p className="mt-1 text-sm text-ink-3">Mude o período ou a nota acima.</p>
+                      </>
                     ) : (
                       <>
                         <p className="text-ink font-medium">Nenhuma oferta perdida{nomeMarca ? ` da ${nomeMarca}` : ""}.</p>
