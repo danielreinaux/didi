@@ -91,6 +91,15 @@ parece "só o ícone". Isso NÃO é coleção antiga.
   contraste. Esses continuam podendo ser `tem_nome = false`.
 → Na dúvida se a cor é fluo, descreva a cor em `cor_patch` e decida pelo resto do protocolo.
 
+### ⚠️ CASO ESPECIAL — BOLSO COM ZÍPER (coleção nova)
+Sundek da coleção NOVA (ex.: modelo M552) têm o bolso traseiro FECHADO POR ZÍPER: um zíper
+vertical ou inclinado costurado nas costas, quase sempre com um debrum colorido em volta (azul,
+verde, branco…) que parece uma faixa fina ou uma "listra" — e SEM patch de tecido com o logo.
+Isso NÃO é coleção antiga nem "bolso só com logo": nesse modelo o nome não fica no bolso.
+→ Bolso traseiro de ZÍPER → `bolso_ziper = true`, `tem_bolso = true` e `tem_nome = true`.
+→ Não confunda o puxador do zíper com um patch, nem o debrum do zíper com a listra Sundek.
+→ Bolso com aba, botão ou velcro NÃO é este caso (`bolso_ziper = false`).
+
 ## Passo 4 — VERIFICAR BOLSO FRONTAL
 Veja as fotos da FRENTE/lateral externa da perna. Há um bolso GRANDE com aba
 visível ali (estilo cargo)?
@@ -137,6 +146,26 @@ sem letras visíveis no patch.
   "tem_nome": false,
   "bolso_frontal": false,
   "evidencia": "Bolso traseiro com patch só ícone (sem palavra SUNDEK) — coleção antiga"
+}
+```
+
+## Exemplo C2 — Bolso traseiro com zíper (coleção nova)
+Fotos: vista de costas com um zíper vertical no lado direito, debrum azul em volta, sem patch de
+tecido; listra Sundek em arco passando ao lado.
+```json
+{
+  "pensamento_inspecao": "Foto 2 mostra a traseira do short",
+  "pensamento_bolso": "Bolso traseiro fechado por zíper vertical, com debrum azul em volta",
+  "pensamento_patch": "Não há patch de tecido: é o bolso com zíper da coleção nova, não é 'só logo'",
+  "pensamento_frontal": "Não há bolso cargo na perna",
+  "pensamento_self_check": "O debrum do zíper não é a listra nem um patch; coleção nova → tem_nome true",
+  "cor_patch": null,
+  "patch_fluo": false,
+  "bolso_ziper": true,
+  "tem_bolso": true,
+  "tem_nome": true,
+  "bolso_frontal": false,
+  "evidencia": "Bolso traseiro com zíper (coleção nova), sem patch"
 }
 ```
 
@@ -201,6 +230,7 @@ Responda APENAS com JSON válido nesta ordem (pensamento ANTES da decisão):
   "pensamento_self_check": "<revisão antes de finalizar>",
   "cor_patch": "<cor do patch externo do bolso, ex: preto, marinho, amarelo fluo, verde-lima, laranja, rosa-choque; null se não há patch>",
   "patch_fluo": true|false,
+  "bolso_ziper": true|false,
   "tem_bolso": true|false|null,
   "tem_nome": true|false|null,
   "bolso_frontal": true|false,

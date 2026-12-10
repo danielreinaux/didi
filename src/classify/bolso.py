@@ -1,6 +1,7 @@
 """Detecta bolso traseiro Sundek (existe? tem nome SUNDEK?) via vision dedicada."""
 import json
 import os
+import re
 
 from openai import OpenAI
 
@@ -32,6 +33,24 @@ def _patch_fluo(parsed: dict) -> bool:
         return True
     cor = (parsed.get("cor_patch") or "").lower()
     return any(k in cor for k in _FLUO_KW)
+
+
+# Bolso com ZÍPER (coleção nova, modelo M552). Daniel, 09/12/2026: "tem a coleção nova. O bolso é
+# meio que uma listra, em vez do padrão normal" — o zíper das costas vem com um debrum colorido e
+# sem patch; o modelo dizia "sem nome" e o score descartava como coleção antiga (11113649083, €40,
+# preto; 9847647305 em 31/08). Bolso de zíper nunca vira "sem nome". O texto só vale de reserva
+# quando o modelo esquece o campo (e não quando diz que NÃO tem zíper).
+_ZIPER = re.compile(r"z[ií]per|zipper|cremallera|cerniera|fermeture", re.I)
+_SEM_ZIPER = re.compile(r"(sem|nenhum|n[ãa]o\s+(h[áa]|tem|vejo))\s+(o\s+|um\s+)?(z[ií]per|zipper)", re.I)
+
+
+def _bolso_ziper(parsed: dict) -> bool:
+    if parsed.get("bolso_ziper") is True:
+        return True
+    if parsed.get("bolso_ziper") is False:
+        return False
+    txt = " ".join(str(parsed.get(k) or "") for k in ("evidencia", "pensamento_bolso"))
+    return bool(_ZIPER.search(txt)) and not _SEM_ZIPER.search(txt)
 
 
 def verificar_bolso(item: dict) -> dict:
@@ -90,6 +109,12 @@ def verificar_bolso(item: dict) -> dict:
         parsed["tem_nome"] = True
         parsed["tem_nome_override"] = "patch_fluo"
         parsed["evidencia"] = "[patch fluo → nome tom-sobre-tom presumido] " + (parsed.get("evidencia") or "")
+    if parsed.get("tem_bolso") is True and _bolso_ziper(parsed):
+        parsed["bolso_ziper"] = True
+        if parsed.get("tem_nome") is not True:
+            parsed["tem_nome"] = True
+            parsed["tem_nome_override"] = "bolso_ziper"
+            parsed["evidencia"] = "[bolso com zíper → coleção nova] " + (parsed.get("evidencia") or "")
 
     parsed["_usage"] = {
         "prompt_tokens": resp.usage.prompt_tokens,

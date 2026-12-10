@@ -400,8 +400,11 @@ def _processar_etapas(item: dict, idx: str, total: int) -> tuple[dict, int, int]
                 c["bolso_traseiro_tem_nome"] = bolso.get("tem_nome")
                 c["tem_bolso_frontal"] = bolso.get("bolso_frontal", False)
                 c["bolso_evidencia"] = bolso.get("evidencia")
+                if bolso.get("bolso_ziper") is True:
+                    c["bolso_ziper"] = True  # coleção nova (classify/bolso.py)
                 tag_bolso = (
-                    "bolso+nome" if bolso.get("tem_nome") is True
+                    "bolso_zíper" if bolso.get("bolso_ziper") is True
+                    else "bolso+nome" if bolso.get("tem_nome") is True
                     else "bolso_só_logo" if bolso.get("tem_bolso") is True and bolso.get("tem_nome") is False
                     else "sem_bolso" if bolso.get("tem_bolso") is False
                     else "bolso?"
