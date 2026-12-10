@@ -25,7 +25,9 @@ from .cor import _normalizar_tier
 MAX_FOTOS = 8  # o lote espalha as peças por mais fotos que o short único (6)
 _TIERS = ("maravilhoso", "muito_boa", "boa", "ok", "ruim")
 _BOLSOS = ("patch_com_nome", "patch_so_icone", "ziper", "sem", "nao_visivel")
-_BOOLS = ("listra_na_frente", "estampado_ou_logo_grande", "desbotado_ou_gasto")
+_BOOLS = ("listra_na_frente", "estampado_ou_logo_grande", "desbotado_ou_gasto", "tecido_brilhoso")
+_COS = ("elastico", "reto", "nao_visivel")                       # 10/12/2026
+_FECHAMENTOS = ("cordao", "botao", "velcro", "nao_visivel")      # 10/12/2026
 
 
 def _bool(v) -> bool | None:
@@ -73,6 +75,10 @@ def _peca(bruta: dict) -> dict:
                               else _bool(bruta.get("tem_listra_sundek"))),
         **{k: _bool(bruta.get(k)) for k in _BOOLS},
         "bolso_traseiro": bruta.get("bolso_traseiro") if bruta.get("bolso_traseiro") in _BOLSOS else None,
+        # cós e fly de cada peça (10/12/2026); fora do formato vira "nao_visivel" (não aprova por isso)
+        "cos": bruta.get("cos") if bruta.get("cos") in _COS else "nao_visivel",
+        "fechamento_fly": (bruta.get("fechamento_fly") if bruta.get("fechamento_fly") in _FECHAMENTOS
+                           else "nao_visivel"),
         "tier_cor": bruta.get("tier_cor") if bruta.get("tier_cor") in _TIERS else None,
         "justificativa": str(bruta.get("justificativa") or ""),
     }

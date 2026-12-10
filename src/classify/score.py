@@ -195,12 +195,25 @@ def calcular_teto(tier_final: str, tamanho: str, tem_elastico: bool, tem_etiquet
 # (classify/lote.py) faz a ficha de cada short; aqui, uma peça "faz sentido" quando não seria
 # excluída como short único pelo que dá para ver no lote: listra Sundek, sem listra na frente,
 # liso, não desbotada, cor que não é ruim (o verde-limão com listra azul/branca vale, pelo
-# avaliar_combo) e bolso que não é da coleção antiga. O elástico não dá para ver peça por peça:
-# o teto de cada peça conta com elástico. Lote nunca é comprável direto (cliente, 21/10/2026):
-# passou → barganha.
+# avaliar_combo) e bolso que não é da coleção antiga. Lote nunca é comprável direto (cliente,
+# 21/10/2026): passou → barganha.
+# Elástico peça por peça (10/12/2026, áudio do cliente sobre os lotes de boardshort antigo que
+# viraram barganha): a mesma lógica do short único — cós reto (sem elástico) só conta em preto ou
+# branco e com o teto sem elástico; botão/velcro no fly e tecido brilhoso não contam. Cós que não
+# aparece conta como elástico, mas o lote ganha o aviso "conferir_elastico_lote". Ficha antiga, sem o
+# campo "cos", segue como antes (elástico presumido) até ser reanalisada. Lote feminino (título)
+# sai direto.
 LOTE_FRACAO_MIN = 0.75   # "pelo menos 3/4 dos modelos"
 LOTE_FOLGA_PRECO = 1.25  # mesma folga do short único (preço até o teto × 1,25)
 _TIERS_ACEITOS = ("ok", "boa", "muito_boa", "maravilhoso")
+LOTE_FEMININO = re.compile(r"\b(donna|donne|femme|femmes|mujer|mujeres|woman|women|womens|ladies|"
+                           r"damen|dames|femminile|femenino|f[ée]minin|feminino)\b", re.IGNORECASE)
+
+
+def _sem_elastico_ok(cor_principal: str | None) -> bool:
+    """Short sem elástico só vale em preto ou branco (CORES_SEM_ELASTICO, cliente out/2026)."""
+    c = (cor_principal or "").lower()
+    return any(k in c for k in CORES_SEM_ELASTICO)
 
 
 def _inteiro(v) -> int:
@@ -226,6 +239,12 @@ def peca_faz_sentido(p: dict) -> tuple[bool, str]:
         return False, "listra na frente"
     if p.get("bolso_traseiro") == "patch_so_icone":
         return False, "bolso só com o logo (coleção antiga)"
+    if p.get("tecido_brilhoso") is True:
+        return False, "tecido brilhoso"
+    if p.get("fechamento_fly") in ("botao", "velcro"):
+        return False, f"{p['fechamento_fly']} no fly"
+    if p.get("cos") == "reto" and not _sem_elastico_ok(p.get("cor_principal")):
+        return False, "sem elástico"
     tier = p.get("tier_final") or p.get("tier") or p.get("tier_cor")
     if tier not in _TIERS_ACEITOS:
         return False, "cor ruim" if tier == "ruim" else "cor sem avaliação"
@@ -250,8 +269,10 @@ def _score_lote(item: dict, lote: dict) -> dict:
     tamanho = _tamanho_efetivo(item.get("tamanho"), item.get("titulo"))
     tam_key = _tamanho_key(tamanho)
     preco = _preco_efetivo(item)
-    tetos = [calcular_teto(p.get("tier_final") or p.get("tier") or p.get("tier_cor"), tamanho, True, False)
+    tetos = [calcular_teto(p.get("tier_final") or p.get("tier") or p.get("tier_cor"), tamanho,
+                           p.get("cos") != "reto", False)
              for p in boas]
+    cos_oculto = sum(1 for p in boas if p.get("cos") == "nao_visivel")
     teto_medio = sum(tetos) / len(tetos) if tetos else 0.0
     preco_peca = preco / n if preco else None
     resumo = {
@@ -272,6 +293,8 @@ def _score_lote(item: dict, lote: dict) -> dict:
     num = _tamanho_numerico(tamanho, item.get("titulo"))
     if num is not None and not (31 <= num <= 34):
         exclusoes.append(f"tamanho_numerico_{num}")
+    if LOTE_FEMININO.search(item.get("titulo") or ""):
+        exclusoes.append("lote_feminino")
     if exclusoes:
         return {"score": 0, "teto": 0, "decisao": "descartado", "motivo_exclusao": ", ".join(exclusoes), **base}
 
@@ -297,7 +320,9 @@ def _score_lote(item: dict, lote: dict) -> dict:
         "preco_num": round(preco, 2) if preco else None,
         "decisao": "medio",
         "motivo": (f"lote de {n}: {len(boas)} de {n} fazem sentido"
-                   + (f" · €{_eur(preco_peca)} por peça (teto médio €{_eur(teto_medio)})" if preco_peca else "")),
+                   + (f" · €{_eur(preco_peca)} por peça (teto médio €{_eur(teto_medio)})" if preco_peca else "")
+                   + (f" · o cós de {cos_oculto} não aparece: confira o elástico" if cos_oculto else "")),
+        **({"flags": ["conferir_elastico_lote"]} if cos_oculto else {}),
         # A oferta é pelo lote inteiro (o vendedor recebe uma oferta pelo anúncio).
         "negociacao": _negociacao(_parse_preco(item.get("preco")), teto_total, ratio),
         **base,

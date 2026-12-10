@@ -7,6 +7,12 @@ tipo olha o anúncio inteiro como se fosse UM short: na foto do lote (4 shorts c
 com o bolso e a listra nas costas) ele leu "listra na frente" e o lote saiu do radar. Aqui o
 modelo faz a ficha de CADA short; quem decide é a regra do score (classify/score.py, _score_lote).
 
+10/12/2026 (áudio do cliente sobre os lotes que viraram barganha na reanálise de 10/12): "a maioria
+dos shorts [é sem] elástico, coleção antiga… aplicar a lógica que a gente já está vendo, de ver
+elástico, ver cor, no lote". A ficha passou a trazer o cós (elástico × reto), o fechamento do fly
+e o tecido brilhoso de cada peça — as mesmas definições dos agentes do short único
+(prompts/elastico.py e o tecido_brilhoso do agente de tipo).
+
 A tabela de cores é a MESMA do agente de cor (prompts/cor_tier.py), recortada daquele prompt —
 não há tabela nova para manter.
 """
@@ -56,6 +62,11 @@ que ele compraria sozinhos — por isso você julga CADA short separadamente, se
   gasta (o tecido de nylon com reflexo de luz não é desbotado).
 - bolso_traseiro: "patch_com_nome" | "patch_so_icone" | "ziper" | "sem" | "nao_visivel"
   (definição abaixo).
+- cos: "elastico" | "reto" | "nao_visivel" (definição abaixo).
+- fechamento_fly: "cordao" | "botao" | "velcro" | "nao_visivel" (definição abaixo).
+- tecido_brilhoso: true | false. Tecido acetinado/cetim, com brilho forte e liso como o de uma
+  fita (reflexo espelhado em toda a peça). O nylon comum do Sundek, fosco ou com um reflexo de
+  luz da foto, é false.
 - tier_cor: "maravilhoso" | "muito_boa" | "boa" | "ok" | "ruim", pela TABELA DE CORES abaixo,
   só pela cor do corpo.
 - justificativa: frase curta (o que você viu nessa peça).
@@ -94,6 +105,24 @@ CLÁSSICA nas costas → listra_na_frente = false. Só marque true se você vê 
 - "sem": as costas dessa peça aparecem e não há bolso.
 - "nao_visivel": as costas dessa peça não aparecem.
 
+# CÓS: ELÁSTICO OU RETO (é aqui que o cliente mais reclama)
+
+- "elastico": o cós dessa peça (pelo menos a parte de trás) aparece FRANZIDO em ondas densas e
+  regulares, tipo acordeão, ou a banda elástica aparece. O cordão costuma sair de dentro do cós.
+- "reto": o cós aparece PLANO e estruturado (faixa larga com pespontos), em geral com o cordão
+  passando por ILHÓS metálicos na frente — o boardshort CLÁSSICO/antigo do Sundek, que NÃO tem
+  elástico. Rugas soltas do nylon amassado NÃO são elástico.
+- "nao_visivel": o cós dessa peça não aparece com nitidez em nenhuma foto. Não chute.
+Cordão não diz nada sobre o elástico: julgue só pelo franzido do cós.
+
+# FECHAMENTO DO FLY (a abertura da frente)
+
+- "botao": botão/snap saliente que FECHA a braguilha, sem cordão fazendo o ajuste.
+- "velcro": tira de velcro na abertura da frente.
+- "cordao": o cordão faz o ajuste (atado, saindo do cós ou passando por ilhós). Um PAR de anéis
+  metálicos chatos com o cordão passando são ILHÓS, não botões → "cordao".
+- "nao_visivel": a frente dessa peça não aparece.
+
 # TABELA DE CORES (a mesma do agente de cor do Sundek)
 
 """ + _tabela_cores() + """
@@ -108,6 +137,9 @@ Responda APENAS com JSON válido, nesta ordem:
             "listra_na_frente": true|false, "estampado_ou_logo_grande": true|false,
             "desbotado_ou_gasto": true|false,
             "bolso_traseiro": "patch_com_nome"|"patch_so_icone"|"ziper"|"sem"|"nao_visivel",
+            "cos": "elastico"|"reto"|"nao_visivel",
+            "fechamento_fly": "cordao"|"botao"|"velcro"|"nao_visivel",
+            "tecido_brilhoso": true|false,
             "tier_cor": "maravilhoso"|"muito_boa"|"boa"|"ok"|"ruim",
             "justificativa": "<frase curta>"}],
  "qtd_pecas_total": <int>,

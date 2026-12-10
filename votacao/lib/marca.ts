@@ -142,6 +142,8 @@ export const FLAGS: Record<string, { rotulo: string; forte?: boolean }> = {
   colecao_antiga: { rotulo: "Coleção antiga — cordão cinza" },
   // Sundek: a 2ª olhada no cós ampliado não viu elástico (src/classify/elastico_confere.py)
   conferir_elastico: { rotulo: "Confira o elástico — de perto, o cós não pareceu ter elástico", forte: true },
+  // Sundek, lote: o cós de alguma peça não aparece nas fotos (src/classify/score.py, _score_lote, 10/12/2026)
+  conferir_elastico_lote: { rotulo: "Confira o elástico — o cós de alguma peça do lote não aparece nas fotos", forte: true },
   // Ville: a 2ª olhada no bolso ampliado viu tartaruga cortada/grudada no contorno (src/classify/bolso_confere.py)
   conferir_bolso: { rotulo: "Confira o bolso — de perto, a estampa parece não casar no contorno (sinal de falso)", forte: true },
   // Ville sem etiqueta à vista: a IA não confirmou a marca (src/classify/score_ville.py, 01/12/2026)

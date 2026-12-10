@@ -99,6 +99,10 @@ def _destaques(it: dict) -> list[str]:
                  if isinstance(p, dict) and p.get("cor_principal")]
         if cores:
             d.append("peças: " + ", ".join(cores))
+        # cós de cada peça (10/12/2026): quantas têm elástico à vista
+        cos = [p.get("cos") for p in (it.get("lote") or {}).get("pecas") or [] if isinstance(p, dict) and p.get("cos")]
+        if cos:
+            d.append(f"elástico em {cos.count('elastico')} de {len(cos)}")
         return d
 
     # ---- Sundek (comportamento original) ----
