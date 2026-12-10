@@ -3,17 +3,28 @@
 // Aba "Perdidas": ofertas que estavam na lista e foram vendidas no Vinted antes de o cliente
 // arquivar ou comprar (pedido do Daniel, 08/12/2026). Dados: votacao/public/perdidas.json
 // (src/build/perdidas.py, montado a cada deploy junto com o items.json). O que o cliente já
-// resolveu sai aqui, no navegador, pela mesma API da tela Ofertas e só com leitura: arquivadas
-// (/api/archive), voto "não gostei"/"discordo" (/api/reactions) e o que ele mandou em
-// Decisões › Comprei (/api/exemplos, pelo número do anúncio no link).
+// resolveu sai aqui, no navegador, pela mesma API da tela Ofertas: arquivadas (/api/archive),
+// voto "não gostei"/"discordo" (/api/reactions), o que ele marcou com "Já comprei" no card
+// (/api/compradas, 09/12/2026) e o que ele mandou em Decisões › Comprei (/api/exemplos, pelo
+// número do anúncio no link).
+// Hora do e-mail em cada card (09/12/2026, "bom que a gente até pega as divergências"): em
+// laranja quando o aviso saiu mais de FOLGA_EMAIL_MIN antes ou depois de a oferta entrar no app,
+// depois da venda, ou não saiu; o filtro "Só divergência no e-mail" mostra só essas.
+// Hora de publicação no Vinted (09/12/2026, "pra vermos as diferenças"): primeira linha do card, e
+// cada passo seguinte mostra quanto tempo depois dela aconteceu (+X).
 // Marca: seletor da página (As duas | Sundek | Ville), como em Ofertas.
-import { useEffect, useState } from "react";
+// Só desde o ajuste do radar (09/12/2026, Daniel: "tire as mais antigonas" e depois "coloca desde que
+// ajustamos… a partir do dia 08"): as que ENTRARAM no app a partir de DESDE_AJUSTE, o dia da
+// repaginada da pipeline (3fe5934: rodada a cada ~1,7 min, começo às 05:30). Pela entrada, não pela
+// venda: cortando pela venda aparecia uma que entrou em 07/12 e vendeu em 08/12 (Daniel: "pq 07/12
+// rolou?"). O resumo, o filtro e o "fora da conta" valem para o mesmo período; o perdidas.json
+// continua com o histórico inteiro.
+import { type ReactNode, useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ExternalLink } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import { ListaPerdidas, Perdida } from "@/lib/types";
 import { dia, diaHora, duracao, eur } from "@/lib/tempo";
-import { LOJAS, LOJA_META, Loja, escolherLoja, lojaDaMarca } from "@/lib/marca";
+import { LOJAS, LOJA_META, Loja, lojaDaMarca } from "@/lib/marca";
 import { SEGMENTED_ACTIVE, SEGMENTED_INACTIVE } from "@/lib/theme";
 
 type MarcaFiltro = "todas" | Loja;
@@ -26,20 +37,39 @@ function lembrarMarca(m: MarcaFiltro) {
 }
 
 const POR_PAGINA = 30;
+const DESDE_AJUSTE = "2026-12-08T00:00:00-03:00";
+// Diferença entre o e-mail e a entrada no app que já é divergência. O normal: no Sundek o e-mail
+// sai ~2 min antes (o job sundek avisa e o deploy publica depois); na Ville, até ~5 min antes ou
+// depois (ela entra no app no deploy seguinte ao job dela).
+const FOLGA_EMAIL_MIN = 10;
+// O radar viu o anúncio e a oferta só entrou no app mais de tantos minutos depois (reanálise, regra
+// nova, IA sem saldo): o card mostra também a hora em que o radar viu.
+const ENTRADA_TARDE_MIN = 20;
 
 interface Exemplo {
   tipo?: string;
   link?: string;
 }
 
-/** Ids que o cliente já resolveu, com o motivo (o primeiro que vale, nesta ordem). */
-async function lerResolvidas(): Promise<{ motivos: Map<string, Motivo>; arquivadasOk: boolean }> {
+interface Resolvidas {
+  motivos: Map<string, Motivo>; // arquivadas, votos e Decisões › Comprei (só leitura aqui)
+  compradas: Set<string>; // "Já comprei" (o card marca e desfaz)
+  conferiu: boolean; // arquivadas e compradas carregaram
+}
+
+/** O que o cliente já resolveu, com o motivo (o primeiro que vale, nesta ordem). */
+async function lerResolvidas(): Promise<Resolvidas> {
   const ler = (url: string) =>
     fetch(url, { cache: "no-store" }).then((r) => {
       if (!r.ok) throw new Error("falha");
       return r.json();
     });
-  const [arq, reac, ex] = await Promise.allSettled([ler("/api/archive"), ler("/api/reactions"), ler("/api/exemplos")]);
+  const [arq, reac, ex, comp] = await Promise.allSettled([
+    ler("/api/archive"),
+    ler("/api/reactions"),
+    ler("/api/exemplos"),
+    ler("/api/compradas"),
+  ]);
   const motivos = new Map<string, Motivo>();
   const marcar = (id: string, m: Motivo) => {
     if (!motivos.has(id)) motivos.set(id, m);
@@ -59,7 +89,35 @@ async function lerResolvidas(): Promise<{ motivos: Map<string, Motivo>; arquivad
       if (v?.reaction === "nao_gostei" || v?.reaction === "discordo") marcar(id, "voto");
     }
   }
-  return { motivos, arquivadasOk: arq.status === "fulfilled" };
+  const compradas = new Set<string>(
+    comp.status === "fulfilled" && Array.isArray(comp.value) ? (comp.value as unknown[]).map(String) : []
+  );
+  return { motivos, compradas, conferiu: arq.status === "fulfilled" && comp.status === "fulfilled" };
+}
+
+/** A linha "E-mail" do card. */
+interface InfoEmail {
+  em: string | null; // hora do e-mail (null = não saiu)
+  nota: string | null;
+  divergente: boolean;
+}
+
+function infoEmail(p: Perdida, emailDesde: Record<string, string> | undefined): InfoEmail {
+  const entrou = Date.parse(p.entrou_em);
+  if (!p.email_em) {
+    // Antes de a marca ter e-mail (a Ville só teve a partir de 13/11/2026), não sair é o normal.
+    const desde = emailDesde?.[p.marca];
+    if (desde && entrou < Date.parse(desde)) {
+      return { em: null, nota: `${LOJA_META[lojaDaMarca(p.marca)].nome} sem e-mail até ${dia(desde)}`, divergente: false };
+    }
+    return { em: null, nota: null, divergente: true };
+  }
+  const email = Date.parse(p.email_em);
+  if (email > Date.parse(p.vendido_em)) return { em: p.email_em, nota: "depois da venda", divergente: true };
+  const min = (email - entrou) / 60000;
+  if (min < -FOLGA_EMAIL_MIN) return { em: p.email_em, nota: `${duracao(-min)} antes de entrar no app`, divergente: true };
+  if (min > FOLGA_EMAIL_MIN) return { em: p.email_em, nota: `${duracao(min)} depois de entrar no app`, divergente: true };
+  return { em: p.email_em, nota: null, divergente: false };
 }
 
 function mediana(xs: number[]): number {
@@ -73,8 +131,13 @@ const euros = (v: number) => `€${Math.round(v).toLocaleString("pt-BR")}`;
 export default function Perdidas() {
   const [lista, setLista] = useState<ListaPerdidas | null>(null);
   const [erro, setErro] = useState(false);
-  const [resolvidas, setResolvidas] = useState<{ motivos: Map<string, Motivo>; arquivadasOk: boolean } | null>(null);
+  const [resolvidas, setResolvidas] = useState<Resolvidas | null>(null);
+  // "Já comprei": começa com o que veio da API e muda com os cliques desta visita.
+  const [compradas, setCompradas] = useState<Set<string>>(() => new Set());
+  // Marcadas nesta visita continuam na tela (com "Desfazer") até a página ser aberta de novo.
+  const [fixas, setFixas] = useState<Set<string>>(() => new Set());
   const [marca, setMarca] = useState<MarcaFiltro>(() => marcaAberta);
+  const [soDivergentes, setSoDivergentes] = useState(false);
   const [limite, setLimite] = useState(POR_PAGINA);
 
   useEffect(() => {
@@ -85,7 +148,10 @@ export default function Perdidas() {
       })
       .then((d: ListaPerdidas) => setLista(d))
       .catch(() => setErro(true));
-    lerResolvidas().then(setResolvidas);
+    lerResolvidas().then((r) => {
+      setResolvidas(r);
+      setCompradas(r.compradas);
+    });
   }, []);
 
   function mudarMarca(m: MarcaFiltro) {
@@ -94,45 +160,74 @@ export default function Perdidas() {
     setLimite(POR_PAGINA);
   }
 
+  /** "Já comprei" (comprada = true) ou "Desfazer" (false). Só muda a tela se o servidor gravou. */
+  async function marcarComprada(id: string, comprada: boolean): Promise<boolean> {
+    try {
+      const r = await fetch("/api/compradas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, comprada }),
+      });
+      if (!r.ok) return false;
+    } catch {
+      return false;
+    }
+    setCompradas((s) => {
+      const n = new Set(s);
+      if (comprada) n.add(id);
+      else n.delete(id);
+      return n;
+    });
+    setFixas((s) => new Set(s).add(id));
+    return true;
+  }
+
   const carregando = !erro && (!lista || !resolvidas);
   const motivos = resolvidas?.motivos ?? new Map<string, Motivo>();
-  const todas = lista?.itens ?? [];
+  const motivoDe = (id: string): Motivo | undefined => (compradas.has(id) ? "comprada" : motivos.get(id));
+  const todas = (lista?.itens ?? []).filter((p) => Date.parse(p.entrou_em) >= Date.parse(DESDE_AJUSTE));
+  const emailDe = new Map(todas.map((p) => [p.id, infoEmail(p, lista?.email_desde)]));
   const daMarca = (p: Perdida) => marca === "todas" || lojaDaMarca(p.marca) === marca;
+  const divergente = (p: Perdida) => !!emailDe.get(p.id)?.divergente;
 
   // Perdidas = vendidas enquanto estavam na lista, menos o que o cliente já tinha resolvido.
-  const perdidas = todas.filter((p) => !motivos.has(p.id));
+  const perdidas = todas.filter((p) => !motivoDe(p.id));
   const nPorMarca: Record<MarcaFiltro, number> = { todas: perdidas.length, sundek: 0, ville: 0 };
   for (const p of perdidas) nPorMarca[lojaDaMarca(p.marca)]++;
-  const visiveis = perdidas.filter(daMarca).sort((a, b) => b.vendido_em.localeCompare(a.vendido_em));
+  const daVez = perdidas.filter(daMarca);
+  const nDivergentes = daVez.filter(divergente).length;
+  // Na tela: as perdidas da marca (só as com divergência no e-mail, se o filtro estiver ligado) e as
+  // marcadas nesta visita, que ficam com "Desfazer".
+  const grade = todas
+    .filter((p) => daMarca(p) && (!motivoDe(p.id) || fixas.has(p.id)) && (!soDivergentes || divergente(p)))
+    .sort((a, b) => b.vendido_em.localeCompare(a.vendido_em));
 
   // Fora da conta, na marca escolhida (transparência: o cliente vê por que não está tudo aqui).
   const fora: Record<Motivo, number> = { comprada: 0, arquivada: 0, voto: 0 };
   for (const p of todas) {
-    const m = motivos.get(p.id);
+    const m = motivoDe(p.id);
     if (m && daMarca(p)) fora[m]++;
   }
 
-  // Início da conta: o da marca escolhida (Sundek 21/10, Ville 05/11); com as duas, o mais antigo.
-  // As datas vêm do config em UTC (a da Ville é meia-noite UTC, que no Brasil ainda é dia 04).
-  const inicios = (marca === "todas" ? LOJAS : [marca])
-    .map((l) => lista?.desde?.[LOJA_META[l].marca])
-    .filter((d): d is string => !!d)
-    .sort();
-  const desde = dia(inicios[0], "UTC");
+  // Início da conta: o ajuste do radar (as duas marcas já estavam ao vivo bem antes), no fuso do Brasil.
+  const desde = dia(DESDE_AJUSTE, "America/Sao_Paulo");
 
-  const n = visiveis.length;
-  const total = visiveis.reduce((s, p) => s + (p.preco_base ?? 0), 0);
-  const metade = n ? mediana(visiveis.map((p) => p.minutos)) : 0;
-  const rapidas = visiveis.filter((p) => p.minutos <= 30).length;
+  const n = daVez.length;
+  const total = daVez.reduce((s, p) => s + (p.preco_base ?? 0), 0);
+  const metade = n ? mediana(daVez.map((p) => p.minutos)) : 0;
+  const rapidas = daVez.filter((p) => p.minutos <= 30).length;
   const nomeMarca = marca === "todas" ? null : LOJA_META[marca].nome;
+  // "que entraram na sua lista desde 08/12" / "da Ville que entrou no app desde 08/12"
+  const deQuem = (uma: boolean) =>
+    `${nomeMarca ? `da ${nomeMarca} ` : ""}que ${uma ? "entrou" : "entraram"} ${nomeMarca ? "no app" : "na sua lista"} desde ${desde}`;
 
   const resumo = carregando || erro
     ? "Ofertas da sua lista que foram vendidas no Vinted antes de você arquivar ou comprar."
     : n === 0
-      ? `Nenhuma oferta ${nomeMarca ? `da ${nomeMarca}` : "da lista"} foi vendida antes de você arquivar ou comprar${desde ? `, desde ${desde}` : ""}.`
-      : `${n} ${n === 1 ? "oferta" : "ofertas"} ${nomeMarca ? `da ${nomeMarca}` : "da sua lista"} ${
+      ? `Nenhuma oferta ${deQuem(true)} foi vendida antes de você arquivar ou comprar.`
+      : `${n} ${n === 1 ? "oferta" : "ofertas"} ${deQuem(n === 1)} ${
           n === 1 ? "foi vendida" : "foram vendidas"
-        } no Vinted antes de você arquivar ou comprar${desde ? `, desde ${desde}` : ""}.`;
+        } no Vinted antes de você arquivar ou comprar.`;
 
   const partesFora = [
     fora.arquivada ? `${fora.arquivada} que você arquivou` : null,
@@ -150,26 +245,48 @@ export default function Perdidas() {
           <h1 className="text-[32px] lg:text-[40px] font-bold leading-none text-ink">Perdidas</h1>
           <p className="mt-2 text-[15px] text-ink-2 max-w-[64ch]">{resumo}</p>
 
-          {/* Marca: as duas (padrão) ou só uma, como em Ofertas. */}
-          <div role="group" aria-label="Marca das ofertas perdidas" className="mt-4 flex w-fit p-1 rounded-lg bg-sunken">
-            {(["todas", ...LOJAS] as MarcaFiltro[]).map((m) => {
-              const on = marca === m;
-              return (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => mudarMarca(m)}
-                  aria-pressed={on}
-                  translate="no"
-                  className={`h-8 px-3 inline-flex items-center gap-1.5 rounded-md text-sm font-medium transition-colors ${
-                    on ? SEGMENTED_ACTIVE : SEGMENTED_INACTIVE
-                  }`}
-                >
-                  {m === "todas" ? "As duas" : LOJA_META[m].nome}
-                  {!carregando && !erro && <span className="num text-xs text-ink-3">{nPorMarca[m]}</span>}
-                </button>
-              );
-            })}
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {/* Marca: as duas (padrão) ou só uma, como em Ofertas. */}
+            <div role="group" aria-label="Marca das ofertas perdidas" className="flex w-fit p-1 rounded-lg bg-sunken">
+              {(["todas", ...LOJAS] as MarcaFiltro[]).map((m) => {
+                const on = marca === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => mudarMarca(m)}
+                    aria-pressed={on}
+                    translate="no"
+                    className={`h-8 px-3 inline-flex items-center gap-1.5 rounded-md text-sm font-medium transition-colors ${
+                      on ? SEGMENTED_ACTIVE : SEGMENTED_INACTIVE
+                    }`}
+                  >
+                    {m === "todas" ? "As duas" : LOJA_META[m].nome}
+                    {!carregando && !erro && <span className="num text-xs text-ink-3">{nPorMarca[m]}</span>}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Só as com o e-mail fora do normal (pedido do Daniel: "pega as divergências"). */}
+            {!carregando && !erro && (nDivergentes > 0 || soDivergentes) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSoDivergentes((v) => !v);
+                  setLimite(POR_PAGINA);
+                }}
+                aria-pressed={soDivergentes}
+                className={`h-10 px-3 inline-flex items-center gap-2 rounded-lg border text-sm font-medium transition-colors ${
+                  soDivergentes
+                    ? "bg-deal-soft border-deal text-[#7a4600]"
+                    : "bg-surface border-line text-ink-2 hover:text-ink hover:border-line-strong"
+                }`}
+              >
+                Só divergência no e-mail
+                <span className="num text-xs">{nDivergentes}</span>
+              </button>
+            )}
           </div>
 
           <main className="mt-5">
@@ -185,9 +302,10 @@ export default function Perdidas() {
               </div>
             ) : (
               <>
-                {!resolvidas?.arquivadasOk && (
+                {!resolvidas?.conferiu && (
                   <p className="mb-4 text-sm rounded-lg px-4 py-3 bg-deal-soft text-[#7a4600]" role="status">
-                    Não deu para conferir suas arquivadas agora: a lista pode trazer ofertas que você arquivou.
+                    Não deu para conferir agora o que você arquivou ou marcou como comprado: a lista pode trazer
+                    ofertas que você já resolveu.
                   </p>
                 )}
 
@@ -201,40 +319,49 @@ export default function Perdidas() {
                 )}
 
                 <p className="mt-3 text-[13px] leading-relaxed text-ink-3 max-w-[80ch]">
-                  O horário de venda é quando o robô viu o anúncio vendido: a venda pode ter sido antes, inclusive à noite,
-                  quando ele não roda. {textoFora ? `${textoFora} ` : ""}Comprou alguma destas? Mande o link em{" "}
-                  {/* O formulário de exemplos (com "Comprei") fica na tela Decisões da Ville. */}
-                  <Link
-                    href="/decisoes?marca=ville#mandar-exemplos"
-                    onClick={() => escolherLoja("ville")}
-                    className="text-ink-2 underline underline-offset-2 hover:text-ink"
-                  >
-                    Decisões › Comprei
-                  </Link>{" "}
-                  e ela sai daqui.
+                  A hora de publicação no Vinted vem do “há X min” que a página mostrava quando o robô abriu o anúncio (com
+                  “há 2 horas”, pode errar até 1 h), e o “+” de cada passo conta a partir dela. O horário de venda é quando o
+                  robô viu o anúncio vendido: a venda pode ter sido antes, inclusive à noite, quando ele não roda. O e-mail fica
+                  em laranja quando saiu mais de {FOLGA_EMAIL_MIN} min antes ou depois de a
+                  oferta entrar no app, saiu depois da venda ou não saiu. {textoFora ? `${textoFora} ` : ""}Comprou alguma
+                  destas? Toque em “Já comprei” no card e ela sai da conta.
                 </p>
 
-                {n === 0 ? (
+                {grade.length === 0 ? (
                   <div className="py-20 text-center">
-                    <p className="text-ink font-medium">Nenhuma oferta perdida{nomeMarca ? ` da ${nomeMarca}` : ""}.</p>
-                    <p className="mt-1 text-sm text-ink-3">
-                      Quando uma oferta da lista for vendida no Vinted antes de você arquivar, ela aparece aqui.
-                    </p>
+                    {soDivergentes ? (
+                      <p className="text-ink font-medium">
+                        Nenhuma oferta perdida{nomeMarca ? ` da ${nomeMarca}` : ""} com divergência no e-mail.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="text-ink font-medium">Nenhuma oferta perdida{nomeMarca ? ` da ${nomeMarca}` : ""}.</p>
+                        <p className="mt-1 text-sm text-ink-3">
+                          Quando uma oferta da lista for vendida no Vinted antes de você arquivar, ela aparece aqui.
+                        </p>
+                      </>
+                    )}
                   </div>
                 ) : (
                   <>
                     <div className="mt-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {visiveis.slice(0, limite).map((p) => (
-                        <CardPerdida key={p.id} p={p} />
+                      {grade.slice(0, limite).map((p) => (
+                        <CardPerdida
+                          key={p.id}
+                          p={p}
+                          email={emailDe.get(p.id) ?? infoEmail(p, lista?.email_desde)}
+                          comprada={compradas.has(p.id)}
+                          onMarcar={(v) => marcarComprada(p.id, v)}
+                        />
                       ))}
                     </div>
-                    {n > limite && (
+                    {grade.length > limite && (
                       <div className="flex justify-center mt-8">
                         <button
                           onClick={() => setLimite((l) => l + POR_PAGINA)}
                           className="h-10 px-5 rounded-lg text-sm bg-surface border border-line text-ink-2 hover:text-ink hover:border-line-strong transition-colors"
                         >
-                          Mostrar mais <span className="num text-ink-3">({n - limite})</span>
+                          Mostrar mais <span className="num text-ink-3">({grade.length - limite})</span>
                         </button>
                       </div>
                     )}
@@ -259,11 +386,57 @@ function Resumo({ v, l }: { v: string; l: string }) {
   );
 }
 
-function CardPerdida({ p }: { p: Perdida }) {
+/** Uma linha da linha do tempo do card: rótulo à esquerda, valor à direita. */
+function Passo({ rotulo, titulo, children }: { rotulo: string; titulo?: string; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-1.5">
+      <dt className="text-ink-3 shrink-0" title={titulo}>
+        {rotulo}
+      </dt>
+      <dd className="text-right">{children}</dd>
+    </div>
+  );
+}
+
+/** "+25 min": quanto tempo depois da publicação no Vinted (nada se falta uma das horas). */
+function Depois({ de, ate }: { de?: string | null; ate?: string | null }) {
+  if (!de || !ate) return null;
+  const min = (Date.parse(ate) - Date.parse(de)) / 60000;
+  if (Number.isNaN(min) || min < 0) return null;
+  return (
+    <span className="mr-2 text-xs text-ink-3 num whitespace-nowrap" title="Depois da publicação no Vinted">
+      +{min < 0.5 ? "0 min" : duracao(min)}
+    </span>
+  );
+}
+
+function CardPerdida({
+  p,
+  email,
+  comprada,
+  onMarcar,
+}: {
+  p: Perdida;
+  email: InfoEmail;
+  comprada: boolean;
+  onMarcar: (comprada: boolean) => Promise<boolean>;
+}) {
   // Os links de foto do Vinted expiram com o tempo: foto quebrada vira o aviso, não um ícone feio.
   const [semFoto, setSemFoto] = useState(!p.foto);
+  const [salvando, setSalvando] = useState(false);
+  const [falhou, setFalhou] = useState(false);
   const loja = lojaDaMarca(p.marca);
   const compravel = p.decisao === "compravel";
+  const entrouTarde =
+    !!p.visto_em && Date.parse(p.entrou_em) - Date.parse(p.visto_em) > ENTRADA_TARDE_MIN * 60000;
+
+  async function marcar(v: boolean) {
+    setSalvando(true);
+    setFalhou(false);
+    const ok = await onMarcar(v);
+    setSalvando(false);
+    if (!ok) setFalhou(true);
+  }
 
   return (
     <article
@@ -291,8 +464,12 @@ function CardPerdida({ p }: { p: Perdida }) {
             {p.score != null && <span className="font-display num text-base leading-none">{p.score}</span>}
           </span>
         </div>
-        <span className="absolute bottom-3 left-3 text-xs font-medium px-2 py-0.5 rounded-full bg-ink/80 text-white">
-          Vendida
+        <span
+          className={`absolute bottom-3 left-3 text-xs font-medium px-2 py-0.5 rounded-full text-white ${
+            comprada ? "bg-buy" : "bg-ink/80"
+          }`}
+        >
+          {comprada ? "Você comprou" : "Vendida"}
         </span>
       </div>
 
@@ -335,33 +512,86 @@ function CardPerdida({ p }: { p: Perdida }) {
         </div>
 
         {/* Linha do tempo em linhas (rótulo à esquerda, valor à direita): em colunas, data e hora
-            quebravam nos cards estreitos. */}
+            quebravam nos cards estreitos. O "+X" de cada passo conta da publicação no Vinted. */}
         <dl className="mt-auto rounded-lg bg-canvas px-3 py-0.5 text-sm divide-y divide-line">
-          <div className="flex items-baseline justify-between gap-3 py-1.5">
-            <dt className="text-ink-3">Entrou no app</dt>
-            <dd className="text-ink num whitespace-nowrap">{diaHora(p.entrou_em) ?? "—"}</dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-3 py-1.5">
-            <dt className="text-ink-3" title="Quando o robô viu o anúncio vendido">
-              Vendida
-            </dt>
-            <dd className="text-ink num whitespace-nowrap">{diaHora(p.vendido_em) ?? "—"}</dd>
-          </div>
-          <div className="flex items-baseline justify-between gap-3 py-1.5">
-            <dt className="text-ink-3">Ficou disponível</dt>
-            <dd className="font-semibold text-ink num whitespace-nowrap">{duracao(p.minutos)}</dd>
-          </div>
+          <Passo rotulo="Publicada no Vinted" titulo="Pelo “há X min” que o Vinted mostrava quando o robô abriu o anúncio">
+            <span className={`num whitespace-nowrap ${p.publicado_em ? "text-ink" : "text-ink-3"}`}>
+              {diaHora(p.publicado_em) ?? "—"}
+            </span>
+          </Passo>
+          {entrouTarde && (
+            <Passo rotulo="Radar viu" titulo="Quando o radar viu o anúncio pela primeira vez">
+              <Depois de={p.publicado_em} ate={p.visto_em} />
+              <span className="text-ink num whitespace-nowrap">{diaHora(p.visto_em)}</span>
+            </Passo>
+          )}
+          <Passo rotulo="Entrou no app">
+            <Depois de={p.publicado_em} ate={p.entrou_em} />
+            <span className="text-ink num whitespace-nowrap">{diaHora(p.entrou_em) ?? "—"}</span>
+          </Passo>
+          <Passo rotulo="E-mail" titulo="Quando saiu o e-mail com o aviso desta oferta">
+            {email.em && <Depois de={p.publicado_em} ate={email.em} />}
+            <span
+                className={`num whitespace-nowrap ${
+                  email.divergente ? "text-[#7a4600] font-medium" : email.em ? "text-ink" : "text-ink-3"
+                }`}
+              >
+                {email.em ? diaHora(email.em) ?? "—" : "não enviado"}
+              </span>
+              {email.nota && (
+                <span className={`block text-xs ${email.divergente ? "text-[#7a4600]" : "text-ink-3"}`}>{email.nota}</span>
+              )}
+          </Passo>
+          <Passo rotulo="Vendida" titulo="Quando o robô viu o anúncio vendido">
+            <Depois de={p.publicado_em} ate={p.vendido_em} />
+            <span className="text-ink num whitespace-nowrap">{diaHora(p.vendido_em) ?? "—"}</span>
+          </Passo>
+          <Passo rotulo="Ficou no app" titulo="Da entrada no app à venda">
+            <span className="font-semibold text-ink num whitespace-nowrap">{duracao(p.minutos)}</span>
+          </Passo>
         </dl>
 
-        <a
-          href={p.url}
-          target="_blank"
-          rel="noreferrer"
-          className="self-start inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink"
-        >
-          Ver o anúncio no Vinted
-          <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
-        </a>
+        <div className="flex items-center justify-between gap-x-3 gap-y-2 flex-wrap">
+          <a
+            href={p.url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink"
+          >
+            Ver o anúncio no Vinted
+            <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
+          </a>
+          {comprada ? (
+            <span className="inline-flex items-center gap-1 text-sm">
+              <span role="status" className="inline-flex items-center gap-1 font-medium text-buy">
+                <Check size={15} strokeWidth={2.25} aria-hidden />
+                Marcada como sua
+              </span>
+              <button
+                type="button"
+                onClick={() => marcar(false)}
+                disabled={salvando}
+                className="h-9 px-2 text-ink-2 underline underline-offset-2 hover:text-ink disabled:opacity-60"
+              >
+                {salvando ? "Desfazendo…" : "Desfazer"}
+              </button>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => marcar(true)}
+              disabled={salvando}
+              className="h-9 px-3 rounded-lg border border-line bg-surface text-sm font-medium text-ink-2 hover:text-ink hover:border-line-strong disabled:opacity-60 transition-colors"
+            >
+              {salvando ? "Salvando…" : "Já comprei"}
+            </button>
+          )}
+        </div>
+        {falhou && (
+          <p role="alert" className="-mt-1 text-xs text-[#7a4600]">
+            Não salvou. Confira a conexão e tente de novo.
+          </p>
+        )}
       </div>
     </article>
   );

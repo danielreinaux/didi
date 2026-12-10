@@ -91,7 +91,8 @@ export interface ListaDescartados {
 
 // votacao/public/perdidas.json — ofertas que estavam na lista e foram vendidas no Vinted (aba
 // Perdidas; src/build/perdidas.py). Vem sem filtro: o app tira as arquivadas, as com voto
-// "não gostei"/"discordo" e as que o cliente mandou em Decisões › Comprei.
+// "não gostei"/"discordo", as marcadas com "Já comprei" e as que o cliente mandou em
+// Decisões › Comprei.
 export interface Perdida {
   id: string;
   marca: string; // "sundek" | "vilebrequin"
@@ -106,14 +107,18 @@ export interface Perdida {
   site?: string; // "uk" = vinted.co.uk
   preco_original?: string | null;
   premiado?: boolean;
+  publicado_em?: string; // quando foi publicada no Vinted (pelo "há X min" da página; aproximada)
+  visto_em?: string; // quando o radar viu o anúncio pela 1ª vez
   entrou_em: string; // quando entrou na lista do app
+  email_em?: string; // quando saiu o e-mail do aviso (o 1º, se houve reaviso); sem = não saiu
   vendido_em: string; // quando o robô viu o anúncio vendido
-  minutos: number; // de um ao outro
+  minutos: number; // da entrada no app à venda
 }
 
 export interface ListaPerdidas {
   gerado_em: string;
   desde: Record<string, string>; // por marca ("sundek" | "vilebrequin"): de quando a conta começa
+  email_desde?: Record<string, string>; // por marca: desde quando há e-mail (antes, perdida sem e-mail é normal)
   itens: Perdida[];
 }
 
