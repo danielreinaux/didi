@@ -1,28 +1,28 @@
 {
- "run_id": "48584939852",
+ "run_id": "48659316809",
  "fonte": "deploy",
- "quando": "2026-12-10T12:52:48.431372-03:00",
+ "quando": "2026-12-10T19:11:29.430678-03:00",
  "commit": {
-  "sundek": "a5971fdfc2a1094bb0a8e323553aec23528dc6f9",
-  "ville": "a5971fdfc2a1094bb0a8e323553aec23528dc6f9"
+  "sundek": "76d5f0e74b321d4b1d6ae2fede23cf845ae78543",
+  "ville": "76d5f0e74b321d4b1d6ae2fede23cf845ae78543"
  },
- "run_url": "https://github.com/danielreinaux/didi/actions/runs/48584939852",
+ "run_url": "https://github.com/danielreinaux/didi/actions/runs/48659316809",
  "status": "ok",
  "jobs": [
   {
-   "name": "ville",
-   "conclusion": "success",
-   "url": "https://github.com/danielreinaux/didi/actions/runs/48584939852/job/149288806890"
-  },
-  {
    "name": "sundek",
    "conclusion": "success",
-   "url": "https://github.com/danielreinaux/didi/actions/runs/48584939852/job/149288818272"
+   "url": "https://github.com/danielreinaux/didi/actions/runs/48659316809/job/149555648189"
+  },
+  {
+   "name": "ville",
+   "conclusion": null,
+   "url": "https://github.com/danielreinaux/didi/actions/runs/48659316809/job/149555648833"
   },
   {
    "name": "deploy",
    "conclusion": null,
-   "url": "https://github.com/danielreinaux/didi/actions/runs/48584939852/job/149290811552"
+   "url": "https://github.com/danielreinaux/didi/actions/runs/48659316809/job/149556730840"
   }
  ],
  "marcas": [
@@ -31,48 +31,49 @@
  ],
  "metricas": {
   "sundek": {
-   "acervo_total": 30984,
-   "ativos": 7563,
-   "vendidos": 10437,
-   "removidos": 12984,
-   "candidatos": 36,
+   "acervo_total": 31002,
+   "ativos": 7552,
+   "vendidos": 10446,
+   "removidos": 13004,
+   "candidatos": 30,
    "compraveis": 24,
-   "barganha": 12,
-   "descartados": 7359,
+   "barganha": 6,
+   "descartados": 7354,
    "nao_classificados": 104,
    "por_motivo": {
-    "sem_elastico_cor_fraca": 6749,
-    "nao_short": 1682,
-    "estampado": 1597,
-    "tamanho_XS": 601,
+    "sem_elastico_cor_fraca": 6738,
+    "nao_short": 1679,
+    "estampado": 1594,
+    "tamanho_XS": 602,
     "cor_ruim": 559,
     "tamanho_invalido": 532,
-    "sem_listra_sundek": 352,
+    "sem_listra_sundek": 354,
     "bolso_so_logo_colecao_antiga": 298,
     "logo_grande": 292,
-    "infantil": 255,
-    "tamanho_XXL": 244,
+    "infantil": 253,
+    "tamanho_XXL": 243,
     "tecido_brilhoso": 151,
-    "nao_sundek": 140,
+    "nao_sundek": 141,
     "tamanho_numerico_30": 112,
     "listra_na_frente": 107,
     "fechamento_botao": 94,
-    "bicolor": 74,
     "tamanho_numerico_29": 73,
-    "desbotado": 72,
-    "fechamento_velcro": 71,
+    "bicolor": 73,
+    "desbotado": 71,
+    "fechamento_velcro": 70,
     "tamanho_numerico_36": 63,
     "sem_bolso_traseiro": 36,
     "tamanho_numerico_38": 33,
     "tamanho_numerico_28": 28,
-    "piping_nao_e_listra_sundek": 23,
-    "lote_poucos_modelos": 23,
+    "lote_poucos_modelos": 27,
+    "piping_nao_e_listra_sundek": 24,
     "bolso_frontal": 10,
     "tamanho_numerico_27": 6,
     "tamanho_numerico_39": 3,
+    "lote_feminino": 2,
     "tamanho_numerico_25": 1
    },
-   "novos": 4,
+   "novos": 2,
    "custo_usd": 0.0,
    "custo_brl": 0.0,
    "tok_in": 0,
@@ -83,19 +84,19 @@
    "por_etapa": {}
   },
   "vilebrequin": {
-   "acervo_total": 4047,
-   "ativos": 319,
-   "vendidos": 1384,
-   "removidos": 2344,
+   "acervo_total": 4064,
+   "ativos": 323,
+   "vendidos": 1387,
+   "removidos": 2354,
    "candidatos": 9,
    "compraveis": 3,
    "barganha": 6,
-   "descartados": 310,
+   "descartados": 314,
    "nao_classificados": 0,
    "por_motivo": {
-    "nao_short": 118,
-    "padrao_outro_nao_compra": 92,
-    "liso_fora_do_foco": 30,
+    "nao_short": 122,
+    "padrao_outro_nao_compra": 90,
+    "liso_fora_do_foco": 32,
     "nao_ville": 26,
     "cor_liso_fora_whitelist": 15,
     "tartaruga_com_flores": 12,
@@ -111,25 +112,25 @@
     "infantil": 1,
     "fecho_botao": 1
    },
-   "novos": 0,
+   "novos": 2,
    "custo_usd": 0.0,
    "custo_brl": 0.0,
    "tok_in": 0,
    "tok_out": 0,
    "calls": 0,
-   "duracao_s": 0.3,
+   "duracao_s": 0.4,
    "custo_piso": false,
    "por_etapa": {}
   },
   "total": {
-   "acervo_total": 35031,
-   "ativos": 7882,
-   "vendidos": 11821,
-   "removidos": 15328,
-   "candidatos": 45,
+   "acervo_total": 35066,
+   "ativos": 7875,
+   "vendidos": 11833,
+   "removidos": 15358,
+   "candidatos": 39,
    "compraveis": 27,
-   "barganha": 18,
-   "descartados": 7669,
+   "barganha": 12,
+   "descartados": 7668,
    "nao_classificados": 104,
    "novos": 4,
    "tok_in": 0,
@@ -141,15 +142,15 @@
  },
  "produtos_info": {
   "sundek": {
-   "candidatos": 100,
-   "descartados_total": 7359,
+   "candidatos": 94,
+   "descartados_total": 7354,
    "descartados_incluidos": 120,
    "nao_classificados_total": 104,
    "nao_classificados_incluidos": 40
   },
   "vilebrequin": {
    "candidatos": 9,
-   "descartados_total": 310,
+   "descartados_total": 314,
    "descartados_incluidos": 120,
    "nao_classificados_total": 0,
    "nao_classificados_incluidos": 0
@@ -9183,54 +9184,6 @@
    }
   },
   {
-   "id": "10531023970",
-   "marca": "sundek",
-   "url": "https://www.vinted.es/items/10531023970-pantaloncini-costume-donna",
-   "titulo": "pantaloncini costume donna",
-   "tamanho": "M",
-   "estado": "Muy bueno",
-   "preco": "8,00 €",
-   "preco_total": "9,10 €",
-   "fotos": [
-    "https://images1.vinted.net/t/02_0247f_QzghAk4F69p5HoZWQbMWZHkV/f800/7a069e43.webp?s=a8fc89b2119e223a2cd616ff3c78bd1f4944a393",
-    "https://images1.vinted.net/t/04_01a56_xh68hrmujo3JUHqVuUf9cD5U/f800/1cd08981.webp?s=a76bf3cdb901bf8ea273923b884b969e09ff7b04",
-    "https://images1.vinted.net/t/06_014eb_SWHLnn68HbxdzQpbye5Emswx/f800/17076990.webp?s=c5dca627b5619de87043e74d2314c6a3ab48f32d",
-    "https://images1.vinted.net/t/04_01ec8_U6QVS2smVVLaTE2NhuAUmFti/f800/0f270b89.webp?s=3e2addb4cbc53d60662bcd4760c7297e262ff9d8"
-   ],
-   "coletado_em": "2026-10-25T17:34:46.135088+00:00",
-   "primeiro_visto": "2026-10-25T17:36:57.186631+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "medio",
-   "score": 66,
-   "teto": 60.0,
-   "motivo": "lote de 2: 2 de 2 fazem sentido · €4,55 por peça (teto médio €30)",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {
-    "modo": "fechar",
-    "oferta": 6,
-    "msg": "💰 Ofereça €6 (pedem €8). Se recusar, ainda vale pagar €8."
-   },
-   "criterios": {
-    "classificacao": {
-     "tipo": "lote",
-     "qtd_pecas": 2,
-     "lote_evidencia": "Duas peças distintas, uma cinza e uma rosa, repetidas em fotos de frente, costas e detalhes das etiquetas."
-    },
-    "marca_check": {
-     "e_sundek": "sim",
-     "marca_identificada": null,
-     "e_short": "sim",
-     "formato_identificado": "short",
-     "lote": true,
-     "qtd_pecas": 2,
-     "evidencia": "Etiqueta interna com logo Sundek e texto \"SUNDEK\" visível em ambas as peças. Faixa multicolorida característica em ambas as peças. Duas peças diferentes à venda."
-    }
-   }
-  },
-  {
    "id": "9710863665",
    "marca": "sundek",
    "url": "https://www.vinted.es/items/9710863665-costume-sundek",
@@ -9341,53 +9294,6 @@
      "lote": false,
      "qtd_pecas": 1,
      "evidencia": "Etiqueta interna com logo Sundek (meio sol com ondas) e texto \"SUNDEK\"."
-    }
-   }
-  },
-  {
-   "id": "10809910326",
-   "marca": "sundek",
-   "url": "https://www.vinted.es/items/10809910326-pantaloncini-costume-sundek",
-   "titulo": "Pantaloncini costume Sundek",
-   "tamanho": "L",
-   "estado": "Bueno",
-   "preco": "10,00 €",
-   "preco_total": "11,20 €",
-   "fotos": [
-    "https://images1.vinted.net/t/06_01ff6_5sfqTLCDjtA22eCYLxH3m1Yi/f800/3e36452a.webp?s=19b62ec8b43b87c9c1953c386fbd0a90474e20d6",
-    "https://images1.vinted.net/t/05_01121_Fwe8WyVHi7ntaY6PVXM3cqSo/f800/cf8220f8.webp?s=b6d7606debd3f563c011b82abe6f606d980240f2",
-    "https://images1.vinted.net/t/02_01cd2_jsTTCFHtgHoXdGVE11uvJPNX/f800/8fa2f605.webp?s=61c08095eb3669451fd57b1514f10b0166a78d8e"
-   ],
-   "coletado_em": "2026-11-14T18:23:13.348366+00:00",
-   "primeiro_visto": "2026-11-14T18:24:15.023643+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "medio",
-   "score": 65,
-   "teto": 58.0,
-   "motivo": "lote de 2: 2 de 2 fazem sentido · €5,60 por peça (teto médio €29)",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {
-    "modo": "fechar",
-    "oferta": 8,
-    "msg": "💰 Ofereça €8 (pedem €10). Se recusar, ainda vale pagar €10."
-   },
-   "criterios": {
-    "classificacao": {
-     "tipo": "lote",
-     "qtd_pecas": 2,
-     "lote_evidencia": "Duas peças aparecem juntas, de costas e de frente: uma preta e uma azul-clara. A terceira foto mostra um detalhe de etiqueta, sem evidência suficiente de outra peça."
-    },
-    "marca_check": {
-     "e_sundek": "sim",
-     "marca_identificada": null,
-     "e_short": "sim",
-     "formato_identificado": "short",
-     "lote": true,
-     "qtd_pecas": 2,
-     "evidencia": "Etiqueta interna com \"SUNDEK\" e logo do sol com ondas. Duas peças diferentes anunciadas juntas."
     }
    }
   },
@@ -9604,54 +9510,6 @@
      "lote": false,
      "qtd_pecas": 1,
      "evidencia": "Etiqueta interna com logo Sundek e texto \"SUNDEK\". Patch no bolso traseiro com logo Sundek (meio sol com ondas). Short com pernas separadas e comprimento de bermuda."
-    }
-   }
-  },
-  {
-   "id": "10868201270",
-   "marca": "sundek",
-   "url": "https://www.vinted.es/items/10868201270-set-2-costumi-sundek-taglia-33-uomo",
-   "titulo": "Set 2 costumi SUNDEK, taglia 33, uomo",
-   "tamanho": "L",
-   "estado": "Muy bueno",
-   "preco": "15,00 €",
-   "preco_total": "16,45 €",
-   "fotos": [
-    "https://images1.vinted.net/t/05_0221b_i4qSZ5JTqeUa5Req3tqS9F3R/f800/bafaca04.webp?s=a8c88d2460d0734c343f2b4a678b3510cc6c5fb7",
-    "https://images1.vinted.net/t/02_01021_i5Hn98Ywbc7ArePjzPtzjx16/f800/559eafec.webp?s=9047434571c513e0632f1c2e334083f12a6e2bbd",
-    "https://images1.vinted.net/t/06_010ca_JgZjTkzHHoTw3nAeqUFcXjCr/f800/ee7e1982.webp?s=ff910b13f058290e83ae20d6e0145cf4c7de0c01",
-    "https://images1.vinted.net/t/03_00bd4_EXsqkt7jngjmYnRniKLYNsRA/f800/fe380c3c.webp?s=254440773292b0db9f0bfbf827fdd385b49ef8aa"
-   ],
-   "coletado_em": "2026-11-18T14:34:17.125575+00:00",
-   "primeiro_visto": "2026-11-18T14:36:01.762438+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "medio",
-   "score": 64,
-   "teto": 58.0,
-   "motivo": "lote de 2: 2 de 2 fazem sentido · €8,22 por peça (teto médio €29)",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {
-    "modo": "fechar",
-    "oferta": 12,
-    "msg": "💰 Ofereça €12 (pedem €15). Se recusar, ainda vale pagar €15."
-   },
-   "criterios": {
-    "classificacao": {
-     "tipo": "lote",
-     "qtd_pecas": 2,
-     "lote_evidencia": "Duas peças distintas, uma turquesa e uma azul-marinho, mostradas de frente, de costas e em detalhes. A contagem coincide com o título «Set 2 costumi»."
-    },
-    "marca_check": {
-     "e_sundek": "sim",
-     "marca_identificada": null,
-     "e_short": "sim",
-     "formato_identificado": "short",
-     "lote": true,
-     "qtd_pecas": 2,
-     "evidencia": "Duas peças com logo Sundek (meio sol com ondas) em patch de meia-lua nos bolsos traseiros. Uma peça verde-água com faixa arco-íris no cós traseiro e outra preta com faixa tricolor (verde, branca, vermelha) no cós traseiro. Ambas são shorts de banho com pernas separadas e comprimento de coxa. O anúncio é um lote de 2 peças."
     }
    }
   },
@@ -9882,54 +9740,6 @@
    }
   },
   {
-   "id": "10893658329",
-   "marca": "sundek",
-   "url": "https://www.vinted.es/items/10893658329-2-costumi-uomo-sundek-taglia-29-mare-e-piscina",
-   "titulo": "2 costumi uomo sundek – Taglia 29 – Mare e Piscina",
-   "tamanho": "S",
-   "estado": "Bueno",
-   "preco": "12,00 €",
-   "preco_total": "13,30 €",
-   "fotos": [
-    "https://images1.vinted.net/t/01_0156a_KCFityYW9nmJFeu8sSYJggCz/f800/1fb056c0.webp?s=294b08f3c1e00d399ae67e6a178ce509d130961a",
-    "https://images1.vinted.net/t/05_01249_Yv6sfiQtRxVVqFNfUr7pMaKP/f800/49645263.webp?s=e89b725e4ca3f69826b63b5017b544a5585f449e",
-    "https://images1.vinted.net/t/06_0192d_3Utr733oMmUQWcdBwhXvhDKj/f800/7584b956.webp?s=18cf87bf80e875b8a29dc4d104414576d4621718",
-    "https://images1.vinted.net/t/06_022b5_qqszjjSmSRSaDxrN2f94NVbC/f800/e995ce0f.webp?s=1e31403a30ab615b5c68520c508aa73603e97a63"
-   ],
-   "coletado_em": "2026-11-20T13:13:59.482220+00:00",
-   "primeiro_visto": "2026-11-20T13:15:48.804181+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "medio",
-   "score": 63,
-   "teto": 40.0,
-   "motivo": "lote de 2: 2 de 2 fazem sentido · €6,65 por peça (teto médio €20)",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {
-    "modo": "fechar",
-    "oferta": 10,
-    "msg": "💰 Ofereça €10 (pedem €12). Se recusar, ainda vale pagar €12."
-   },
-   "criterios": {
-    "classificacao": {
-     "tipo": "lote",
-     "qtd_pecas": 2,
-     "lote_evidencia": "Duas peças distintas, confirmadas pelo título: um short vermelho rosado e um cinza. As demais fotos mostram detalhes do vermelho rosado."
-    },
-    "marca_check": {
-     "e_sundek": "sim",
-     "marca_identificada": null,
-     "e_short": "sim",
-     "formato_identificado": "short",
-     "lote": true,
-     "qtd_pecas": 2,
-     "evidencia": "Logo Sundek no bolso traseiro da bermuda rosa, e duas bermudas de banho visíveis."
-    }
-   }
-  },
-  {
    "id": "9761613159",
    "marca": "sundek",
    "url": "https://www.vinted.es/items/9761613159-costume-da-bagno-sundek-originale",
@@ -10040,54 +9850,6 @@
      "lote": false,
      "qtd_pecas": 1,
      "evidencia": "Etiqueta interna com \"SUNDEK\" e logo do sol com ondas, e patch no bolso traseiro com o mesmo logo \"SUNDEK\" e sol com ondas."
-    }
-   }
-  },
-  {
-   "id": "10601545481",
-   "marca": "sundek",
-   "url": "https://www.vinted.es/items/10601545481-maillot-de-bain-sundek",
-   "titulo": "Maillot de bain Sundek",
-   "tamanho": "L",
-   "estado": "Bueno",
-   "preco": "30,00 €",
-   "preco_total": "32,20 €",
-   "fotos": [
-    "https://images1.vinted.net/t/02_004f3_sD129HGXp1bD9GRuHwY3HStq/f800/a98681b0.webp?s=201f44c2b260550ee84ec2ac20dd56104061e278",
-    "https://images1.vinted.net/t/02_0080a_xdvSn6stvVitGz182QSuwLvk/f800/90797929.webp?s=7f68f50610b43a4e7c6559a6537afc8f33b96036",
-    "https://images1.vinted.net/t/02_017d4_9hMGpJvNRR1t47G9pZJzniKJ/f800/d213daa5.webp?s=2c603706e62073f0270ed691fb5653111ec9685b",
-    "https://images1.vinted.net/t/02_00655_Z2kZsYELz23avTWpzcWELCTW/f800/0b85f89e.webp?s=78466fa695f6e13225340fd11c5e210c7758b582"
-   ],
-   "coletado_em": "2026-10-30T22:24:13.059577+00:00",
-   "primeiro_visto": "2026-10-30T22:25:40.782735+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "medio",
-   "score": 60,
-   "teto": 72.0,
-   "motivo": "lote de 2: 2 de 2 fazem sentido · €16,10 por peça (teto médio €36)",
-   "motivo_exclusao": "",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {
-    "modo": "fechar",
-    "oferta": 25,
-    "msg": "💰 Ofereça €25 (pedem €30). Se recusar, ainda vale pagar €30."
-   },
-   "criterios": {
-    "classificacao": {
-     "tipo": "lote",
-     "qtd_pecas": 2,
-     "lote_evidencia": "Duas peças distintas, uma cinza e uma azul petróleo escuro, repetidas nas quatro fotos; ambas aparecem de frente e de costas."
-    },
-    "marca_check": {
-     "e_sundek": "sim",
-     "marca_identificada": null,
-     "e_short": "sim",
-     "formato_identificado": "short",
-     "lote": true,
-     "qtd_pecas": 2,
-     "evidencia": "Ambas as peças possuem o logo da Sundek (meio sol com ondas) em um patch na parte traseira, indicando que são da marca. São dois shorts de banho diferentes, portanto, é um lote."
     }
    }
   },
@@ -10754,122 +10516,6 @@
      "lote": false,
      "qtd_pecas": 1,
      "evidencia": "Etiqueta interna com logo Sundek (sol com ondas) e texto 'SUNDEK'. Short com pernas separadas e comprimento de bermuda."
-    }
-   }
-  },
-  {
-   "id": "10773896300",
-   "marca": "sundek",
-   "url": "https://www.vinted.es/items/10773896300-sundek-maillot-de-bain",
-   "titulo": "Sundek maillot de bain",
-   "tamanho": "S",
-   "estado": "Muy bueno",
-   "preco": "10,00 €",
-   "preco_total": "11,20 €",
-   "fotos": [
-    "https://images1.vinted.net/t/02_0145d_3HpSPeDWLygMXcam3yiLJuNK/f800/54fbbc47.webp?s=ab4c08af27d7276cad127e4a3c779dccfebffd17",
-    "https://images1.vinted.net/t/02_003da_Lmhybo62cX7ZynpCWqiojJhq/f800/808cbda6.webp?s=d1978dd1fb6de19ffbec8572c647e3cc95319676",
-    "https://images1.vinted.net/t/02_01c01_1e26AnQhJpWKvdDHh18xBkEo/f800/5a0c48eb.webp?s=910af38c15c820760a78fb6204e290f50f009a7d",
-    "https://images1.vinted.net/t/06_01103_9swvi2b7BHu7WLRGg4iFXsgi/f800/97276623.webp?s=bac6b5976ec8b81568a2f55a75b5f80ad279f4ef"
-   ],
-   "coletado_em": "2026-11-12T10:02:22.838706+00:00",
-   "primeiro_visto": "2026-11-12T10:04:41.506242+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "medio",
-   "score": 49,
-   "teto": 27,
-   "motivo": "lote (várias peças) — barganha",
-   "motivo_exclusao": "",
-   "breakdown": {
-    "tier": 30,
-    "tamanho": 4,
-    "elastico": -15,
-    "etiqueta": 0,
-    "listra_bonus": 0,
-    "preco": 30,
-    "ratio_preco_teto": 0.41
-   },
-   "flags": [],
-   "negociacao": {
-    "modo": "fechar",
-    "oferta": 8,
-    "msg": "💰 Ofereça €8 (pedem €10). Se recusar, ainda vale pagar €10."
-   },
-   "criterios": {
-    "cor": {
-     "cor_principal": "Preto",
-     "tier": "maravilhoso",
-     "justificativa": "O preto de nylon comum é altamente procurado.",
-     "cores_listras": [
-      "verde",
-      "laranja",
-      "amarelo",
-      "azul claro",
-      "verde"
-     ],
-     "listra_tier": "neutra",
-     "tier_final": "maravilhoso",
-     "combo_motivo": "listras ['verde', 'laranja', 'amarelo', 'azul claro', 'verde'] confirmam tier 'maravilhoso'"
-    },
-    "elastico": {
-     "tem_elastico": false,
-     "foto_elastico": null,
-     "tipo_fechamento": "cordao",
-     "evidencia": "Ambos os shorts têm cós reto e cordão por ilhós. Nenhuma foto mostra elástico, botão ou velcro no fly.",
-     "velcro_fly": {
-      "tem_velcro": false,
-      "foto_braguilha_aberta": -1,
-      "o_que_vi": "braguilha fechada",
-      "evidencia": "Nenhuma tira felpuda visível"
-     }
-    },
-    "etiqueta": {
-     "tem_etiqueta": false,
-     "evidencia": "As fotos mostram apenas etiquetas de tecido costuradas internamente no cós e um logotipo bordado na bolsa traseira, sem nenhum cartão ou etiqueta de papel pendurado por cordão."
-    },
-    "classificacao": {
-     "tipo": "liso",
-     "corpo_tem_padrao_repetido": false,
-     "tem_logo_grande": false,
-     "aparencia": "ok",
-     "tecido_brilhoso": false,
-     "listra_na_frente": false,
-     "justificativa": "Corpo do short em uma cor sólida com listras laterais.",
-     "cores_listras": [
-      "verde",
-      "laranja",
-      "amarelo",
-      "azul claro",
-      "verde"
-     ],
-     "e_piping": false,
-     "tem_listra_lateral_sundek": true,
-     "bicolor": false,
-     "listra_evidencia": "Ambos os shorts Sundek apresentam a listra Sundek no formato de arco contornando o bolso traseiro, conforme identificado nas fotos das costas.",
-     "tem_bolso_traseiro": true,
-     "bolso_traseiro_tem_nome": true,
-     "tem_bolso_frontal": false,
-     "bolso_evidencia": "Short preto com bolso traseiro direito contendo o patch externo com o logo e o nome SUNDEK.",
-     "desbotado_check": {
-      "confirmado": false,
-      "votos": [
-       "ok",
-       "ok",
-       "ok"
-      ],
-      "motivo": "",
-      "moletom": false
-     }
-    },
-    "marca_check": {
-     "e_sundek": "sim",
-     "marca_identificada": null,
-     "e_short": "sim",
-     "formato_identificado": "short",
-     "lote": true,
-     "qtd_pecas": 2,
-     "evidencia": "Etiqueta interna com logo Sundek e texto \"SUNDEK\", patch com logo Sundek no bolso traseiro, faixa característica no cós."
     }
    }
   },
@@ -12034,7 +11680,7 @@
    "coletado_em": "2026-12-10T15:45:03.583528+00:00",
    "primeiro_visto": "2026-12-10T15:45:39.180199+00:00",
    "status": "ativo",
-   "novo": true,
+   "novo": false,
    "decisao": "descartado",
    "score": 75,
    "teto": 41,
@@ -26312,56 +25958,6 @@
    }
   },
   {
-   "id": "10746800159",
-   "marca": "vilebrequin",
-   "url": "https://www.vinted.es/items/10746800159-vilebrequin-moorise-swim-shorts-men-coquelicotorange",
-   "titulo": "Vilebrequin Moorise swim shorts men, Coquelicot/orange",
-   "tamanho": "L",
-   "estado": "Nuevo sin etiquetas",
-   "preco": "49,00 €",
-   "preco_total": "52,15 €",
-   "fotos": [
-    "https://images1.vinted.net/t/06_018cb_mv7X7TxkFFgawmAVaGk1inLj/f800/7532972c.webp?s=fcc7a294b8cf3c3a6e15abc9a241eae4ea8b7f9b",
-    "https://images1.vinted.net/t/03_02649_2egCoeNRyFj4xBWnGU43kXQ2/f800/e5c910c0.webp?s=200aa0b7ebe27eab386716393839175516f7e363",
-    "https://images1.vinted.net/t/03_003a3_iRJ6t2NGwYesZd3in8FNwiNU/f800/2e4e3339.webp?s=e0114fb7454d645a1184c3c19b1307e3c6d21ff7",
-    "https://images1.vinted.net/t/02_01ba0_TcfvncBdi3o2uTcwtAyvQFYa/f800/048d7729.webp?s=3284eafd6b3085632023b7dd3ccb2e3b312bf602"
-   ],
-   "coletado_em": "2026-11-10T10:34:19.903142+00:00",
-   "primeiro_visto": "2026-11-10T10:36:15.364107+00:00",
-   "status": "ativo",
-   "novo": false,
-   "decisao": "descartado",
-   "score": 0,
-   "teto": 0,
-   "motivo": "",
-   "motivo_exclusao": "padrao_outro_nao_compra",
-   "breakdown": {},
-   "flags": [],
-   "negociacao": {},
-   "criterios": {
-    "classificacao": {
-     "tipo": "outro",
-     "autenticidade": "indefinido"
-    },
-    "marca_check": {
-     "e_vilebrequin": "sim",
-     "e_short": "sim",
-     "evidencia": "Etiqueta interna com 'VILEBREQUIN' visível e design característico de short de banho masculino.",
-     "confianca": 1.0
-    },
-    "tartaruga": {
-     "tipo": "outro",
-     "cor_principal": "laranja",
-     "fundo_padrao": "multicolor",
-     "tartaruga_variedade": null,
-     "padrao_identificado": "tie-dye",
-     "aparencia": "ok",
-     "justificativa": "Short com padrão tie-dye multicolorido em tons de laranja e azul.",
-     "confianca": 0.95
-    }
-   }
-  },
-  {
    "id": "10746890128",
    "marca": "vilebrequin",
    "url": "https://www.vinted.es/items/10746890128-maillot-de-bain-vilebrequin",
@@ -28424,6 +28020,41 @@
      "aparencia": "ok",
      "justificativa": "Short vermelho com padrão de tartaruga em mosaico, sem tartarugas reconhecíveis individualmente.",
      "confianca": 0.95
+    }
+   }
+  },
+  {
+   "id": "10821799722",
+   "marca": "vilebrequin",
+   "url": "https://www.vinted.es/items/10821799722-polo-vilebrequin-homme-taille-s",
+   "titulo": "Polo Vilebrequin Homme - Taille S",
+   "tamanho": "S",
+   "estado": "Muy bueno",
+   "preco": "25,00 €",
+   "preco_total": "26,95 €",
+   "fotos": [
+    "https://images1.vinted.net/t/02_01f48_Eg2AaZmpbLbwd8R9jNvxeGKx/f800/b09ff70f.webp?s=5ffa7d3e964a4dd5a7bf4a705f215db0bf614342",
+    "https://images1.vinted.net/t/05_01b8e_sobAZnAnjgNeBWrV6xBxLDGM/f800/56838d8a.webp?s=a7d8f44b36a63eb286d59cde001b215c5d850de0",
+    "https://images1.vinted.net/t/02_01fa3_MHricTLS94rWK56PhEUMaZ6M/f800/9f9c1930.webp?s=6bf121f5bc8b0b8b29f0e6c74ed68da50144027b",
+    "https://images1.vinted.net/t/05_00bb0_2jm2ffhnbMFGodzrHCb1QtDy/f800/0212971d.webp?s=30fb4a254a80317d3649f580fa22001936c3b55a"
+   ],
+   "coletado_em": "2026-11-15T13:48:13.884521+00:00",
+   "primeiro_visto": "2026-11-15T13:49:52.848478+00:00",
+   "status": "ativo",
+   "novo": false,
+   "decisao": "descartado",
+   "score": 0,
+   "teto": 0,
+   "motivo": "",
+   "motivo_exclusao": "nao_short",
+   "breakdown": {},
+   "flags": [],
+   "negociacao": {},
+   "criterios": {
+    "classificacao": {
+     "tipo": "nao_short",
+     "motivo": "polo",
+     "confianca": 1
     }
    }
   }
