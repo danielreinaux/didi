@@ -88,7 +88,9 @@ def _motivos(it: dict) -> list[tuple[str, str]]:
     s = it.get("score") or {}
     out = []
     for tok in [t.strip() for t in (s.get("motivo_exclusao") or "").split(",") if t.strip()]:
-        if tok in _EXCLUSAO:
+        if tok == "lote_poucos_modelos":  # lote (classify/score.py, _score_lote): o motivo já diz quantas
+            out.append(("detalhe", s.get("motivo") or "lote: poucas peças fazem sentido"))
+        elif tok in _EXCLUSAO:
             out.append(_EXCLUSAO[tok])
         elif tok.startswith("tamanho_numerico_"):
             out.append(("tamanho", f"tamanho {tok.rsplit('_', 1)[-1]} (fora de 31–34)"))
@@ -105,6 +107,10 @@ def _motivos(it: dict) -> list[tuple[str, str]]:
         out.append(("elastico", f"sem elástico: {m.group(1).lower()} só passa até €{m.group(2)}"))
     elif mot == "score baixo":
         out.append(("preco", f"pontuação baixa ({s.get('score', 0)} de 100)"))
+    elif (m := re.match(r"lote: €([\d,]+) por peça acima do teto médio €([\d,]+)", mot)):
+        # lote (classify/score.py, _score_lote, 09/12/2026): o limite é o teto médio × 1,25
+        peca, teto = (float(g.replace(",", ".")) for g in m.groups())
+        out.append(("preco", f"lote caro: €{_eur(peca)} por peça com a taxa, o limite era €{_eur(teto * 1.25)}"))
     elif mot and not out:
         out.append(("outro", mot))
     out.sort(key=lambda gm: _ORDEM_GRUPO.index(gm[0]))

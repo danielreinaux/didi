@@ -37,10 +37,11 @@ from . import orientacao
 from . import reanalise
 from .premiado import checar as checar_premiado, precisa_checar as precisa_checar_premiado
 from .elastico_confere import conferir as conferir_elastico, precisa_conferir as precisa_conferir_elastico
+from . import lote as lote_ag
 from ..utils.cost_tracker import track as _track, relatorio as _relatorio, dump_json as _dump_cost
 from ..utils.listra_tier import avaliar_combo, limao_salvavel
 from .prefilter import parece_short
-from .score import descarte_garantido
+from .score import descarte_garantido, peca_faz_sentido
 from ..utils.acervo_io import salvar_lista
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -102,6 +103,32 @@ def _falha(item: dict, marca: dict, etapa: str, e: Exception, onde: str,
     aqui: os agentes já tratam JSON inválido e recorte que não deu certo."""
     _log(f"{onde} | ERRO {etapa}: {str(e)[:80]}")
     return {**item, "marca_check": marca, "classificacao": reanalise.erro(etapa, e)}, in_tok, out_tok
+
+
+def _inteiro(v) -> int:
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _processar_lote(item: dict, marca: dict, prefix: str, in_tok: int, out_tok: int) -> tuple[dict, int, int]:
+    """3'. Lote: a ficha de cada short (classify/lote.py); a decisão sai do score (_score_lote)."""
+    try:
+        av = lote_ag.avaliar_lote(item)
+    except Exception as e:
+        return _falha(item, marca, "lote", e, f"{prefix} → LOTE", in_tok, out_tok)
+    u = av.pop("_usage", {})
+    in_tok += u.get("prompt_tokens", 0)
+    out_tok += u.get("completion_tokens", 0)
+    _track("lote", u.get("model") or "", u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
+    pecas = av.get("pecas") or []
+    boas = sum(1 for p in pecas if peca_faz_sentido(p)[0])
+    _log(f"{prefix} → LOTE {len(pecas)} peça(s) vista(s), {boas} fazem sentido "
+         f"(total {av.get('qtd_pecas_total')})")
+    c = {"tipo": "lote", "qtd_pecas": len(pecas), "lote_evidencia": av.get("evidencia")}
+    return {**item, "marca_check": marca, "classificacao": c, "lote": av,
+            "cor": None, "elastico": None, "etiqueta": None}, in_tok, out_tok
 
 
 def _processar(item: dict, idx: str, total: int) -> tuple[dict, int, int]:
@@ -171,17 +198,26 @@ def _processar_etapas(item: dict, idx: str, total: int) -> tuple[dict, int, int]
         _log(f"{prefix} → × NAO-SUNDEK [{m}]")
         return {**item, "marca_check": marca, "classificacao": {"tipo": "nao_sundek", "motivo": m}}, in_tok, out_tok
 
+    # Lote (2+ peças, pelo agente de marca): ficha de cada short no agente de lote, no lugar das
+    # etapas do short único (09/12/2026, ver classify/lote.py). Só o título dizendo "lote" sem o
+    # agente concordar segue o caminho normal.
+    eh_lote = marca.get("lote") is True and _inteiro(marca.get("qtd_pecas")) >= 2
+
     # 2b. Fotos para os agentes daqui em diante (classify/orientacao.py): as de cabeça para
     #     baixo ou deitadas ficam em pé (13/11/2026: listra nas costas saía como "listra na
     #     frente") e, se as costas só aparecem depois da 5ª foto, essa foto entra como 6ª
     #     (14/11/2026). Só roda em quem já passou por short + Sundek.
-    item, u = orientacao.para_agentes(item, max_fotos=6)  # os agentes do Sundek olham até 6
+    # os agentes do Sundek olham até 6 fotos; o de lote, até 8
+    item, u = orientacao.para_agentes(item, max_fotos=lote_ag.MAX_FOTOS if eh_lote else 6)
     if u:
         in_tok += u.get("prompt_tokens", 0)
         out_tok += u.get("completion_tokens", 0)
         _track("orientacao", u.get("model") or "", u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
         if orientacao.girou(item):
             prefix += f" [{orientacao.resumo(item)}]"
+
+    if eh_lote:
+        return _processar_lote(item, marca, prefix, in_tok, out_tok)
 
     # 3. Liso/estampado
     try:
@@ -754,6 +790,8 @@ def main() -> None:
             cor["listra_tier"] = combo["listra_tier"]
             cor["tier_final"] = combo["tier_final"]
             cor["combo_motivo"] = combo["motivo"]
+        if isinstance(it.get("lote"), dict):
+            lote_ag.recalcular_pecas(it["lote"])  # tier das peças com as regras de cor de hoje
         if not it.get("manual_exclusao"):
             it["score"] = calcular_score(it)
             # Item que PULOU etapas por "descarte garantido" e que, com a regra de HOJE, não

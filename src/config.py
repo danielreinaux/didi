@@ -188,6 +188,12 @@ IA_ROTAS = {
                         "reasoning": {"effort": "medium"}, "min_tokens": 8000},
     "sundek:premiado": {"to": "openrouter:openai/gpt-6.1-sol", "detail": "high",
                         "reasoning": {"effort": "medium"}, "min_tokens": 8000},
+    # lote (09/12/2026, classify/lote.py): ficha de cada short de um anúncio com várias peças.
+    # Mesmo modelo/ajuste do elástico (contar e separar peças em foto de lote pede o modelo
+    # forte); poucos por dia (137 lotes no acervo em ~2 meses). Sem reserva: falhou → "erro" e
+    # volta na rodada seguinte (a OpenAI direta está sem chave).
+    "sundek:lote": {"to": "openrouter:openai/gpt-6.1-sol", "detail": "high",
+                    "reasoning": {"effort": "medium"}, "min_tokens": 8000},
     # Mesma troca na Ville (05/11/2026, antes de religar): padrão/tartaruga e marca (gpt-4o),
     # cor de fundo (gpt-4o-mini) e autenticidade (gpt-6.1-sol, como no IA_OPENAI).
     "ville:tartaruga": "openrouter:openai/gpt-4o",

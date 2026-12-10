@@ -187,8 +187,131 @@ def calcular_teto(tier_final: str, tamanho: str, tem_elastico: bool, tem_etiquet
     return max(base, 0)
 
 
+# ── LOTE (várias peças num anúncio), 09/12/2026 ────────────────────────────────────────────
+# Pedido do Daniel (09/12/2026), sobre 11083049731 ("Lot de 4 maillots de bain Sundek taille M",
+# €45, descartado por listra_na_frente — a foto mostra 4 shorts clássicos com o bolso e a listra
+# nas costas): "se reconhecer que é lote, ver quantos tem, faz a média de preço, se os modelos
+# fazem sentido... pelo menos 3/4 dos modelos fazerem sentido". O agente de lote
+# (classify/lote.py) faz a ficha de cada short; aqui, uma peça "faz sentido" quando não seria
+# excluída como short único pelo que dá para ver no lote: listra Sundek, sem listra na frente,
+# liso, não desbotada, cor que não é ruim (o verde-limão com listra azul/branca vale, pelo
+# avaliar_combo) e bolso que não é da coleção antiga. O elástico não dá para ver peça por peça:
+# o teto de cada peça conta com elástico. Lote nunca é comprável direto (cliente, 21/10/2026):
+# passou → barganha.
+LOTE_FRACAO_MIN = 0.75   # "pelo menos 3/4 dos modelos"
+LOTE_FOLGA_PRECO = 1.25  # mesma folga do short único (preço até o teto × 1,25)
+_TIERS_ACEITOS = ("ok", "boa", "muito_boa", "maravilhoso")
+
+
+def _inteiro(v) -> int:
+    try:
+        return max(0, int(v))
+    except (TypeError, ValueError):
+        return 0
+
+
+def peca_faz_sentido(p: dict) -> tuple[bool, str]:
+    """(faz sentido?, por que não) de uma peça do lote (ficha de classify/lote.py)."""
+    if p.get("tipo_peca") not in (None, "short_de_banho"):
+        return False, "não é short de banho"
+    if p.get("e_sundek") == "nao":
+        return False, "outra marca"
+    if p.get("estampado_ou_logo_grande") is True:
+        return False, "estampado ou logo grande"
+    if p.get("desbotado_ou_gasto") is True:
+        return False, "desbotado"
+    if p.get("tem_listra_sundek") is not True:  # "nao_visivel": não dá para conferir → não conta
+        return False, "listra não aparece" if p.get("tem_listra_sundek") == "nao_visivel" else "sem a listra Sundek"
+    if p.get("listra_na_frente") is True:
+        return False, "listra na frente"
+    if p.get("bolso_traseiro") == "patch_so_icone":
+        return False, "bolso só com o logo (coleção antiga)"
+    tier = p.get("tier_final") or p.get("tier") or p.get("tier_cor")
+    if tier not in _TIERS_ACEITOS:
+        return False, "cor ruim" if tier == "ruim" else "cor sem avaliação"
+    return True, ""
+
+
+def _score_lote(item: dict, lote: dict) -> dict:
+    """Decisão do lote: barganha se pelo menos 3/4 das peças fazem sentido e o preço por peça
+    (com a taxa) cabe no teto médio delas × 1,25; senão descartado, com o motivo."""
+    pecas = [p for p in lote.get("pecas") or [] if isinstance(p, dict)]
+    juizo = [peca_faz_sentido(p) for p in pecas]
+    boas = [p for p, (ok, _) in zip(pecas, juizo) if ok]
+    n = max(len(pecas), _inteiro(lote.get("qtd_pecas_total")),
+            _inteiro((item.get("marca_check") or {}).get("qtd_pecas")), 1)
+    fora: dict[str, int] = {}
+    for ok, porque in juizo:
+        if not ok:
+            fora[porque] = fora.get(porque, 0) + 1
+    nao_vistas = n - len(pecas)
+    if nao_vistas > 0:
+        fora["fora das fotos"] = nao_vistas
+    tamanho = _tamanho_efetivo(item.get("tamanho"), item.get("titulo"))
+    tam_key = _tamanho_key(tamanho)
+    preco = _preco_efetivo(item)
+    tetos = [calcular_teto(p.get("tier_final") or p.get("tier") or p.get("tier_cor"), tamanho, True, False)
+             for p in boas]
+    teto_medio = sum(tetos) / len(tetos) if tetos else 0.0
+    preco_peca = preco / n if preco else None
+    resumo = {
+        "n": n,
+        "vistas": len(pecas),
+        "fazem_sentido": len(boas),
+        "preco_peca": round(preco_peca, 2) if preco_peca else None,
+        "teto_medio": round(teto_medio, 2),
+        **({"fora": fora} if fora else {}),
+    }
+    base = {"breakdown": {}, "lote": resumo}
+
+    exclusoes = []
+    if tam_key == "S" and tamanho.strip().upper().startswith("XS"):
+        exclusoes.append("tamanho_XS")
+    if tam_key == "XXL":
+        exclusoes.append("tamanho_XXL")
+    num = _tamanho_numerico(tamanho, item.get("titulo"))
+    if num is not None and not (31 <= num <= 34):
+        exclusoes.append(f"tamanho_numerico_{num}")
+    if exclusoes:
+        return {"score": 0, "teto": 0, "decisao": "descartado", "motivo_exclusao": ", ".join(exclusoes), **base}
+
+    if len(boas) < LOTE_FRACAO_MIN * n:
+        detalhe = ", ".join(f"{q} {m}" for m, q in sorted(fora.items(), key=lambda mq: -mq[1]))
+        return {"score": 0, "teto": 0, "decisao": "descartado", "motivo_exclusao": "lote_poucos_modelos",
+                "motivo": f"lote: só {len(boas)} de {n} fazem sentido" + (f" ({detalhe})" if detalhe else ""),
+                **base}
+
+    teto_total = teto_medio * n
+    ratio = preco / teto_total if preco and teto_total > 0 else None
+    if ratio is not None and ratio > LOTE_FOLGA_PRECO:
+        return {"score": 0, "teto": round(teto_total, 2), "preco_num": round(preco, 2), "decisao": "descartado",
+                "motivo": (f"lote: €{_eur(preco_peca)} por peça acima do teto médio €{_eur(teto_medio)} "
+                           f"× {LOTE_FOLGA_PRECO:g}"),
+                **base}
+    # Barganha (45–69): mais alto quanto mais peças fazem sentido e mais barato por peça.
+    score = 45 + round(24 * (len(boas) / n) * max(0.0, 1 - (ratio if ratio is not None else 1) / LOTE_FOLGA_PRECO))
+    return {
+        "score": min(69, score),
+        # Teto do LOTE (teto médio × peças): o card mostra "vale até" ao lado do preço do anúncio.
+        "teto": round(teto_total, 2),
+        "preco_num": round(preco, 2) if preco else None,
+        "decisao": "medio",
+        "motivo": (f"lote de {n}: {len(boas)} de {n} fazem sentido"
+                   + (f" · €{_eur(preco_peca)} por peça (teto médio €{_eur(teto_medio)})" if preco_peca else "")),
+        # A oferta é pelo lote inteiro (o vendedor recebe uma oferta pelo anúncio).
+        "negociacao": _negociacao(_parse_preco(item.get("preco")), teto_total, ratio),
+        **base,
+    }
+
+
 def calcular_score(item: dict) -> dict:
     """Retorna dict com score, teto, decisao e breakdown."""
+    # Lote com a ficha de cada peça (classify/lote.py, 09/12/2026). Lote antigo, sem a ficha,
+    # segue a regra de antes (passa pelo short único e, se passar, vira barganha lá embaixo).
+    lote = item.get("lote")
+    if (isinstance(lote, dict) and isinstance(lote.get("pecas"), list)
+            and (item.get("classificacao") or {}).get("tipo") == "lote"):
+        return _score_lote(item, lote)
     # Item que pulou etapas por "descarte garantido": os campos delas estão vazios
     # (elastico=None etc.) e o score cru lia isso como "sem elástico" — o app mostrava
     # "sem elástico" num short COM elástico descartado pelo PREÇO (05/11/2026,

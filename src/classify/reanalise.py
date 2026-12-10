@@ -42,8 +42,9 @@ MAX_TENTATIVAS_PEDIDO = 12  # reanálise pedida que só falha: para de insistir
 # O que os pipelines gravam no anúncio. Sai antes de reanalisar para não sobrar resposta velha
 # nas saídas antecipadas, que não regravam todos os campos. "cor" é caso à parte: o scrape
 # grava o texto do Vinted e o agente de cor grava um dicionário por cima (ver `preparar`).
+# "lote": ficha de cada peça de um lote (classify/lote.py, 09/12/2026).
 CAMPOS_DA_IA = ("classificacao", "score", "marca_check", "elastico", "etiqueta", "premiado",
-                "orientacao", "tartaruga", "autenticidade", "cordao", "fecho", "conservacao")
+                "orientacao", "tartaruga", "autenticidade", "cordao", "fecho", "conservacao", "lote")
 
 
 def _agora() -> datetime:

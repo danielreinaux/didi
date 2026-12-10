@@ -88,6 +88,19 @@ def _destaques(it: dict) -> list[str]:
             d.append("nova, com etiqueta de papel")
         return d
 
+    # ---- Sundek: lote com a ficha de cada peça (classify/lote.py, 09/12/2026) ----
+    resumo = (it.get("score") or {}).get("lote")
+    if cl.get("tipo") == "lote" and isinstance(resumo, dict):
+        d.append(f"lote de {resumo.get('n')} ({resumo.get('fazem_sentido')} fazem sentido)")
+        if resumo.get("preco_peca"):
+            v = resumo["preco_peca"]
+            d.append(f"€{v:.0f} por peça" if abs(v - round(v)) < 0.005 else f"€{v:.2f} por peça".replace(".", ","))
+        cores = [p.get("cor_principal") for p in (it.get("lote") or {}).get("pecas") or []
+                 if isinstance(p, dict) and p.get("cor_principal")]
+        if cores:
+            d.append("peças: " + ", ".join(cores))
+        return d
+
     # ---- Sundek (comportamento original) ----
     tier = cor.get("tier_final") or cor.get("tier")
     el = it.get("elastico") or {}
