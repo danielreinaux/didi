@@ -279,3 +279,50 @@ CORRECOES_MANUAIS = {
                     "bolso_evidencia": "Patch preto com o sol em traço neon, sem o nome SUNDEK "
                                        "(coleção antiga) — corrigido à mão em 03/11/2026"},
 }
+
+# ---------- Ralph Lauren (10/12/2026) ----------
+# 3ª marca do radar, proposta "Radar Ralph Lauren com autenticação" assinada em 08/12/2026. Semana 1
+# (esta parte): só a COLETA — busca no Vinted, filtro pelos cartões da busca e abertura dos anúncios
+# que passam, gravando em data/ralph/. Ainda sem IA, sem app e sem e-mail: a análise de estado e
+# autenticidade (6 fotos pedidas pelo cliente) vem nas semanas 2–3.
+# Para desligar: RALPH_ATIVA = False (o job `ralph` do workflow sai sem fazer nada).
+RALPH_ATIVA = True
+RALPH = {
+    "marca": "Ralph Lauren",
+    # Ids de marca do Vinted (conferidos nos anúncios em 10/12/2026): 88 = "Ralph Lauren",
+    # 4273 = "Polo Ralph Lauren". Fora: 430791 "Lauren Ralph Lauren" (linha feminina) e Chaps.
+    "brand_ids_vinted": [88, 4273],
+    # Cliente (10/12/2026): XS, S, M e G (= L), foco em S e M; XL fora. Ids de tamanho de homem do
+    # Vinted: XS 206, S 207, M 208, L 209 (206 conferido nos cartões em 10/12/2026).
+    "tamanhos_aceitos": ["XS", "S", "M", "L"],
+    "size_ids_vinted": {"XS": 206, "S": 207, "M": 208, "L": 209},
+    # Novo com etiqueta, novo sem etiqueta, muito bom, bom ("boas condições"; o estado fino é da IA).
+    "status_ids_vinted": [6, 1, 2, 3],
+    # Duas buscas por site. Categorias de homem do Vinted (árvore lida em 10/12/2026):
+    #   77 = T-shirts; 267 = Hoodies & sweaters; 1812 = Zip-through hoodies & sweaters;
+    #   1811 = Jumpers; 268 = Other jumpers; 1813 = Crew neck; 265 = Turtleneck (o quarter zip
+    #   aparece espalhado nessas quatro, por isso entram e o título/IA separa).
+    # Tetos do cliente (03/12/2026, já com a taxa do Vinted, sem frete; são direção, não corte):
+    #   t-shirt £12 / €15; zip-up, hoodie e quarter zip £34 / €38,5 (quarter zip: máximo £40).
+    # `preco_max_eur` da busca fica ~30% acima do teto para sobrar a zona de barganha.
+    "buscas": {
+        "tshirt": {"catalog_ids": [77], "preco_max_eur": 20},
+        "malha": {"catalog_ids": [267, 1812, 1811, 268, 1813, 265], "preco_max_eur": 50},
+    },
+    "tetos_eur": {"tshirt": 15, "zip": 38.5, "hoodie": 38.5, "quarter_zip": 38.5},
+    # Cores da t-shirt (cliente, 10/12/2026): preto, azul-marinho e branco.
+    "cores_tshirt": ["preto", "azul-marinho", "branco"],
+    # Quarter zip (03/12/2026): melhores bege, marinho, preto; boas branco, cinza, chumbo, azul-bebê.
+    "cores_quarter_zip_top": ["bege", "azul-marinho", "preto"],
+    "cores_quarter_zip_boas": ["branco", "cinza", "chumbo", "azul-bebê"],
+    # Fotos que o cliente exige para autenticar (10/12/2026). Usadas na análise (semana 2–3).
+    "fotos_autenticacao": ["etiqueta superior", "etiqueta QR code", "etiqueta de lavagem",
+                           "peça inteira", "logo bordado", "costura interna do logo bordado"],
+    # Sites: Espanha e UK, como as outras marcas. Portugal: aguardando o cliente.
+    "sites": ["es", "uk"],
+}
+# Coleta: anúncios abertos por rodada (o resto fica para a próxima, os mais novos primeiro) e pausa
+# entre aberturas. Em 10/12/2026 duas sessões abrindo anúncios sem pausa levaram "You are rate
+# limited" do Vinted depois de ~15 páginas.
+RALPH_MAX_ABRIR = int(_os.environ.get("RALPH_MAX_ABRIR", "16"))
+RALPH_PAUSA_S = 1.5

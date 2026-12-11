@@ -546,6 +546,112 @@ jobs:
           echo "::error::a busca filtrada do Vinted (Espanha) voltou vazia nesta rodada — ver o passo de coleta"
           exit 1
 
+  # Ralph Lauren (10/12/2026, semana 1 do projeto): só a COLETA (src/scrape/ralph.py), sem IA, sem
+  # app e sem e-mail. Arquivos próprios em data/ralph/ (só este job escreve), então não colide com
+  # sundek/ville no push. Nunca deixa a rodada vermelha (continue-on-error e passos tolerantes): o
+  # vigia conta rodadas com falha para alertar o radar do Sundek e da Ville. Fora do deploy.
+  # Para desligar: RALPH_ATIVA = False em src/config.py (ou `if: false` aqui).
+  ralph:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    concurrency:
+      group: scrape-ralph
+      cancel-in-progress: false
+    steps:
+      - name: Confere a janela
+        run: |
+          min_dia() { local h=${1%%:*} m=0; [ "$h" != "$1" ] && m=${1#*:}; echo $(( 10#$h * 60 + 10#$m )); }
+          na_janela() { local a; a=$(min_dia "$(TZ=America/Sao_Paulo date +%H:%M)"); [ "$a" -ge "$(min_dia "$RADAR_INICIO")" ] && [ "$a" -lt "$(min_dia "$RADAR_FIM")" ]; }
+          if [ "${{ github.event_name }}" = "schedule" ] && ! na_janela; then
+            echo "::notice::disparo do agendador do GitHub fora da janela — rodada ignorada"
+            echo "RODAR=0" >> "$GITHUB_ENV"
+          else
+            echo "RODAR=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Checkout repo
+        if: env.RODAR == '1'
+        timeout-minutes: 5
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+          ref: main          # parte do acervo da rodada anterior (ver o job ville)
+
+      - name: Setup Python 3.12
+        id: py
+        if: env.RODAR == '1'
+        timeout-minutes: 5
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cache do ambiente Python
+        id: venv
+        if: env.RODAR == '1'
+        timeout-minutes: 4
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: ~/venv-didi
+          key: venv-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt') }}
+
+      - name: Ambiente Python
+        if: env.RODAR == '1'
+        timeout-minutes: 6
+        run: |
+          if ! ~/venv-didi/bin/python -c "import playwright, openai, PIL, dotenv, requests" 2>/dev/null; then
+            echo "ambiente Python sem cache (ou quebrado) — montando"
+            rm -rf ~/venv-didi
+            python -m venv ~/venv-didi
+            ~/venv-didi/bin/pip install -q -r requirements.txt
+          fi
+          echo "$HOME/venv-didi/bin" >> "$GITHUB_PATH"
+          echo "PW_VERSAO=$(~/venv-didi/bin/python -c 'import importlib.metadata as m; print(m.version("playwright"))')" >> "$GITHUB_ENV"
+
+      - name: Cache do Chromium (Playwright)
+        if: env.RODAR == '1'
+        timeout-minutes: 4
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PW_VERSAO }}
+
+      - name: Install deps
+        if: env.RODAR == '1'
+        timeout-minutes: 6
+        run: |
+          playwright install chromium
+          python -c "from playwright.sync_api import sync_playwright as s; p = s().start(); p.chromium.launch().close(); p.stop()" \
+            || { echo "Chromium não abriu — instalando as dependências de sistema"; playwright install-deps chromium; }
+
+      - name: Scrape Ralph Lauren
+        if: env.RODAR == '1'
+        timeout-minutes: 8
+        continue-on-error: true
+        env:
+          HEADLESS: 'true'
+        run: python -m src.scrape.ralph
+
+      - name: Commit dados de volta no repo
+        timeout-minutes: 5
+        if: always() && env.RODAR == '1'
+        run: |
+          git config user.name "Didi Bot"
+          git config user.email "bot@didi.local"
+          git add data/ralph/ 2>/dev/null || true
+          git diff --cached --quiet && echo "nada a commitar" && exit 0
+          git commit -m "data: cron ralph $(date -u +'%Y-%m-%d %H:%M UTC')"
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            if git rebase -X theirs origin/main && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            echo "push falhou (tentativa $i/5) — re-sincronizando em 5s..."
+            sleep 5
+          done
+          echo "::warning::não consegui empurrar os dados da Ralph Lauren após 5 tentativas (ficam para a próxima rodada)"
+
   # Deploy ÚNICO no fim. Antes cada job (sundek e ville) rodava `vercel --prod` e os
   # dois davam alias no mesmo domínio (votacao-two), então o último a terminar vencia.
   # Pior: o ville fazia checkout do github.sha (commit que disparou o run), NÃO do
