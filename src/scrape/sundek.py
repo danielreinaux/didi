@@ -77,6 +77,9 @@ def main() -> None:
             except Exception as e:  # noqa: BLE001
                 print(f"    recarregar falhou: {str(e)[:120]}")
         busca_vazia = not urls
+        # Repescagem (scrape/enxuta.py, 11/12/2026): abaixo do topo, o que nunca entrou no acervo.
+        if urls:
+            urls = urls + enxuta.repescar(page, urls, DATA / "coleta-classificada.json")
         print(f"    {len(urls)} URLs.\n")
         if not completa:
             print(f"    rodada enxuta: abre só os anúncios novos ou com preço mudado "

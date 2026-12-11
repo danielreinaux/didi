@@ -141,3 +141,39 @@ def avisar_busca_vazia(marca: str) -> None:
     if saida:
         with open(saida, "a", encoding="utf-8") as f:
             f.write("busca_vazia=1\n")
+
+
+# Repescagem (11/12/2026). A coleta só olha os MAX_ITEMS (20) anúncios mais novos da busca. Depois da
+# parada de 07/12 16h11 → 08/12 18h51, a 1ª rodada viu só os 20 do topo e ~49 anúncios do Sundek
+# publicados durante a parada nunca foram abertos (o cliente achou 2 deles à venda em 11/12:
+# 11138474788 e 11138754770). O mesmo vale para anúncio antigo que BAIXA de preço e entra na faixa
+# da busca: ele aparece no lugar da data em que foi publicado, abaixo do topo, e nunca era visto.
+# Agora cada rodada também lê os cartões das REPESCA_PAGINAS primeiras páginas da busca (96 por
+# página) e abre até REPESCA_ABRIR que nunca entraram no acervo (de qualquer status). Cada um é
+# aberto uma vez só: depois de analisado, fica no acervo, mesmo se descartado.
+REPESCA = True
+REPESCA_PAGINAS = 2
+REPESCA_ABRIR = 8
+
+
+def repescar(page, urls_topo: list[str], acervo: Path) -> list[str]:
+    """URLs abaixo do topo da busca que nunca entraram no acervo (no máximo REPESCA_ABRIR, os mais
+    novos primeiro). Lê as páginas da busca a partir da que está aberta. Falhou → []."""
+    if not REPESCA or os.environ.get("REPESCA") == "0":
+        return []
+    from ..sources.vinted import listar_urls_items
+    from ..sources.vinted_uk import ids_conhecidos
+    try:
+        todas = listar_urls_items(page, 96 * REPESCA_PAGINAS)
+        topo = {id_da_url(u) for u in urls_topo}
+        conhecidos = ids_conhecidos(Path(acervo))
+        if not conhecidos:   # sem acervo legível, não repesca (abriria a busca inteira)
+            return []
+        fora = [u for u in todas if (i := id_da_url(u)) and i not in topo and i not in conhecidos]
+    except Exception as e:  # noqa: BLE001 — a repescagem nunca derruba a coleta
+        print(f"    (repescagem falhou: {str(e)[:120]})")
+        return []
+    if fora:
+        print(f"    repescagem: {len(fora)} anúncio(s) abaixo do topo nunca vistos; abrindo "
+              f"{min(len(fora), REPESCA_ABRIR)} nesta rodada")
+    return fora[:REPESCA_ABRIR]
