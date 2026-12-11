@@ -11,7 +11,8 @@ name: Vigia (religa as rodadas e avisa quando o radar tem problema)
 #   (07/12/2026: uma rodada fantasma "queued" deixou o radar parado de 07/12 16h11 a 08/12 18h51);
 # - a cada 10 min confere a saúde (saldo do OpenRouter, rodadas falhando, busca sem anúncios, IA
 #   falhando, oferta sem e-mail, app parado) e abre/fecha sozinho uma issue com o rótulo
-#   radar-alerta. Com o secret ALERTA_TO, também manda e-mail (nunca para o cliente);
+#   radar-alerta. Com o secret ALERTA_TO, também manda e-mail (nunca para o cliente, fora o do
+#   saldo da IA, que desde 11/12/2026 vai para o dono e para o cliente);
 # - no fim da janela garante que o despertador da manhã está de pé.
 #
 # O despertador chama o 1º vigia do dia junto com a 1ª rodada, e cada rodada chama o vigia se ele
@@ -54,6 +55,9 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           # Opcional: e-mail do dono do radar para receber os alertas também por e-mail.
           ALERTA_TO: ${{ secrets.ALERTA_TO }}
+          # Só o e-mail do SALDO da IA vai também para o cliente (11/12/2026); SALDO_TO = extras opcionais.
+          NOTIFY_TO: ${{ secrets.NOTIFY_TO }}
+          SALDO_TO: ${{ secrets.SALDO_TO }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: python3 .github/scripts/vigia.py

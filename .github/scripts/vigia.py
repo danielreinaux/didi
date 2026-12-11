@@ -26,7 +26,9 @@ Fica acordado na janela das rodadas (RADAR_INICIO–RADAR_FIM, BRT, "H:MM") e fa
      22–23/11/2026) não aparece em data/saude.json, que é commitado antes do deploy;
    - corrente caindo e sendo religada várias vezes.
    Com o secret ALERTA_TO (e o SMTP do notify), também manda um e-mail curto ao abrir e ao fechar.
-   NUNCA escreve para o e-mail do cliente (NOTIFY_TO não é usado aqui).
+   Os alertas comuns NUNCA vão para o e-mail do cliente. A exceção é o SALDO (11/12/2026, pedido
+   do Daniel): o aviso de créditos acabando, o de quase zerado e o de recarregado vão para o dono
+   (ALERTA_TO), para o cliente (NOTIFY_TO) e para os extras de SALDO_TO.
 
 No fim da janela confere se o despertador (que religa as rodadas de manhã) está de pé e chama um
 se não estiver. Perto do limite de 6 h do job chama o próximo vigia. Cada rodada também confere
@@ -68,7 +70,16 @@ LIMITE_JOB_S = 5 * 3600 + 30 * 60
 SAUDE_A_CADA = 5
 
 # Limites dos alertas
-SALDO_MIN_USD = 3.0         # ~2 dias de radar (gasto ~US$ 1,25/dia, fora o uso por fora da conta)
+# Saldo do OpenRouter (11/12/2026, pedido do Daniel: "alerta quando a IA tiver os tokens acabando", por
+# e-mail para ele e para o cliente). Dois níveis, cada um com e-mail ao abrir; o de aviso fecha (e manda
+# "recarregado") só quando o saldo passa de SALDO_AVISO_USD + SALDO_FOLGA_USD, para não repetir e-mail
+# com o saldo oscilando perto do limite.
+SALDO_AVISO_USD = float(os.environ.get("SALDO_AVISO_USD") or 4.0)    # ou quando dá para SALDO_AVISO_DIAS
+SALDO_AVISO_DIAS = 3.0
+SALDO_URGENTE_USD = float(os.environ.get("SALDO_URGENTE_USD") or 1.5)  # ou quando dá para menos de 1 dia
+SALDO_FOLGA_USD = 1.0
+RITMO_PADRAO_USD_DIA = 1.3  # média do radar em nov–dez/2026, se a API não der o uso da semana
+LINK_RECARGA = "https://openrouter.ai/settings/credits"
 FALHAS_MIN = 3              # de FALHAS_JANELA rodadas terminadas (sem contar as canceladas)
 FALHAS_JANELA = 8
 COLETA_MAX_MIN = 20         # busca da Espanha sem trazer anúncio
@@ -84,6 +95,7 @@ ROTULO = "radar-alerta"
 
 TITULOS = {
     "saldo": "Saldo do OpenRouter acabando",
+    "saldo_urgente": "Saldo do OpenRouter quase zerado",
     "falhas": "Rodadas do radar falhando",
     "coleta": "Busca do Vinted sem trazer anúncios",
     "ia": "Anúncios parados sem análise da IA",
@@ -226,7 +238,12 @@ class Alertas:
                     num = out.strip().rstrip("/").split("/")[-1]
                     self.abertas[chave] = {"numero": int(num) if num.isdigit() else 0, "comentado": time.time()}
                     log(f"ALERTA aberto: {titulo} — {texto[:160]}")
-                    email(f"[radar] {TITULOS[chave]}", corpo)
+                    if chave == "saldo" and "saldo_urgente" in problemas:
+                        pass  # caiu direto no urgente: um e-mail só, o urgente
+                    elif chave.startswith("saldo"):
+                        email_saldo(chave)
+                    else:
+                        email(f"[radar] {TITULOS[chave]}", corpo)
             elif time.time() - self.abertas[chave]["comentado"] > COMENTA_A_CADA_S:
                 num = str(self.abertas[chave]["numero"])
                 if gh("issue", "comment", num, "-R", REPO, "--body", f"Continua: {corpo}", escreve=True) is not None:
@@ -242,7 +259,10 @@ class Alertas:
             if gh("issue", "close", num, "-R", REPO, "--comment",
                   f"Resolvido: o vigia não vê mais o problema desde {hhmm(t)} (BRT).", escreve=True) is not None:
                 log(f"alerta resolvido e fechado: {TITULOS[chave]} (#{num})")
-                email(f"[radar] Resolvido: {TITULOS[chave]}", f"O vigia não vê mais o problema desde {hhmm(t)}.")
+                if chave == "saldo":
+                    email_saldo("recarregado")
+                elif chave != "saldo_urgente":
+                    email(f"[radar] Resolvido: {TITULOS[chave]}", f"O vigia não vê mais o problema desde {hhmm(t)}.")
                 del self.abertas[chave]
 
 
@@ -268,6 +288,73 @@ def email(assunto: str, texto: str) -> None:
         log(f"e-mail de alerta não saiu: {str(e)[:150]}")
 
 
+def _brl(v: float) -> str:
+    return f"{v:.2f}".replace(".", ",")
+
+
+def _dias(d: float) -> str:
+    n = max(int(round(d)), 1)
+    return f"{n} dia" + ("" if n == 1 else "s")
+
+
+def texto_saldo(tipo: str) -> tuple[str, str]:
+    """(assunto, corpo) do e-mail do saldo. tipo: saldo | saldo_urgente | recarregado."""
+    s, ritmo, dias = SALDO_INFO.get("saldo", 0.0), SALDO_INFO.get("ritmo", RITMO_PADRAO_USD_DIA), SALDO_INFO.get("dias", 0.0)
+    quando_txt = hhmm(SALDO_INFO.get("visto"))
+    if tipo == "recarregado":
+        return ("Radar: créditos da IA recarregados",
+                f"Oi! Os créditos da IA foram recarregados: o saldo agora é de US$ {_brl(s)}, "
+                f"o que dá para uns {_dias(dias)} no ritmo atual (~US$ {_brl(ritmo)} por dia).\n\n"
+                "O radar segue analisando e avisando normalmente.\n\n"
+                f"Conferido em {quando_txt} (horário de Brasília).")
+    if tipo == "saldo_urgente":
+        prazo = "menos de 1 dia" if dias < 1 else f"cerca de {_dias(dias)}"
+        return (f"Radar: créditos da IA quase no fim (US$ {_brl(s)})",
+                f"Oi! Os créditos da IA estão quase no fim: sobram US$ {_brl(s)}, {prazo} de uso.\n\n"
+                "Quando zerar, o radar continua olhando o Vinted, mas para de analisar as peças e de mandar "
+                "os avisos até a recarga. O que aparecer nesse meio-tempo é analisado depois da recarga.\n\n"
+                f"Recarregar aqui: {LINK_RECARGA}\n\n"
+                f"Conferido em {quando_txt} (horário de Brasília).")
+    return (f"Radar: créditos da IA acabando (US$ {_brl(s)}, ~{_dias(dias)})",
+            f"Oi! Só um aviso: os créditos da IA que analisa os anúncios estão acabando. O saldo está em "
+            f"US$ {_brl(s)} e o radar gasta mais ou menos US$ {_brl(ritmo)} por dia, então dá para uns "
+            f"{_dias(dias)}.\n\n"
+            "Vale recarregar nos próximos dias para o radar não parar de avisar.\n\n"
+            f"Recarregar aqui: {LINK_RECARGA}\n\n"
+            f"Conferido em {quando_txt} (horário de Brasília).")
+
+
+def email_saldo(tipo: str) -> None:
+    """E-mail do saldo para o dono do radar E para o cliente (pedido do Daniel em 11/12/2026):
+    ALERTA_TO + NOTIFY_TO + SALDO_TO (opcional, extras), sem repetir endereço."""
+    destinos: list[str] = []
+    for var in ("ALERTA_TO", "NOTIFY_TO", "SALDO_TO"):
+        for e in (os.environ.get(var) or "").split(","):
+            if e.strip() and e.strip().lower() not in [d.lower() for d in destinos]:
+                destinos.append(e.strip())
+    user, pwd = os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASS")
+    assunto, corpo = texto_saldo(tipo)
+    if ENSAIO:
+        print(f"    [ensaio] e-mail do saldo para {len(destinos)} endereço(s): {assunto}", flush=True)
+        if os.environ.get("VIGIA_MOSTRA_EMAIL") == "1":
+            print(corpo, flush=True)
+        return
+    if not (destinos and user and pwd):
+        log("e-mail do saldo sem destinatário ou SMTP configurado")
+        return
+    try:
+        msg = MIMEText(corpo, "plain", "utf-8")
+        msg["Subject"], msg["From"], msg["To"] = assunto, user, ", ".join(destinos)
+        with smtplib.SMTP(os.environ.get("SMTP_HOST", "smtp.gmail.com"),
+                          int(os.environ.get("SMTP_PORT", "587")), timeout=30) as smtp:
+            smtp.starttls()
+            smtp.login(user, pwd)
+            smtp.sendmail(user, destinos, msg.as_string())
+        log(f"e-mail do saldo enviado ({tipo}) para {len(destinos)} endereço(s)")
+    except Exception as e:  # noqa: BLE001
+        log(f"e-mail do saldo não saiu: {str(e)[:150]}")
+
+
 # ---------------------------------------------------------------------------------------------
 # Conferências de saúde
 # ---------------------------------------------------------------------------------------------
@@ -284,6 +371,38 @@ def saldo_openrouter() -> float | None:
     except Exception as e:  # noqa: BLE001
         log(f"não li o saldo do OpenRouter: {str(e)[:120]}")
         return None
+
+
+def ritmo_radar() -> float | None:
+    """Gasto do radar em US$/dia pela chave do radar (/api/v1/key: uso da semana e do mês, em UTC).
+    A conta do OpenRouter pode ter gasto de outras chaves; isso aparece no saldo, não aqui."""
+    chave = os.environ.get("OPENROUTER_API_KEY")
+    if not chave:
+        return None
+    try:
+        req = urllib.request.Request("https://openrouter.ai/api/v1/key",
+                                     headers={"Authorization": f"Bearer {chave}"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.load(r).get("data") or {}
+    except Exception as e:  # noqa: BLE001
+        log(f"não li o uso da chave do OpenRouter: {str(e)[:120]}")
+        return None
+    t = agora()
+    segunda = (t - timedelta(days=t.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    dias_semana = (t - segunda).total_seconds() / 86400
+    dias_mes = (t - t.replace(day=1, hour=0, minute=0, second=0, microsecond=0)).total_seconds() / 86400
+    try:
+        if dias_semana >= 2 and d.get("usage_weekly") is not None:
+            return float(d["usage_weekly"]) / dias_semana
+        if dias_mes >= 2 and d.get("usage_monthly") is not None:
+            return float(d["usage_monthly"]) / dias_mes
+    except (TypeError, ValueError):
+        pass
+    return None
+
+
+# Último saldo lido (para o e-mail do saldo, montado na hora de abrir o alerta).
+SALDO_INFO: dict = {}
 
 
 def site_gerado_em() -> datetime | None | str:
@@ -315,6 +434,9 @@ def passos_com_falha(run_id) -> str:
     return "; ".join(nomes[:4])
 
 
+ALERTAS: "Alertas | None" = None
+
+
 class Memoria:
     """O que o vigia precisa lembrar entre uma conferência e outra."""
 
@@ -333,9 +455,19 @@ def conferir_saude(mem: Memoria, lista_rodadas: list[dict] | None) -> dict[str, 
     aquecendo = (t - manha).total_seconds() < 20 * 60
 
     s = saldo_openrouter()
-    if s is not None and s < SALDO_MIN_USD:
-        problemas["saldo"] = (f"Saldo do OpenRouter: US$ {s:.2f} (alerta abaixo de US$ {SALDO_MIN_USD:.0f}). "
-                              "Sem saldo, os anúncios ficam parados sem análise e não sai e-mail. Recarregar.")
+    if s is not None:
+        ritmo = ritmo_radar() or RITMO_PADRAO_USD_DIA
+        dias = s / ritmo if ritmo > 0 else 99.0
+        SALDO_INFO.update(saldo=s, ritmo=ritmo, dias=dias, visto=t)
+        abertas = ALERTAS.abertas if ALERTAS else {}
+        texto = (f"Saldo do OpenRouter: US$ {s:.2f}; o radar gasta ~US$ {ritmo:.2f}/dia, dá para ~{dias:.1f} dia(s). "
+                 f"Sem saldo, os anúncios ficam parados sem análise e não sai e-mail. Recarregar: {LINK_RECARGA}")
+        if (s < SALDO_AVISO_USD or dias < SALDO_AVISO_DIAS
+                or ("saldo" in abertas and s < SALDO_AVISO_USD + SALDO_FOLGA_USD)):
+            problemas["saldo"] = texto
+        if (s < SALDO_URGENTE_USD or dias < 1
+                or ("saldo_urgente" in abertas and s < SALDO_URGENTE_USD + SALDO_FOLGA_USD)):
+            problemas["saldo_urgente"] = texto
 
     terminadas = [r for r in (lista_rodadas or []) if r.get("status") == "completed"
                   and r.get("conclusion") in ("success", "failure")][:FALHAS_JANELA]
@@ -429,8 +561,9 @@ def main() -> int:
         log("rodadas pausadas (RODADA_CONTINUA=false) — nada a fazer")
         return 0
     inicio = time.time()
+    global ALERTAS
     mem = Memoria()
-    alertas = Alertas()
+    alertas = ALERTAS = Alertas()
     if FOLGA_S:
         time.sleep(FOLGA_S)
     volta = 0
