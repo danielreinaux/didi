@@ -74,8 +74,8 @@ SAUDE_A_CADA = 5
 # e-mail para ele e para o cliente). Dois níveis, cada um com e-mail ao abrir; o de aviso fecha (e manda
 # "recarregado") só quando o saldo passa de SALDO_AVISO_USD + SALDO_FOLGA_USD, para não repetir e-mail
 # com o saldo oscilando perto do limite.
-SALDO_AVISO_USD = float(os.environ.get("SALDO_AVISO_USD") or 4.0)    # ou quando dá para SALDO_AVISO_DIAS
-SALDO_AVISO_DIAS = 3.0
+# Aviso só pelo valor (Daniel, 11/12/2026: "na real quando tiver abaixo de 2,5"); era < US$ 4 ou < 3 dias.
+SALDO_AVISO_USD = float(os.environ.get("SALDO_AVISO_USD") or 2.5)
 SALDO_URGENTE_USD = float(os.environ.get("SALDO_URGENTE_USD") or 1.5)  # ou quando dá para menos de 1 dia
 SALDO_FOLGA_USD = 1.0
 RITMO_PADRAO_USD_DIA = 1.3  # média do radar em nov–dez/2026, se a API não der o uso da semana
@@ -462,7 +462,7 @@ def conferir_saude(mem: Memoria, lista_rodadas: list[dict] | None) -> dict[str, 
         abertas = ALERTAS.abertas if ALERTAS else {}
         texto = (f"Saldo do OpenRouter: US$ {s:.2f}; o radar gasta ~US$ {ritmo:.2f}/dia, dá para ~{dias:.1f} dia(s). "
                  f"Sem saldo, os anúncios ficam parados sem análise e não sai e-mail. Recarregar: {LINK_RECARGA}")
-        if (s < SALDO_AVISO_USD or dias < SALDO_AVISO_DIAS
+        if (s < SALDO_AVISO_USD
                 or ("saldo" in abertas and s < SALDO_AVISO_USD + SALDO_FOLGA_USD)):
             problemas["saldo"] = texto
         if (s < SALDO_URGENTE_USD or dias < 1
