@@ -7,7 +7,19 @@
     "marca": "",
     "tamanho": "M",
     "estado": "Bueno",
-    "cor": "Amarillo",
+    "cor": {
+      "cor_principal": "amarelo discreto",
+      "tier": "ok",
+      "justificativa": "A cor é um amarelo discreto, não fluorescente.",
+      "cores_listras": [
+        "azul escuro",
+        "branco",
+        "verde neon"
+      ],
+      "listra_tier": "neutra",
+      "tier_final": "ok",
+      "combo_motivo": "listras ['azul escuro', 'branco', 'verde neon'] confirmam tier 'ok'"
+    },
     "upload": "ahora mismo",
     "envio": "desde 5,25 €",
     "preco": "25,00 €",
@@ -35,7 +47,8 @@
       "pode_mensagem": true,
       "pode_comprar": true
     },
-    "coletado_em": "2026-12-13T14:54:08.927874+00:00"
+    "coletado_em": "2026-12-13T14:54:08.927874+00:00",
+    "reaproveitado": true
   },
   {
     "id": "11200327337",
