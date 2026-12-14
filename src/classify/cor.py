@@ -26,8 +26,11 @@ _TIERS = ("maravilhoso", "muito_boa", "boa", "ok", "ruim")
 _NAVY = ("marinho", "navy", "azul escuro", "petróleo escuro", "petroleo escuro")
 _ROSA = ("rosa", "pink", "fucsia", "fúcsia", "fuchsia", "magenta")
 # Cliente (/decisoes, 21/10/2026): roxo/violeta = ruim; laranja salmão pode ser bem classificada.
+# 14/12/2026 (áudio do cliente + escolha do Daniel na página de comparação): o agente quase
+# nunca escreve "salmão" — chama o mesmo tom de "coral" e dá "ruim, fluorescente". Salmão
+# claro e coral vivo contam como cor BOA; o laranja claro/pêssego continua de fora.
 _ROXO = ("roxo", "violeta", "lilás", "lilas", "púrpura", "purpura", "purple", "lavanda")
-_SALMAO = ("salmão", "salmao", "salmon")
+_SALMAO = ("salmão", "salmao", "salmon", "coral")
 _METAL = ("metál", "metal", "cetim", "espelh", "wet look", "alumínio", "aluminio", "prate")
 
 

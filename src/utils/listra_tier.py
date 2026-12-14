@@ -71,6 +71,11 @@ _LISTRAS_OK_LIMAO = _LISTRAS_AZUL + ("branc", "verde")  # "verde" = o próprio c
 # comum já é "ok" no agente de cor; aqui só entra o laranja que ele deu "ruim" (neon).
 _CORES_LARANJA_NEON = ("laranja",)
 _LISTRAS_OK_LARANJA = _LISTRAS_AZUL + ("branc", "laranja")  # "laranja" = o próprio corpo
+# 14/12/2026 (Daniel, página de comparação, grupo C): o arco clássico de laranja fluo às vezes
+# é lido com bege/cinza/preto junto do azul (11164248067, 11173366593). Com azul presente,
+# esses neutros também valem. Verde, amarelo, rosa etc. continuam de fora (o pêssego
+# 11202854916, listra verde neon, não passa).
+_LISTRAS_OK_LARANJA += ("bege", "beige", "creme", "cinz", "pret", "caqui")
 
 # Listra DOURADA ou BEGE: o cliente diz que "geralmente são ruins" (prata é ok) —
 # rebaixa a cor para no máximo "ok" (pontua pouco, só passa com preço bom). Não exclui:
@@ -122,7 +127,11 @@ def avaliar_combo(cor_short: str, cores_listras: list[str], tier_cor: str) -> di
     if tier_cor == "ruim" and limao_salvavel(cor) and _limao_com_listra_azul_branca(listras, cor):
         if any(k in cor for k in _CORES_LARANJA_NEON):
             r = avaliar_combo("laranja", listras, "ok")
-            return {**r, "motivo": f"{cor} (neon) com listra azul/branca {listras}: como laranja comum → {r['tier_final']}"}
+            if r["tier_final"] in ("ok", "ruim"):
+                # azul com bege/cinza/preto: não é "todas neutras" no combo, mas o Daniel quer
+                # o mesmo resultado do azul/branco (14/12/2026) → boa.
+                r = {**r, "listra_tier": "salva", "tier_final": "boa"}
+            return {**r, "motivo": f"{cor} (neon) com listra azul {listras}: como laranja comum → {r['tier_final']}"}
         return {
             "listra_tier": "neutra",  # sem o bônus de "salva": só deixa de excluir
             "tier_final": "ok",
