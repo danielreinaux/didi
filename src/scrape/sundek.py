@@ -13,6 +13,7 @@ from playwright.sync_api import sync_playwright
 from ..utils.browser import abrir_sessao_vinted
 from ..config import MAX_ITEMS_POR_RODADA, TETO_ANUNCIO_S, VINTED_UK
 from . import enxuta, sombra, vigia
+from .espera import CATALOGO, esperar
 from .extract import extract_item
 from .guard import checar_fotos
 from ..utils.historico import atualizar_com_scrape
@@ -39,10 +40,7 @@ def main() -> None:
         url = montar_url_sundek_hombre()
         print(f"[2] Catálogo filtrado:\n    {url}")
         page.goto(url, wait_until="domcontentloaded")
-        try:
-            page.wait_for_load_state("networkidle", timeout=15000)
-        except Exception:
-            pass
+        esperar(page, CATALOGO, teto_ms=15000)  # era networkidle de até 15 s (scrape/espera.py)
         page.wait_for_timeout(2500)
 
         # fechar modal "Where do you live?" se aparecer

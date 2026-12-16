@@ -28,6 +28,7 @@ from ..config import RALPH, RALPH_ATIVA, RALPH_MAX_ABRIR, RALPH_PAUSA_S, TETO_AN
 from ..sources import vinted_ralph, vinted_uk
 from ..utils.browser import abrir_sessao_vinted
 from . import enxuta, vigia
+from .espera import CATALOGO, esperar
 from .extract import extract_item
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -79,10 +80,7 @@ def salvar(acervo: dict[str, dict], coletados: list[dict]) -> None:
 
 def _abrir_busca(page, url: str) -> list[dict]:
     page.goto(url, wait_until="domcontentloaded")
-    try:
-        page.wait_for_load_state("networkidle", timeout=15000)
-    except Exception:
-        pass
+    esperar(page, CATALOGO, teto_ms=15000)  # era networkidle de até 15 s (scrape/espera.py)
     page.wait_for_timeout(2000)
     return vinted_ralph.ler_cartoes(page)
 

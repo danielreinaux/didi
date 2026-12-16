@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from ..config import GBP_EUR, UK_MAX_LISTA, UK_MAX_NOVOS, VINTED
+from ..scrape.espera import CATALOGO, esperar
 
 SITE = "uk"
 BASE_URL = VINTED["uk_base_url"]
@@ -102,10 +103,7 @@ def coletar(browser, url_catalogo: str, acervo: Path, ja_coletados: set[str] | N
         page = contexto.new_page()
         print(f"\n[UK] Catálogo do vinted.co.uk:\n    {url_catalogo}")
         page.goto(url_catalogo, wait_until="domcontentloaded")
-        try:
-            page.wait_for_load_state("networkidle", timeout=15000)
-        except Exception:
-            pass
+        esperar(page, CATALOGO, teto_ms=15000)  # era networkidle de até 15 s (scrape/espera.py)
         page.wait_for_timeout(2000)
         urls = listar_urls_items(page, UK_MAX_LISTA)
         novos = [u for u in urls if (m := re.search(r"/items/(\d+)", u)) and m.group(1) not in conhecidos]

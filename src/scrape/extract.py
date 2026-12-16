@@ -2,6 +2,7 @@
 import re
 from datetime import datetime, timezone
 
+from .espera import ANUNCIO, esperar
 from .fotos_pagina import MAX_GUARDADAS, completar
 
 
@@ -17,10 +18,7 @@ def _strip_label(text: str | None, labels: list[str]) -> str | None:
 
 def extract_item(page, url: str) -> dict:
     page.goto(url, wait_until="domcontentloaded")
-    try:
-        page.wait_for_load_state("networkidle", timeout=12000)
-    except Exception:
-        pass
+    esperar(page, ANUNCIO, teto_ms=12000)  # era networkidle de até 12 s (scrape/espera.py)
     page.wait_for_timeout(1200)
 
     raw = page.evaluate("""() => {

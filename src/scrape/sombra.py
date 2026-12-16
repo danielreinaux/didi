@@ -30,6 +30,7 @@ from urllib.parse import quote_plus
 
 from ..config import SUNDEK, TETO_ANUNCIO_S, VILEBREQUIN, VINTED
 from . import vigia
+from .espera import CATALOGO, esperar
 
 SOMBRA = True
 SOMBRA_ENTREGA = True
@@ -155,10 +156,7 @@ def coletar(page, marca: str, texto: str, acervo: Path, ids_filtrada: set[str],
     try:
         with vigia.Teto(TETO_ANUNCIO_S, marca_nav) as teto:
             page.goto(url_aberta(texto), wait_until="domcontentloaded", timeout=30000)
-            try:
-                page.wait_for_load_state("networkidle", timeout=10000)
-            except Exception:  # noqa: BLE001
-                pass
+            esperar(page, CATALOGO, teto_ms=10000)  # era networkidle de até 10 s (scrape/espera.py)
             page.wait_for_timeout(1500)
             cartoes = page.evaluate(_JS_CARTOES)
         if teto.estourou:
