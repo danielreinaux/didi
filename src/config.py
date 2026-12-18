@@ -211,6 +211,14 @@ IA_ROTAS = {
     # Bancada 05/11/2026 em classify/estado_ville.py.
     "ville:estado": {"to": "openrouter:anthropic/claude-haiku-5.5", "detail": "high", "min_tokens": 1500},
     "ville:estado_forte": {"to": "openrouter:google/gemini-3.5-flash-lite", "detail": "high", **_GEMINI3},
+    # 2ª olhada do padrão (16/12/2026), só em tartaruga grande: letras, flores e mosaico em resolução
+    # alta (classify/padrao_confere_ville.py). Bancada nos 40 "tartaruga grande" de 01–15/12, 3
+    # leituras: o gpt-6.1-sol pegou os 4 fora do estilo e não tirou nenhum clássico nem as exceções
+    # (estrela-do-mar, hibiscos turquesa); o Haiku 5.5 tirou 1 clássico (casco "vitral" lido como
+    # mosaico), então fica só de reserva. ~US$ 0,004 por short, 1 a 6 shorts por dia.
+    "ville:padrao_confere": {"to": "openrouter:openai/gpt-6.1-sol", "detail": "high", "reasoning": {"effort": "low"},
+                             "min_tokens": 4000,
+                             "reserva": {"to": "openrouter:anthropic/claude-haiku-5.5", "detail": "high", "min_tokens": 800}},
     # Fotos para os agentes (classify/orientacao.py, 13–14/11/2026), Sundek e Ville, depois da
     # marca. Chamada do LADO: de que lado está o cós, para pôr em pé a foto de cabeça para baixo
     # ou deitada (122 fotos de 31 anúncios reais: 16 giradas, as 16 certas). Chamada da VISTA, só

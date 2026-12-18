@@ -7,6 +7,7 @@ Pipeline por item:
   1. Prefilter de título (regex, sem IA)
   2. Verifica marca Vilebrequin + autenticidade (vision, gpt-4o)
   3. Classifica tartaruga: grande / pequena / liso / outro (vision, gpt-4o-mini)
+     3b. Tartaruga grande: 2ª olhada procura letras, flores e mosaico (padrao_confere_ville.py)
   4. Cor tier (vision — reutiliza classify_color)
   5. Etiqueta (vision — reutiliza classify_etiqueta)
   6. Cordão: cor do drawstring → coleção antiga (cinza) no score (gpt-4o-mini)
@@ -35,6 +36,7 @@ except Exception:
 
 from .ville_brand import verificar_ville
 from .tartaruga import classificar_tartaruga
+from .padrao_confere_ville import conferir as conferir_padrao
 from .autenticidade_ville import verificar_autenticidade, acertar_gravado
 from .bolso_confere import conferir as conferir_bolso, precisa_conferir as precisa_conferir_bolso
 from .cordao_ville import verificar_cordao
@@ -271,6 +273,30 @@ def _processar_etapas(item: dict, idx: str, total: int) -> tuple[dict, int, int]
         return {**item, "marca_check": marca, "classificacao": reanalise.erro("tartaruga", e)}, in_tok, out_tok
 
     tipo_tart = tartaruga.get("tipo", "indefinido")
+
+    # 3b. 2ª olhada do padrão (16/12/2026), só em tartaruga grande: outro modelo, com as fotos em
+    # resolução alta, procura letras, flores e tartaruga em mosaico (classify/padrao_confere_ville.py).
+    # Achando, o short vira "outro" e cai no descarte logo abaixo. Falha de chamada retém o anúncio
+    # para a próxima rodada, como nas outras etapas que decidem.
+    if tipo_tart == "tartaruga_grande":
+        try:
+            chk = conferir_padrao(item)
+        except Exception as e:
+            _log(f"{prefix} → ERRO 2ª olhada do padrão: {str(e)[:80]}")
+            return {**item, "marca_check": marca, "tartaruga": tartaruga,
+                    "classificacao": reanalise.erro("padrao_confere", e)}, in_tok, out_tok
+        if chk:
+            u = chk.pop("_usage", {})
+            in_tok += u.get("prompt_tokens", 0)
+            out_tok += u.get("completion_tokens", 0)
+            _track("padrao_confere", u.get("model") or "", u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
+            tartaruga["confere"] = chk
+            if chk.get("excluir"):
+                _log(f"{prefix} → 2ª olhada do padrão: {chk['excluir']} — {chk.get('evidencia', '')[:90]}")
+                tartaruga = {**tartaruga, "tipo": "outro", "tipo_1a_olhada": "tartaruga_grande",
+                             "padrao_identificado": chk["excluir"]}
+                tipo_tart = "outro"
+
     tag_tart = {
         "tartaruga_grande": "🐢 GRANDE",
         "tartaruga_pequena": "~ peq",
