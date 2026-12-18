@@ -7,7 +7,19 @@
     "marca": "",
     "tamanho": "XL",
     "estado": "Bueno",
-    "cor": "Azul",
+    "cor": {
+      "cor_principal": "Azul médio",
+      "tier": "boa",
+      "justificativa": "O azul é claramente médio/claro, não saturado.",
+      "cores_listras": [
+        "verde",
+        "amarelo",
+        "verde"
+      ],
+      "listra_tier": "neutra",
+      "tier_final": "boa",
+      "combo_motivo": "listras ['verde', 'amarelo', 'verde'] confirmam tier 'boa'"
+    },
     "upload": "ahora mismo",
     "envio": "desde 0,00 €",
     "preco": "12,00 €",
@@ -30,7 +42,8 @@
       "pode_mensagem": true,
       "pode_comprar": true
     },
-    "coletado_em": "2026-12-18T14:51:49.925798+00:00"
+    "coletado_em": "2026-12-18T14:51:49.925798+00:00",
+    "reaproveitado": true
   },
   {
     "id": "11256812567",
@@ -40,7 +53,19 @@
     "marca": "",
     "tamanho": "XL",
     "estado": "Bueno",
-    "cor": "Azul marino, Verde",
+    "cor": {
+      "cor_principal": "Azul marinho",
+      "tier": "maravilhoso",
+      "justificativa": "O azul é profundo e saturado, característico de um navy.",
+      "cores_listras": [
+        "azul claro",
+        "branco",
+        "azul-marinho"
+      ],
+      "listra_tier": "neutra",
+      "tier_final": "maravilhoso",
+      "combo_motivo": "listras ['azul claro', 'branco', 'azul-marinho'] sem impacto no tier 'maravilhoso'"
+    },
     "upload": "hace 2 minutos",
     "envio": "desde 0,00 €",
     "preco": "12,00 €",
@@ -64,7 +89,8 @@
       "pode_mensagem": true,
       "pode_comprar": true
     },
-    "coletado_em": "2026-12-18T14:51:54.777335+00:00"
+    "coletado_em": "2026-12-18T14:51:54.777335+00:00",
+    "reaproveitado": true
   },
   {
     "id": "11256587384",
@@ -708,40 +734,6 @@
     "reaproveitado": true
   },
   {
-    "id": "11254141476",
-    "url": "https://www.vinted.es/items/11254141476-costume-da-bagno",
-    "titulo": "Costume da bagno",
-    "resumo": "Costume da bagnoL·Muy bueno·Sundek·Subido hace un minuto",
-    "marca": "",
-    "tamanho": "L",
-    "estado": "Muy bueno",
-    "cor": null,
-    "upload": "hace un minuto",
-    "envio": "desde 5,25 €",
-    "preco": "7,00 €",
-    "preco_total": "8,05 €",
-    "vendedor": {
-      "username": "petruska_97",
-      "url": "https://www.vinted.es/member/238549091",
-      "localizacao": null,
-      "ultima_visita": "Última visita hace 13 minutos"
-    },
-    "fotos_count": 3,
-    "fotos": [
-      "https://images1.vinted.net/t/06_0081d_pE1J8PRbQJ8BzHWfq2PRs9cM/f800/49e4410c.webp?s=da237798f65aab22af019f63d908e117c280a01c",
-      "https://images1.vinted.net/t/04_02433_NuXdfk6MRmcEif1rQ97DtzHJ/f800/6418c9d5.webp?s=2d593400f54d7af919b43e38c0502dc28fadc980",
-      "https://images1.vinted.net/t/06_00b68_hQdfEE6KAZoiCQC2Y6ekbKGV/f800/bb3b7b33.webp?s=87ac3d11385754af487536c1d2632376c285f0bd"
-    ],
-    "fotos_fonte": "pagina",
-    "acoes": {
-      "pode_barganhar": true,
-      "pode_mensagem": true,
-      "pode_comprar": true
-    },
-    "coletado_em": "2026-12-18T09:13:21.196978+00:00",
-    "reaproveitado": true
-  },
-  {
     "id": "11253972506",
     "url": "https://www.vinted.es/items/11253972506-sundek-floral-board-shorts-swimwear",
     "titulo": "Sundek Floral board shorts - Swimwear",
@@ -777,6 +769,40 @@
       "pode_comprar": true
     },
     "coletado_em": "2026-12-18T08:43:18.137132+00:00",
+    "reaproveitado": true
+  },
+  {
+    "id": "11254141476",
+    "url": "https://www.vinted.es/items/11254141476-costume-da-bagno",
+    "titulo": "Costume da bagno",
+    "resumo": "Costume da bagnoL·Muy bueno·Sundek·Subido hace un minuto",
+    "marca": "",
+    "tamanho": "L",
+    "estado": "Muy bueno",
+    "cor": null,
+    "upload": "hace un minuto",
+    "envio": "desde 5,25 €",
+    "preco": "7,00 €",
+    "preco_total": "8,05 €",
+    "vendedor": {
+      "username": "petruska_97",
+      "url": "https://www.vinted.es/member/238549091",
+      "localizacao": null,
+      "ultima_visita": "Última visita hace 13 minutos"
+    },
+    "fotos_count": 3,
+    "fotos": [
+      "https://images1.vinted.net/t/06_0081d_pE1J8PRbQJ8BzHWfq2PRs9cM/f800/49e4410c.webp?s=da237798f65aab22af019f63d908e117c280a01c",
+      "https://images1.vinted.net/t/04_02433_NuXdfk6MRmcEif1rQ97DtzHJ/f800/6418c9d5.webp?s=2d593400f54d7af919b43e38c0502dc28fadc980",
+      "https://images1.vinted.net/t/06_00b68_hQdfEE6KAZoiCQC2Y6ekbKGV/f800/bb3b7b33.webp?s=87ac3d11385754af487536c1d2632376c285f0bd"
+    ],
+    "fotos_fonte": "pagina",
+    "acoes": {
+      "pode_barganhar": true,
+      "pode_mensagem": true,
+      "pode_comprar": true
+    },
+    "coletado_em": "2026-12-18T09:13:21.196978+00:00",
     "reaproveitado": true
   }
 ]
