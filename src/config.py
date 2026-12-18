@@ -311,16 +311,22 @@ RALPH = {
     #   1811 = Jumpers; 268 = Other jumpers; 1813 = Crew neck; 265 = Turtleneck (o quarter zip
     #   aparece espalhado nessas quatro, por isso entram e o título/IA separa).
     # Tetos do cliente (03/12/2026, já com a taxa do Vinted, sem frete; são direção, não corte):
-    #   t-shirt £12 / €15; zip-up, hoodie e quarter zip £34 / €38,5 (quarter zip: máximo £40).
+    #   t-shirt £12 / €15; casaco de zíper e moletom £34 / €38,5 (mesmo teto, confirmado em 15/12);
+    #   quarter zip £40 / €48 (cliente, 15/12/2026: "deixa em 40 por enquanto").
+    # Como o teto já inclui a taxa, a análise compara com o preço TOTAL do anúncio (preço + taxa de
+    # proteção do comprador), não com o preço sem taxa.
     # `preco_max_eur` da busca fica ~30% acima do teto para sobrar a zona de barganha.
     "buscas": {
         "tshirt": {"catalog_ids": [77], "preco_max_eur": 20},
         "malha": {"catalog_ids": [267, 1812, 1811, 268, 1813, 265], "preco_max_eur": 50},
     },
-    "tetos_eur": {"tshirt": 15, "zip": 38.5, "hoodie": 38.5, "quarter_zip": 38.5},
+    "tetos_eur": {"tshirt": 15, "zip": 38.5, "hoodie": 38.5, "quarter_zip": 48},
     # Cores da t-shirt (cliente, 10/12/2026): preto, azul-marinho e branco.
     "cores_tshirt": ["preto", "azul-marinho", "branco"],
+    # Cores do casaco de zíper e do moletom (cliente, 15/12/2026): as mesmas três.
+    "cores_zip_hoodie": ["preto", "azul-marinho", "branco"],
     # Quarter zip (03/12/2026): melhores bege, marinho, preto; boas branco, cinza, chumbo, azul-bebê.
+    # Fora dessas listas: só nota menor por enquanto (cliente, 15/12/2026).
     "cores_quarter_zip_top": ["bege", "azul-marinho", "preto"],
     "cores_quarter_zip_boas": ["branco", "cinza", "chumbo", "azul-bebê"],
     # Fotos que o cliente exige para autenticar (10/12/2026). Usadas na análise (semana 2–3).
@@ -334,3 +340,51 @@ RALPH = {
 # limited" do Vinted depois de ~15 páginas.
 RALPH_MAX_ABRIR = int(_os.environ.get("RALPH_MAX_ABRIR", "16"))
 RALPH_PAUSA_S = 1.5
+
+# Análise com IA (semana 2, 11/12/2026) — classify/ralph_run.py, roda no job `ralph` depois da coleta.
+# Três filtros em cascata para gastar pouco: (1) grátis — preço, tamanho e cor declarada; (2) FICHA
+# barata (gemini-2.5-flash-lite, ~US$0,0003) — peça, cor, estado e quais das 6 fotos existem;
+# (3) AUTENTICIDADE (Claude Haiku 5.5, ~US$0,0015) só em quem passou.
+# Resultado em item["status"]: descartado | aprovado (vai ao cliente) | autenticador (confiança média,
+# humano no Telegram) | pedir_fotos (faltam fotos do cliente; pedido ao vendedor ainda manual).
+# Para desligar só a análise: RALPH_ANALISE = False (a coleta segue).
+RALPH_ANALISE = _os.environ.get("RALPH_ANALISE", "1") != "0"
+RALPH_ANALISE_POR_RODADA = int(_os.environ.get("RALPH_ANALISE_POR_RODADA", "40"))
+RALPH_ANALISE_MAX_HORAS = 12      # aguardando há mais que isso sem análise → "expirado" (não gasta IA)
+RALPH_ANALISE_TEMPO_S = 240       # orçamento de tempo da etapa por rodada
+# Teto do cliente é DIREÇÃO, não corte: até +15% ainda analisa (score menor); acima, descarta.
+RALPH_FOLGA_TETO = 1.15
+RALPH_TETO_MAX_EUR: dict[str, float] = {}   # o quarter zip já tem teto de £40 (15/12/2026)
+# Defeito (mancha, furo, bolinha, desbotado) só tira nota por enquanto (cliente, 15/12/2026); antes
+# descartava.
+RALPH_PENALIDADE_DEFEITO = 20
+# Cores declaradas pelo vendedor (es/en) que tiram, antes da IA, a t-shirt, o casaco de zíper e o
+# moletom (cliente: só preto, marinho e branco nas três). "Azul"/"Blue" e vazias seguem para a IA.
+RALPH_CORES_DECLARADAS_FORA = {
+    "gris", "grey", "gray", "rojo", "red", "verde", "green", "amarillo", "yellow", "naranja", "orange",
+    "rosa", "pink", "morado", "purple", "lila", "lilac", "burdeos", "burgundy", "marron", "marrón",
+    "brown", "beige", "caqui", "khaki", "crema", "cream", "azul claro", "light blue", "turquesa",
+    "turquoise", "coral", "multicolor", "plateado", "silver", "dorado", "gold", "mostaza", "mustard",
+    "verde oscuro", "dark green", "menta", "mint", "albaricoque", "apricot", "cuero", "tan",
+}
+# Fotos que o cliente exige para "aprovado" (10/12/2026: as 6; confirmado em 15/12: a maioria das
+# peças é recente e tem QR, e o avesso do bordado, que quase nenhum anúncio mostra, é pedido ao vendedor).
+RALPH_FOTOS_OBRIGATORIAS = ["etiqueta_superior", "etiqueta_qr", "etiqueta_lavagem", "peca_inteira",
+                            "logo_bordado", "costura_interna_logo"]
+# A autenticidade (etapa cara) só roda direto em nota ≥ RALPH_AUT_SCORE_MIN ou com as 6 fotos; o resto
+# vai a "pedir_fotos" com a autenticidade pendente.
+RALPH_AUT_SCORE_MIN = int(_os.environ.get("RALPH_AUT_SCORE_MIN", "70"))
+# Pedido de fotos, fase 1 "um toque" (13/12/2026, classify/ralph_pedidos.py): cartão no Telegram com
+# link do chat do Vinted + texto pronto; um humano envia. Secrets TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_RALPH
+# (sem eles o passo não roda). Teto baixo por dia: o Vinted proíbe mensagens em massa (Termos, out/2026).
+RALPH_PEDIDOS_TELEGRAM = _os.environ.get("RALPH_PEDIDOS_TELEGRAM", "1") != "0"
+RALPH_PEDIDOS_DIA = int(_os.environ.get("RALPH_PEDIDOS_DIA", "15"))        # cartões por dia (Madri)
+RALPH_PEDIDOS_POR_RODADA = 3
+RALPH_PEDIDO_SCORE_MIN = int(_os.environ.get("RALPH_PEDIDO_SCORE_MIN", "70"))
+RALPH_PEDIDO_MAX_HORAS = float(_os.environ.get("RALPH_PEDIDO_MAX_HORAS", "6"))  # anúncio mais velho que isso não vira cartão; cartão sem "Pedi" expira
+RALPH_PEDIDO_PRAZO_H = 48         # pedido feito e sem fotos nesse prazo → "sem_resposta"
+IA_ROTAS.update({
+    "ralph:ficha": {"to": "openrouter:google/gemini-2.5-flash-lite", **_SEM_RACIOCINIO,
+                    "reserva": {"to": "openrouter:bytedance-seed/seed-2.0-mini", **_SEM_RACIOCINIO}},
+    "ralph:autenticidade": {"to": "openrouter:anthropic/claude-haiku-5.5", "min_tokens": 2000},
+})

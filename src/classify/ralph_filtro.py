@@ -16,7 +16,7 @@ _CHAPS = re.compile(r"\bchaps\b")                                 # linha licenc
 # A busca já é de homem e de tamanho adulto; aqui só palavra forte ("baby"/"bebe" ficam de fora:
 # "baby blue" / "bleu bebe" é o azul-bebê do quarter zip).
 _INFANTIL = re.compile(r"\b(kids?|enfants?|ninos?|ninas?|bambin[oi]|bambina|boys?|girls?|junior|garcon|"
-                       r"fille)\b|\b\d{1,2} ?(ans|anos|years?|yrs|meses|mois|months)\b")
+                       r"fille)\b|\b\d{1,2} ?(ans|anos|anys|anni|jahre|jaar|years?|yrs|meses|mois|months)\b")
 _FEMININO = re.compile(r"\b(femme|femmes|mujer|mujeres|women|womens|woman|ladies|donna|damen|dames|"
                        r"feminin[oa]?|chica)\b")
 _FALSO = re.compile(r"\b(replica|fake|imitacion|imitation|copia|no original|non original|pas original)\b")

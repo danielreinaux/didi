@@ -38,6 +38,21 @@ COLETA = PASTA / "coleta.json"
 # Reprovados no cartão saem do acervo depois de tantos dias sem aparecer na busca (só servem para
 # não reavaliar o mesmo cartão e para a contagem do relatório).
 PODA_CARTAO_DIAS = 14
+# Anúncios abertos (15/12/2026): o acervo guardava todos para sempre e crescia ~7 MB por dia (29 MB em
+# 4 dias), o que passaria do limite de 100 MB por arquivo do GitHub por volta de 25/12. Os que já
+# terminaram sem pedido de fotos (descartado, expirado, erro_ia, aguardando sem análise, e pedir_fotos
+# que não virou pedido: metade dos analisados) ficam inteiros por COMPACTA_DIAS; depois só com o
+# essencial para relatório e histórico (~0,5 KB em vez de ~2 KB); e saem depois de PODA_ABERTO_DIAS sem
+# aparecer na busca. Aprovado e autenticador ficam inteiros e saem depois de PODA_BONS_DIAS; quem tem
+# pedido de fotos fica sempre (são no máximo ~15 por dia).
+COMPACTA_DIAS = 1
+PODA_ABERTO_DIAS = 7
+PODA_BONS_DIAS = 30
+_TERMINADOS = {"descartado", "expirado", "erro_ia", "aguardando_analise", "pedir_fotos"}
+_ESSENCIAL = ("id", "url", "titulo", "site", "preco", "preco_total", "tamanho", "cor", "estado", "busca",
+              "peca_provavel", "categoria", "status", "motivo", "primeiro_visto", "ultimo_visto",
+              "fotos_count")
+_ANALISE_ESSENCIAL = ("analisado_em", "etapa", "motivo", "custo_usd", "peca", "cor", "score")
 RENOVA_MIN = 30
 
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -55,6 +70,18 @@ _JS_CRUMBS = """() => {
 }"""
 
 
+# Descrição do vendedor (15/12/2026): a proposta diz que a análise usa fotos E descrição (defeito,
+# idade, "réplica" costumam estar só no texto). Fica no bloco itemprop; o JSON-LD é a reserva.
+_JS_DESC = """() => {
+  const e = document.querySelector('[itemprop="description"]');
+  if (e && e.innerText.trim()) return e.innerText;
+  for (const s of document.querySelectorAll('script[type="application/ld+json"]')) {
+    try { const j = JSON.parse(s.textContent); if (j && j.description) return j.description; } catch (err) {}
+  }
+  return null;
+}"""
+
+
 def _agora() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -66,11 +93,45 @@ def carregar_acervo() -> dict[str, dict]:
         return {}
 
 
+def _enxugar(x: dict) -> dict:
+    y = {k: x[k] for k in _ESSENCIAL if k in x}
+    if x.get("analise"):
+        y["analise"] = {k: x["analise"][k] for k in _ANALISE_ESSENCIAL if k in x["analise"]}
+    y["compacto"] = True
+    return y
+
+
+def podar(acervo: dict[str, dict], agora: datetime | None = None) -> list[dict]:
+    """O que fica no acervo (ver PODA_CARTAO_DIAS, COMPACTA_DIAS e PODA_ABERTO_DIAS)."""
+    agora = agora or datetime.now(timezone.utc)
+    lim_cartao = (agora - timedelta(days=PODA_CARTAO_DIAS)).isoformat()
+    lim_compacta = (agora - timedelta(days=COMPACTA_DIAS)).isoformat()
+    lim_aberto = (agora - timedelta(days=PODA_ABERTO_DIAS)).isoformat()
+    lim_bons = (agora - timedelta(days=PODA_BONS_DIAS)).isoformat()
+    vivos = []
+    for x in acervo.values():
+        st, visto = x.get("status"), x.get("ultimo_visto") or x.get("primeiro_visto") or ""
+        if st == "descartado_cartao":
+            if visto >= lim_cartao:
+                vivos.append(x)
+            continue
+        if x.get("pedido_fotos"):
+            vivos.append(x)
+            continue
+        if st in _TERMINADOS:
+            if visto < lim_aberto:
+                continue
+            if (x.get("primeiro_visto") or "") < lim_compacta and not x.get("compacto"):
+                x = _enxugar(x)
+        elif visto < lim_bons:      # aprovado, autenticador
+            continue
+        vivos.append(x)
+    return vivos
+
+
 def salvar(acervo: dict[str, dict], coletados: list[dict]) -> None:
     PASTA.mkdir(parents=True, exist_ok=True)
-    limite = (datetime.now(timezone.utc) - timedelta(days=PODA_CARTAO_DIAS)).isoformat()
-    vivos = [x for x in acervo.values()
-             if not (x.get("status") == "descartado_cartao" and (x.get("ultimo_visto") or "") < limite)]
+    vivos = podar(acervo)
     vivos.sort(key=lambda x: int(x["id"]), reverse=True)
     # Uma linha por anúncio: diff de commit legível e ~25% menor que com indent.
     ACERVO.write_text("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in vivos) + "\n]\n",
@@ -118,6 +179,11 @@ def _completar(item: dict, page, site: str, busca: str, card: dict) -> dict:
         extra = page.evaluate(_JS_CRUMBS) or {}
     except Exception:  # noqa: BLE001
         extra = {}
+    try:
+        desc = page.evaluate(_JS_DESC)
+    except Exception:  # noqa: BLE001
+        desc = None
+    item["descricao"] = (desc or "").strip()[:1500] or None
     cats = extra.get("cats") or []
     item["marca_id_vinted"] = extra.get("brand_id")
     item["categoria"] = {"id": cats[-1][0], "nome": cats[-1][1]} if cats else None

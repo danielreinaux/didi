@@ -634,6 +634,30 @@ jobs:
           HEADLESS: 'true'
         run: python -m src.scrape.ralph
 
+      # Análise com IA (semana 2, 11/12/2026): ficha + autenticidade dos anúncios abertos acima.
+      # Falhou → os itens ficam "aguardando_analise" e voltam na próxima rodada. Sem e-mail.
+      - name: Analisar Ralph Lauren (IA)
+        if: env.RODAR == '1'
+        timeout-minutes: 6
+        continue-on-error: true
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_RALPH: ${{ secrets.TELEGRAM_CHAT_RALPH }}
+        run: python -m src.classify.ralph_run
+
+      # Pedido de fotos, fase 1 (13/12/2026): cartões no Telegram para um humano pedir as fotos pelo
+      # app do Vinted; lê os botões e as fotos que o operador responde no cartão. Sem os secrets do
+      # Telegram, sai sem fazer nada.
+      - name: Pedido de fotos Ralph Lauren (Telegram)
+        if: env.RODAR == '1'
+        timeout-minutes: 3
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_RALPH: ${{ secrets.TELEGRAM_CHAT_RALPH }}
+        run: python -m src.classify.ralph_pedidos
+
       - name: Commit dados de volta no repo
         timeout-minutes: 5
         if: always() && env.RODAR == '1'

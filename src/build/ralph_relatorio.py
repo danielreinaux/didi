@@ -23,6 +23,21 @@ def main() -> None:
     if a.dias:
         desde = (datetime.now(timezone.utc) - timedelta(days=a.dias)).isoformat()
         itens = [x for x in itens if (x.get("primeiro_visto") or "") >= desde]
+    analisados = [x for x in itens if x.get("analise")]
+    if analisados:
+        print(f"\nANÁLISE: {len(analisados)} analisados · por status: "
+              f"{dict(Counter(x['status'] for x in analisados).most_common())} · "
+              f"US${sum(x['analise'].get('custo_usd') or 0 for x in analisados):.3f}")
+        desc = [x for x in analisados if x["status"] == "descartado"]
+        print("  descartados por motivo:", dict(Counter(
+            (x["analise"].get("motivo") or "").split(":")[0].split(" €")[0][:40] for x in desc).most_common(12)))
+        bons = sorted((x for x in analisados if x["status"] in ("aprovado", "autenticador", "pedir_fotos")),
+                      key=lambda x: -(x["analise"].get("score") or 0))
+        print("  peça dos que seguem:", dict(Counter(x["analise"].get("peca") for x in bons).most_common()))
+        for x in bons[:15]:
+            an = x["analise"]
+            print(f"   {an.get('score'):>3} {x['status']:12s} {an.get('peca'):13s} {an.get('cor') or '':13s} "
+                  f"{x.get('tamanho')!s:4s} €{an.get('preco_eur') or 0:.0f}  {x['url']}")
     abertos = [x for x in itens if x.get("status") == "aguardando_analise"]
     reprov = [x for x in itens if x.get("status") == "descartado_cartao"]
     print(f"{len(itens)} anúncios vistos · {len(abertos)} abertos (aguardando análise) · "
