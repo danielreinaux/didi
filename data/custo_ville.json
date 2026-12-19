@@ -1,5 +1,34 @@
 {
-  "por_etapa": {},
-  "duracao_s": 0.4,
-  "itens_processados": 0
+  "por_etapa": {
+    "marca": {
+      "openai/gpt-4o": {
+        "in": 993,
+        "out": 66,
+        "calls": 1
+      }
+    },
+    "orientacao": {
+      "google/gemini-3.5-flash-lite": {
+        "in": 1909,
+        "out": 192,
+        "calls": 1
+      }
+    },
+    "tartaruga": {
+      "openai/gpt-4o": {
+        "in": 6248,
+        "out": 122,
+        "calls": 1
+      }
+    },
+    "padrao_confere": {
+      "openai/gpt-6.1-sol": {
+        "in": 3744,
+        "out": 140,
+        "calls": 1
+      }
+    }
+  },
+  "duracao_s": 13.3,
+  "itens_processados": 1
 }
