@@ -1,5 +1,69 @@
 {
-  "por_etapa": {},
-  "duracao_s": 0.4,
-  "itens_processados": 0
+  "por_etapa": {
+    "marca": {
+      "openai/gpt-4o": {
+        "in": 2726,
+        "out": 190,
+        "calls": 3
+      }
+    },
+    "orientacao": {
+      "google/gemini-3.5-flash-lite": {
+        "in": 6531,
+        "out": 626,
+        "calls": 2
+      }
+    },
+    "tartaruga": {
+      "openai/gpt-4o": {
+        "in": 12420,
+        "out": 218,
+        "calls": 2
+      }
+    },
+    "padrao_confere": {
+      "openai/gpt-6.1-sol": {
+        "in": 4323,
+        "out": 112,
+        "calls": 1
+      }
+    },
+    "autenticidade": {
+      "openai/gpt-6.1-sol": {
+        "in": 17913,
+        "out": 2275,
+        "calls": 1
+      }
+    },
+    "cor": {
+      "openai/gpt-4o-mini": {
+        "in": 12353,
+        "out": 57,
+        "calls": 1
+      }
+    },
+    "etiqueta": {
+      "qwen/qwen3.7-flash": {
+        "in": 2503,
+        "out": 59,
+        "calls": 1
+      }
+    },
+    "cordao": {
+      "google/gemini-3.5-flash-lite": {
+        "in": 10421,
+        "out": 58,
+        "calls": 1
+      }
+    },
+    "fecho": {
+      "google/gemini-3.5-flash-lite": {
+        "in": 9657,
+        "out": 66,
+        "calls": 1
+      }
+    }
+  },
+  "duracao_s": 99.7,
+  "itens_processados": 3
 }
