@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-27T08:33:29.862839-03:00",
+ "gerado_em": "2026-12-27T08:36:22.564211-03:00",
  "rodadas": [
   {
    "run_id": "47897555288",
@@ -337636,6 +337636,68 @@
      "tok_in": 0,
      "tok_out": 0,
      "novos": 0,
+     "candidatos": 1,
+     "ativos": 20,
+     "descartados": 19
+    }
+   }
+  },
+  {
+   "run_id": "52102197936",
+   "quando": "2026-12-27T08:36:20.212907-03:00",
+   "status": "ok",
+   "custo_brl": 0.05,
+   "custo_usd": 0.010081,
+   "calls": 17,
+   "tok_in": 64450,
+   "tok_out": 3424,
+   "novos": 9,
+   "candidatos": 20,
+   "ativos": 6773,
+   "descartados": 6640,
+   "sundek_usd": 0.009036,
+   "ville_usd": 0.001045,
+   "etapas": {
+    "sundek:brand": 0.00024,
+    "sundek:orientacao": 0.000869,
+    "sundek:classify_tipo": 0.0,
+    "sundek:color": 0.0,
+    "sundek:listra": 0.000673,
+    "sundek:elastico": 0.0,
+    "sundek:crop_fly_localizar": 0.000626,
+    "sundek:botao_fly": 0.001565,
+    "sundek:crop_localizar": 0.000604,
+    "sundek:bolso": 0.002081,
+    "sundek:etiqueta": 8.2e-05,
+    "sundek:desbotado_aprovado": 0.001573,
+    "sundek:elastico_confere": 0.000723,
+    "ville:marca": 0.0,
+    "ville:orientacao": 0.001045,
+    "ville:tartaruga": 0.0
+   },
+   "marcas": [
+    "sundek",
+    "vilebrequin"
+   ],
+   "por_marca": {
+    "sundek": {
+     "custo_brl": 0.05,
+     "custo_usd": 0.009036,
+     "calls": 14,
+     "tok_in": 55298,
+     "tok_out": 3059,
+     "novos": 8,
+     "candidatos": 19,
+     "ativos": 6753,
+     "descartados": 6621
+    },
+    "vilebrequin": {
+     "custo_brl": 0.01,
+     "custo_usd": 0.001045,
+     "calls": 3,
+     "tok_in": 9152,
+     "tok_out": 365,
+     "novos": 1,
      "candidatos": 1,
      "ativos": 20,
      "descartados": 19
