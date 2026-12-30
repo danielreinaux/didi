@@ -20,6 +20,14 @@ Espanha, a sombra abre a busca só com o texto ("sundek" / "vilebrequin"), mais 
 Nunca derruba a rodada: qualquer falha só imprime e devolve o que já tiver. Teto de 60 s na
 busca e em cada anúncio aberto (scrape/vigia.py). Relatório: python -m src.build.sombra_relatorio.
 Para desligar a entrega: SOMBRA_ENTREGA = False; para desligar tudo: SOMBRA = False.
+
+Teste do vinted.it e do vinted.fr (30/12/2026, pedido do Daniel). Anúncio de vendedor italiano ou
+francês às vezes só aparece na busca da Espanha ~40 min depois de publicado, e vende antes (Sundek
+11338691602, 27/12). Depois da busca aberta da Espanha, a sombra abre a mesma busca no vinted.it e
+no vinted.fr e só ANOTA a 1ª vez que viu cada anúncio lá (`aberta_it`, `aberta_fr`), sem entregar
+nada para a análise. Comparando com `aberta` (vinted.es) dá para saber se esses anúncios aparecem
+antes lá. Se aparecerem, a entrega pode passar a usar essas buscas, com o link do vinted.es (o
+número do anúncio é o mesmo e a página abre na Espanha). Para desligar: SOMBRA_OUTROS = {}.
 """
 import json
 import re
@@ -34,6 +42,7 @@ from .espera import CATALOGO, esperar
 
 SOMBRA = True
 SOMBRA_ENTREGA = True
+SOMBRA_OUTROS = {"it": "https://www.vinted.it", "fr": "https://www.vinted.fr"}  # só medição
 MAX_ABRIR = 4          # anúncios abertos por rodada (normal: 0 ou 1; o resto a filtrada pega)
 GUARDA_DIAS = 10
 DATA = Path(__file__).resolve().parent.parent.parent / "data"
@@ -135,9 +144,38 @@ def _ler_registro(arq: Path) -> dict:
         reg = {}
     if reg and "aberta" not in reg:  # formato da 1ª versão (só medição): {id: hora}
         reg = {"aberta": reg}
-    for k in ("aberta", "filtrada", "entregues"):
+    for k in ("aberta", "filtrada", "entregues", *(f"aberta_{p}" for p in SOMBRA_OUTROS)):
         reg.setdefault(k, {})
     return reg
+
+
+def medir_outros(page, texto: str, reg: dict, agora: str, marca_nav: str | None) -> None:
+    """Teste de 30/12/2026: a mesma busca aberta no vinted.it e no vinted.fr, só anotando em
+    reg["aberta_<país>"] a 1ª vez que viu cada anúncio. Não entrega nada. Nunca levanta erro.
+    Se o teto matar o navegador, para (é o último passo do navegador na rodada)."""
+    for pais, base in SOMBRA_OUTROS.items():
+        chave = f"aberta_{pais}"
+        try:
+            with vigia.Teto(TETO_ANUNCIO_S, marca_nav) as teto:
+                page.goto(f"{base}/catalog?search_text={quote_plus(texto)}&order=newest_first",
+                          wait_until="domcontentloaded", timeout=30000)
+                esperar(page, CATALOGO, teto_ms=10000)
+                page.wait_for_timeout(1500)
+                ids = [c["id"] for c in page.evaluate(_JS_CARTOES)]
+        except Exception as e:  # noqa: BLE001
+            print(f"[sombra {pais}] falhou: {str(e)[:150]}")
+            if teto.estourou:
+                return
+            continue
+        if teto.estourou:
+            print(f"[sombra {pais}] travou e passou de {TETO_ANUNCIO_S} s; fica para a próxima rodada")
+            return
+        novos = [i for i in ids if i not in reg[chave]]
+        for i in novos:
+            reg[chave][i] = agora
+        antes = [i for i in novos if i not in reg["aberta"]]
+        print(f"[sombra {pais}] busca aberta '{texto}' no vinted.{pais}: {len(ids)} anúncios, {len(novos)} novos"
+              + (f", {len(antes)} ainda não vistos no vinted.es: {', '.join(antes[:5])}" if antes else ""))
 
 
 def coletar(page, marca: str, texto: str, acervo: Path, ids_filtrada: set[str],
@@ -219,6 +257,10 @@ def coletar(page, marca: str, texto: str, acervo: Path, ids_filtrada: set[str],
                       f"{item.get('tamanho')} · {item.get('estado')} · {item.get('upload')}")
     except Exception as e:  # noqa: BLE001
         print(f"[sombra] falhou na entrega: {str(e)[:150]}")
+    try:
+        medir_outros(page, texto, reg, agora, marca_nav)
+    except Exception as e:  # noqa: BLE001
+        print(f"[sombra] falhou no vinted.it/.fr: {str(e)[:150]}")
     finally:
         try:
             corte = (datetime.now(timezone.utc) - timedelta(days=GUARDA_DIAS)).isoformat()

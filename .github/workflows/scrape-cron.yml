@@ -26,7 +26,7 @@ name: Scrape + Classify (Sundek + Ville)
 #   (rótulo radar-alerta) quando o radar tem problema que o verde do Actions não mostra.
 on:
   schedule:
-    - cron: '*/5 8-22 * * *'    # 05:00–19:55 BRT (fora da janela não faz nada; reserva da corrente)
+    - cron: '*/5 * * * *'       # o dia todo (radar 24 h desde 30/12/2026; fora da janela não faz nada; reserva da corrente)
   workflow_dispatch:        # permite disparar manual também
     inputs:
       automatico:
