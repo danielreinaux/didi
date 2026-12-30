@@ -1,5 +1,27 @@
 {
-  "por_etapa": {},
-  "duracao_s": 0.5,
-  "itens_processados": 0
+  "por_etapa": {
+    "marca": {
+      "openai/gpt-4o": {
+        "in": 1979,
+        "out": 136,
+        "calls": 2
+      }
+    },
+    "orientacao": {
+      "google/gemini-3.5-flash-lite": {
+        "in": 5751,
+        "out": 390,
+        "calls": 2
+      }
+    },
+    "tartaruga": {
+      "openai/gpt-4o": {
+        "in": 12489,
+        "out": 217,
+        "calls": 2
+      }
+    }
+  },
+  "duracao_s": 9.1,
+  "itens_processados": 2
 }
