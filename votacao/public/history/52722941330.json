@@ -1,33 +1,33 @@
 {
- "run_id": "52622013841",
+ "run_id": "52722941330",
  "fonte": "deploy",
- "quando": "2026-12-29T18:58:28.962920-03:00",
+ "quando": "2026-12-30T06:41:22.540632-03:00",
  "commit": {
-  "sundek": "2bae15e83af0b52143feefaf0d31dfee81a6872d",
-  "ville": "2bae15e83af0b52143feefaf0d31dfee81a6872d"
+  "sundek": "af06cf9beae0b7599881449e610fbd37819a2aa4",
+  "ville": "af06cf9beae0b7599881449e610fbd37819a2aa4"
  },
- "run_url": "https://github.com/danielreinaux/didi/actions/runs/52622013841",
+ "run_url": "https://github.com/danielreinaux/didi/actions/runs/52722941330",
  "status": "ok",
  "jobs": [
   {
-   "name": "sundek",
-   "conclusion": "success",
-   "url": "https://github.com/danielreinaux/didi/actions/runs/52622013841/job/162838658305"
-  },
-  {
    "name": "ville",
    "conclusion": "success",
-   "url": "https://github.com/danielreinaux/didi/actions/runs/52622013841/job/162838658848"
+   "url": "https://github.com/danielreinaux/didi/actions/runs/52722941330/job/163173021669"
+  },
+  {
+   "name": "sundek",
+   "conclusion": "success",
+   "url": "https://github.com/danielreinaux/didi/actions/runs/52722941330/job/163173021965"
   },
   {
    "name": "ralph",
    "conclusion": "success",
-   "url": "https://github.com/danielreinaux/didi/actions/runs/52622013841/job/162838658919"
+   "url": "https://github.com/danielreinaux/didi/actions/runs/52722941330/job/163173021982"
   },
   {
    "name": "deploy",
    "conclusion": null,
-   "url": "https://github.com/danielreinaux/didi/actions/runs/52622013841/job/162840345984"
+   "url": "https://github.com/danielreinaux/didi/actions/runs/52722941330/job/163174282947"
   }
  ],
  "marcas": [
@@ -36,37 +36,37 @@
  ],
  "metricas": {
   "sundek": {
-   "acervo_total": 32089,
-   "ativos": 6655,
-   "vendidos": 10834,
-   "removidos": 14600,
+   "acervo_total": 32099,
+   "ativos": 6627,
+   "vendidos": 10840,
+   "removidos": 14632,
    "candidatos": 10,
    "compraveis": 7,
    "barganha": 3,
-   "descartados": 6534,
+   "descartados": 6506,
    "nao_classificados": 91,
    "por_motivo": {
-    "sem_elastico_cor_fraca": 5958,
-    "nao_short": 1502,
-    "estampado": 1424,
-    "tamanho_XS": 544,
-    "tamanho_invalido": 484,
-    "cor_ruim": 439,
-    "sem_listra_sundek": 316,
-    "bolso_so_logo_colecao_antiga": 262,
-    "logo_grande": 260,
-    "infantil": 222,
-    "tamanho_XXL": 219,
-    "tecido_brilhoso": 141,
+    "sem_elastico_cor_fraca": 5933,
+    "nao_short": 1493,
+    "estampado": 1421,
+    "tamanho_XS": 540,
+    "tamanho_invalido": 482,
+    "cor_ruim": 438,
+    "sem_listra_sundek": 312,
+    "bolso_so_logo_colecao_antiga": 261,
+    "logo_grande": 258,
+    "infantil": 221,
+    "tamanho_XXL": 218,
+    "tecido_brilhoso": 140,
     "nao_sundek": 121,
     "listra_na_frente": 101,
     "tamanho_numerico_30": 90,
-    "bicolor": 74,
+    "bicolor": 73,
     "fechamento_botao": 71,
     "desbotado": 68,
-    "fechamento_velcro": 64,
+    "fechamento_velcro": 62,
     "tamanho_numerico_29": 61,
-    "tamanho_numerico_36": 58,
+    "tamanho_numerico_36": 59,
     "sem_bolso_traseiro": 34,
     "tamanho_numerico_38": 29,
     "lote_poucos_modelos": 28,
@@ -78,88 +78,21 @@
     "tamanho_numerico_25": 2,
     "lote_feminino": 1
    },
-   "novos": 3,
-   "custo_usd": 0.006697,
-   "custo_brl": 0.03,
-   "tok_in": 49515,
-   "tok_out": 3026,
-   "calls": 11,
+   "novos": 5,
+   "custo_usd": 0.0,
+   "custo_brl": 0.0,
+   "tok_in": 0,
+   "tok_out": 0,
+   "calls": 0,
    "duracao_s": null,
    "custo_piso": false,
-   "por_etapa": {
-    "brand": {
-     "tok_in": 2101,
-     "tok_out": 84,
-     "calls": 1,
-     "custo_usd": 0.000244
-    },
-    "orientacao": {
-     "tok_in": 1639,
-     "tok_out": 146,
-     "calls": 1,
-     "custo_usd": 0.000857
-    },
-    "classify_tipo": {
-     "tok_in": 6864,
-     "tok_out": 65,
-     "calls": 1,
-     "custo_usd": 0.0
-    },
-    "color": {
-     "tok_in": 6676,
-     "tok_out": 27,
-     "calls": 1,
-     "custo_usd": 0.0
-    },
-    "listra": {
-     "tok_in": 3871,
-     "tok_out": 558,
-     "calls": 1,
-     "custo_usd": 0.00061
-    },
-    "elastico": {
-     "tok_in": 6346,
-     "tok_out": 272,
-     "calls": 1,
-     "custo_usd": 0.0
-    },
-    "velcro_fly": {
-     "tok_in": 818,
-     "tok_out": 58,
-     "calls": 1,
-     "custo_usd": 0.0
-    },
-    "crop_localizar": {
-     "tok_in": 1463,
-     "tok_out": 77,
-     "calls": 1,
-     "custo_usd": 0.000631
-    },
-    "bolso": {
-     "tok_in": 5524,
-     "tok_out": 302,
-     "calls": 1,
-     "custo_usd": 0.002412
-    },
-    "etiqueta": {
-     "tok_in": 2492,
-     "tok_out": 60,
-     "calls": 1,
-     "custo_usd": 8.3e-05
-    },
-    "desbotado_aprovado": {
-     "tok_in": 11721,
-     "tok_out": 1377,
-     "calls": 1,
-     "custo_usd": 0.001861
-    }
-   }
+   "por_etapa": {}
   },
   "vilebrequin": {
-   "acervo_total": 4649,
+   "acervo_total": 4652,
    "ativos": 20,
-   "vendidos": 1535,
-   "removidos": 3094,
+   "vendidos": 1536,
+   "removidos": 3096,
    "candidatos": 0,
    "compraveis": 0,
    "barganha": 0,
@@ -180,32 +113,32 @@
    "tok_in": 0,
    "tok_out": 0,
    "calls": 0,
-   "duracao_s": 0.5,
+   "duracao_s": 0.6,
    "custo_piso": false,
    "por_etapa": {}
   },
   "total": {
-   "acervo_total": 36738,
-   "ativos": 6675,
-   "vendidos": 12369,
-   "removidos": 17694,
+   "acervo_total": 36751,
+   "ativos": 6647,
+   "vendidos": 12376,
+   "removidos": 17728,
    "candidatos": 10,
    "compraveis": 7,
    "barganha": 3,
-   "descartados": 6554,
+   "descartados": 6526,
    "nao_classificados": 91,
-   "novos": 3,
-   "tok_in": 49515,
-   "tok_out": 3026,
-   "calls": 11,
-   "custo_usd": 0.006697,
-   "custo_brl": 0.03
+   "novos": 5,
+   "tok_in": 0,
+   "tok_out": 0,
+   "calls": 0,
+   "custo_usd": 0.0,
+   "custo_brl": 0.0
   }
  },
  "produtos_info": {
   "sundek": {
    "candidatos": 30,
-   "descartados_total": 6534,
+   "descartados_total": 6506,
    "descartados_incluidos": 120,
    "nao_classificados_total": 91,
    "nao_classificados_incluidos": 40
@@ -3489,7 +3422,7 @@
    "coletado_em": "2026-12-29T21:44:51.910815+00:00",
    "primeiro_visto": "2026-12-29T21:45:58.404115+00:00",
    "status": "ativo",
-   "novo": true,
+   "novo": false,
    "decisao": "medio",
    "score": 54,
    "teto": 20,
