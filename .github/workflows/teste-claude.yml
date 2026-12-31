@@ -1,0 +1,20 @@
+# Teste avulso do secret ANTHROPIC_API_KEY (31/12/2026): uma chamada mínima ao Haiku.
+# Só roda à mão (Actions > teste-claude > Run workflow). Imprime o código HTTP e o modelo, nunca a chave.
+name: teste-claude
+on: workflow_dispatch
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Chamada ao Claude
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          K="$ANTHROPIC_API_KEY"
+          echo "secret tem ${#K} caracteres; começa com ${K:0:10}"
+          code=$(curl -s -o r.json -w '%{http_code}' https://api.anthropic.com/v1/messages \
+            -H "x-api-key: $K" -H "anthropic-version: 2023-06-01" -H "content-type: application/json" \
+            -d '{"model":"claude-haiku-5-5","max_tokens":2000,"messages":[{"role":"user","content":"Responda só: ok"}]}')
+          echo "HTTP $code"
+          python3 -c "import json;r=json.load(open('r.json'));print('modelo:',r.get('model'),'| stop:',r.get('stop_reason'),'| erro:',(r.get('error') or {}).get('type'),(r.get('error') or {}).get('message'))"
