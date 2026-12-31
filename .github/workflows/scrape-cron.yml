@@ -556,6 +556,8 @@ jobs:
   # vigia conta rodadas com falha para alertar o radar do Sundek e da Ville. Fora do deploy.
   # Para desligar: RALPH_ATIVA = False em src/config.py (ou `if: false` aqui).
   ralph:
+    # PAUSADO em 31/12/2026 a pedido do Daniel (sem coleta, sem IA, sem Telegram). Para voltar: apagar o `if`.
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     continue-on-error: true
