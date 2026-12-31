@@ -1,5 +1,82 @@
 [
  {
+  "run_id": "53055066966",
+  "fonte": "deploy",
+  "quando": "2026-12-31T20:27:07.007859-03:00",
+  "marcas": [
+   "sundek",
+   "vilebrequin"
+  ],
+  "run_url": "https://github.com/danielreinaux/didi/actions/runs/53055066966",
+  "status": "ok",
+  "jobs": [
+   {
+    "name": "ville",
+    "conclusion": "success",
+    "url": "https://github.com/danielreinaux/didi/actions/runs/53055066966/job/164286337169"
+   },
+   {
+    "name": "sundek",
+    "conclusion": "success",
+    "url": "https://github.com/danielreinaux/didi/actions/runs/53055066966/job/164286337371"
+   },
+   {
+    "name": "ralph",
+    "conclusion": "skipped",
+    "url": "https://github.com/danielreinaux/didi/actions/runs/53055066966/job/164286338803"
+   },
+   {
+    "name": "deploy",
+    "conclusion": null,
+    "url": "https://github.com/danielreinaux/didi/actions/runs/53055066966/job/164287118256"
+   }
+  ],
+  "resumo": {
+   "candidatos": 10,
+   "compraveis": 8,
+   "barganha": 2,
+   "descartados": 6428,
+   "nao_classificados": 90,
+   "novos": 0,
+   "ativos": 6548,
+   "custo_usd": 0.0,
+   "custo_brl": 0.0,
+   "tok_in": 0,
+   "tok_out": 0,
+   "calls": 0
+  },
+  "por_marca": {
+   "sundek": {
+    "candidatos": 10,
+    "compraveis": 8,
+    "barganha": 2,
+    "descartados": 6399,
+    "nao_classificados": 90,
+    "novos": 0,
+    "ativos": 6519,
+    "custo_usd": 0.0,
+    "custo_brl": 0.0,
+    "tok_in": 0,
+    "tok_out": 0,
+    "calls": 0
+   },
+   "vilebrequin": {
+    "candidatos": 0,
+    "compraveis": 0,
+    "barganha": 0,
+    "descartados": 29,
+    "nao_classificados": 0,
+    "novos": 0,
+    "ativos": 29,
+    "custo_usd": 0.0,
+    "custo_brl": 0.0,
+    "tok_in": 0,
+    "tok_out": 0,
+    "calls": 0
+   }
+  }
+ },
+ {
   "run_id": "53054653688",
   "fonte": "deploy",
   "quando": "2026-12-31T20:25:01.164471-03:00",
@@ -15305,83 +15382,6 @@
     "tok_in": 0,
     "tok_out": 0,
     "calls": 0
-   },
-   "vilebrequin": {
-    "candidatos": 0,
-    "compraveis": 0,
-    "barganha": 0,
-    "descartados": 30,
-    "nao_classificados": 0,
-    "novos": 4,
-    "ativos": 30,
-    "custo_usd": 0.0,
-    "custo_brl": 0.0,
-    "tok_in": 0,
-    "tok_out": 0,
-    "calls": 0
-   }
-  }
- },
- {
-  "run_id": "52987200655",
-  "fonte": "deploy",
-  "quando": "2026-12-31T12:08:35.710309-03:00",
-  "marcas": [
-   "sundek",
-   "vilebrequin"
-  ],
-  "run_url": "https://github.com/danielreinaux/didi/actions/runs/52987200655",
-  "status": "ok",
-  "jobs": [
-   {
-    "name": "sundek",
-    "conclusion": "success",
-    "url": "https://github.com/danielreinaux/didi/actions/runs/52987200655/job/164060549004"
-   },
-   {
-    "name": "ralph",
-    "conclusion": "success",
-    "url": "https://github.com/danielreinaux/didi/actions/runs/52987200655/job/164060549351"
-   },
-   {
-    "name": "ville",
-    "conclusion": "success",
-    "url": "https://github.com/danielreinaux/didi/actions/runs/52987200655/job/164060549435"
-   },
-   {
-    "name": "deploy",
-    "conclusion": null,
-    "url": "https://github.com/danielreinaux/didi/actions/runs/52987200655/job/164062094596"
-   }
-  ],
-  "resumo": {
-   "candidatos": 10,
-   "compraveis": 8,
-   "barganha": 2,
-   "descartados": 6441,
-   "nao_classificados": 90,
-   "novos": 9,
-   "ativos": 6561,
-   "custo_usd": 0.005709,
-   "custo_brl": 0.03,
-   "tok_in": 42861,
-   "tok_out": 2524,
-   "calls": 11
-  },
-  "por_marca": {
-   "sundek": {
-    "candidatos": 10,
-    "compraveis": 8,
-    "barganha": 2,
-    "descartados": 6411,
-    "nao_classificados": 90,
-    "novos": 5,
-    "ativos": 6531,
-    "custo_usd": 0.005709,
-    "custo_brl": 0.03,
-    "tok_in": 42861,
-    "tok_out": 2524,
-    "calls": 11
    },
    "vilebrequin": {
     "candidatos": 0,
