@@ -49,7 +49,7 @@ def _bolso_ziper(parsed: dict) -> bool:
         return True
     if parsed.get("bolso_ziper") is False:
         return False
-    txt = " ".join(str(parsed.get(k) or "") for k in ("evidencia", "pensamento_bolso"))
+    txt = " ".join(str(parsed.get(k) or "") for k in ("evidencia", "analise_bolso"))
     return bool(_ZIPER.search(txt)) and not _SEM_ZIPER.search(txt)
 
 
@@ -90,7 +90,7 @@ def verificar_bolso(item: dict) -> dict:
             {"role": "system", "content": prompt.SISTEMA},
             {"role": "user", "content": conteudo},
         ],
-        max_tokens=800,  # CoT v2 precisa de mais tokens pros campos pensamento_*
+        max_tokens=800,  # CoT v2 precisa de mais tokens pros campos analise_*
         temperature=0.1,
         response_format={"type": "json_object"},
     )

@@ -388,3 +388,36 @@ IA_ROTAS.update({
                     "reserva": {"to": "openrouter:bytedance-seed/seed-2.0-mini", **_SEM_RACIOCINIO}},
     "ralph:autenticidade": {"to": "openrouter:anthropic/claude-haiku-5.5", "min_tokens": 2000},
 })
+
+# Claude direto pela API da Anthropic (30/12/2026, crédito Claude do Daniel; provedor "anthropic:"
+# em utils/llm_anthropic.py). Só as etapas que EMPATARAM ou MELHORARAM no gabarito (Sundek 50+43,
+# Ville 50+38, 29–30/12, bancada em ~/Downloads/didi-claude-bench); o resto segue como acima.
+# A reserva é a rota antiga: sem o secret ANTHROPIC_API_KEY, sem crédito ou numa recusa do Claude,
+# o agente roda exatamente como antes. Custo simulado com os 81 anúncios de 29/12: Claude US$ 0,74/dia
+# + OpenRouter US$ 0,78/dia (antes: OpenRouter US$ 1,28/dia).
+def _claude(modelo: str, effort: str, antes, **extra) -> dict:
+    return {"to": f"anthropic:{modelo}", "effort": effort, **extra, "reserva": antes}
+
+
+_H, _S = "claude-haiku-5-5", "claude-sonnet-5-6"
+IA_ROTAS.update({
+    # Haiku: marca da Ville empata com o gpt-4o-mini e custa ~1/5
+    # ville:tartaruga FICA no gpt-4o (30/12): na sombra de 50 Villes aprovados o Haiku mudou o tipo de 12
+    # (tartaruga de fundo arabesco virou "outro") e o Sonnet de 9, a US$ 0,036 por anúncio (3x o gpt-4o).
+    "ville:marca": _claude(_H, "low", IA_ROTAS["ville:marca"]),
+    # tipo 91% × 87% (sundek) e 100% × 100% (compráveis); brilho 91% × 96% no sundek
+    "sundek:tipo": _claude(_H, "low", IA_ROTAS["sundek:tipo"]),
+    # Sonnet: elástico 96% × 93% (sombra: 1 de 40 aprovados muda); patch do bolso 92% × 84%;
+    # fecho da Ville 98/100% × 98/97%
+    "sundek:elastico": _claude(_S, "low", IA_ROTAS["sundek:elastico"]),
+    # sundek:listra FICA (30/12): na sombra de 40 Sundeks aprovados o Sonnet tirou a listra de 4.
+    "sundek:crop_patch": _claude(_S, "low", IA_ROTAS["sundek:crop_patch"]),
+    "sundek:bolso": _claude(_S, "low", IA_ROTAS["sundek:bolso"]),
+    "sundek:velcro": _claude(_S, "low", IA_ROTAS["sundek:velcro"]),
+    "ville:fecho": _claude(_S, "low", IA_ROTAS["ville:fecho"]),
+    # já eram Haiku 5.5 pelo OpenRouter: mesmo modelo, agora direto (raciocínio no padrão, médio)
+    "sundek:desbotado": _claude(_H, "medium", IA_ROTAS["sundek:desbotado"], min_tokens=1500),
+    "sundek:elastico_confere": _claude(_H, "medium", IA_ROTAS["sundek:elastico_confere"], min_tokens=1500),
+    "ville:cor_fundo_branco": _claude(_H, "medium", IA_ROTAS["ville:cor_fundo_branco"], min_tokens=1500),
+    "ville:estado": _claude(_H, "medium", IA_ROTAS["ville:estado"], min_tokens=1500),
+})

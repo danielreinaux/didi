@@ -120,11 +120,11 @@ Fotos: vista de costas com bolso retangular pequeno no lado direito; patch
 preto com sol laranja e "SUNDEK" escrito embaixo do sol em letras pequenas.
 ```json
 {
-  "pensamento_inspecao": "Foto 3 mostra a parte de trás do short claramente",
-  "pensamento_bolso": "Vejo retângulo costurado no lado direito da traseira — é o bolso",
-  "pensamento_patch": "Patch preto com sol laranja + letras SUNDEK visíveis em arco abaixo do sol",
-  "pensamento_frontal": "Fotos de frente não mostram bolso cargo na perna",
-  "pensamento_self_check": "Confirmei pelo patch EXTERNO, não pela etiqueta interna",
+  "analise_inspecao": "Foto 3 mostra a parte de trás do short claramente",
+  "analise_bolso": "Vejo retângulo costurado no lado direito da traseira — é o bolso",
+  "analise_patch": "Patch preto com sol laranja + letras SUNDEK visíveis em arco abaixo do sol",
+  "analise_frontal": "Fotos de frente não mostram bolso cargo na perna",
+  "analise_self_check": "Confirmei pelo patch EXTERNO, não pela etiqueta interna",
   "tem_bolso": true,
   "tem_nome": true,
   "bolso_frontal": false,
@@ -137,11 +137,11 @@ Fotos: vista de costas com bolso pequeno; patch só com ícone do sol em laranja
 sem letras visíveis no patch.
 ```json
 {
-  "pensamento_inspecao": "Foto 2 mostra a traseira nítida",
-  "pensamento_bolso": "Bolso retangular pequeno no lado direito presente",
-  "pensamento_patch": "Patch contém só o ícone do sol/onda em laranja, sem texto visível abaixo",
-  "pensamento_frontal": "Não há bolso cargo nas fotos da perna",
-  "pensamento_self_check": "Olhei só o patch externo; texto não está presente",
+  "analise_inspecao": "Foto 2 mostra a traseira nítida",
+  "analise_bolso": "Bolso retangular pequeno no lado direito presente",
+  "analise_patch": "Patch contém só o ícone do sol/onda em laranja, sem texto visível abaixo",
+  "analise_frontal": "Não há bolso cargo nas fotos da perna",
+  "analise_self_check": "Olhei só o patch externo; texto não está presente",
   "tem_bolso": true,
   "tem_nome": false,
   "bolso_frontal": false,
@@ -154,11 +154,11 @@ Fotos: vista de costas com um zíper vertical no lado direito, debrum azul em vo
 tecido; listra Sundek em arco passando ao lado.
 ```json
 {
-  "pensamento_inspecao": "Foto 2 mostra a traseira do short",
-  "pensamento_bolso": "Bolso traseiro fechado por zíper vertical, com debrum azul em volta",
-  "pensamento_patch": "Não há patch de tecido: é o bolso com zíper da coleção nova, não é 'só logo'",
-  "pensamento_frontal": "Não há bolso cargo na perna",
-  "pensamento_self_check": "O debrum do zíper não é a listra nem um patch; coleção nova → tem_nome true",
+  "analise_inspecao": "Foto 2 mostra a traseira do short",
+  "analise_bolso": "Bolso traseiro fechado por zíper vertical, com debrum azul em volta",
+  "analise_patch": "Não há patch de tecido: é o bolso com zíper da coleção nova, não é 'só logo'",
+  "analise_frontal": "Não há bolso cargo na perna",
+  "analise_self_check": "O debrum do zíper não é a listra nem um patch; coleção nova → tem_nome true",
   "cor_patch": null,
   "patch_fluo": false,
   "bolso_ziper": true,
@@ -173,11 +173,11 @@ tecido; listra Sundek em arco passando ao lado.
 Fotos: vista de costas clara, traseira lisa sem nenhum bolso costurado.
 ```json
 {
-  "pensamento_inspecao": "Foto 4 mostra costas inteiras do short",
-  "pensamento_bolso": "Traseira completamente lisa, sem costuras formando bolso, sem patch",
-  "pensamento_patch": "Não aplicável (sem bolso)",
-  "pensamento_frontal": "Não há bolso frontal",
-  "pensamento_self_check": "Não inferi por ser Sundek — vi conscientemente que não tem bolso",
+  "analise_inspecao": "Foto 4 mostra costas inteiras do short",
+  "analise_bolso": "Traseira completamente lisa, sem costuras formando bolso, sem patch",
+  "analise_patch": "Não aplicável (sem bolso)",
+  "analise_frontal": "Não há bolso frontal",
+  "analise_self_check": "Não inferi por ser Sundek — vi conscientemente que não tem bolso",
   "tem_bolso": false,
   "tem_nome": null,
   "bolso_frontal": false,
@@ -190,11 +190,11 @@ Fotos: short estilo boardshort com bolso grande com aba e botão na lateral da
 coxa direita.
 ```json
 {
-  "pensamento_inspecao": "Frente e lateral visíveis",
-  "pensamento_bolso": "Vejo bolso traseiro pequeno também",
-  "pensamento_patch": "Patch padrão Sundek com nome",
-  "pensamento_frontal": "Bolso GRANDE com aba e botão na lateral da coxa direita — é cargo",
-  "pensamento_self_check": "Bolso traseiro ≠ bolso cargo; o cargo está claramente na perna",
+  "analise_inspecao": "Frente e lateral visíveis",
+  "analise_bolso": "Vejo bolso traseiro pequeno também",
+  "analise_patch": "Patch padrão Sundek com nome",
+  "analise_frontal": "Bolso GRANDE com aba e botão na lateral da coxa direita — é cargo",
+  "analise_self_check": "Bolso traseiro ≠ bolso cargo; o cargo está claramente na perna",
   "tem_bolso": true,
   "tem_nome": true,
   "bolso_frontal": true,
@@ -206,11 +206,11 @@ coxa direita.
 Fotos: 4 fotos só da frente do short, nenhuma mostra a parte de trás.
 ```json
 {
-  "pensamento_inspecao": "Nenhuma foto mostra a parte de trás do short",
-  "pensamento_bolso": "Não posso avaliar — não há vista traseira",
-  "pensamento_patch": "Não aplicável",
-  "pensamento_frontal": "Não vejo bolso cargo na frente/lateral",
-  "pensamento_self_check": "Sem foto traseira, tem_bolso deve ser null (não false)",
+  "analise_inspecao": "Nenhuma foto mostra a parte de trás do short",
+  "analise_bolso": "Não posso avaliar — não há vista traseira",
+  "analise_patch": "Não aplicável",
+  "analise_frontal": "Não vejo bolso cargo na frente/lateral",
+  "analise_self_check": "Sem foto traseira, tem_bolso deve ser null (não false)",
   "tem_bolso": null,
   "tem_nome": null,
   "bolso_frontal": false,
@@ -223,11 +223,11 @@ Fotos: 4 fotos só da frente do short, nenhuma mostra a parte de trás.
 Responda APENAS com JSON válido nesta ordem (pensamento ANTES da decisão):
 
 {
-  "pensamento_inspecao": "<descreve fotos da traseira>",
-  "pensamento_bolso": "<viu bolso ou não, evidência visual>",
-  "pensamento_patch": "<patch tem letras ou só logo>",
-  "pensamento_frontal": "<viu bolso cargo na perna ou não>",
-  "pensamento_self_check": "<revisão antes de finalizar>",
+  "analise_inspecao": "<descreve fotos da traseira>",
+  "analise_bolso": "<viu bolso ou não, evidência visual>",
+  "analise_patch": "<patch tem letras ou só logo>",
+  "analise_frontal": "<viu bolso cargo na perna ou não>",
+  "analise_self_check": "<revisão antes de finalizar>",
   "cor_patch": "<cor do patch externo do bolso, ex: preto, marinho, amarelo fluo, verde-lima, laranja, rosa-choque; null se não há patch>",
   "patch_fluo": true|false,
   "bolso_ziper": true|false,

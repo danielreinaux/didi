@@ -26,6 +26,10 @@ PRECOS = {
     # reservas (só se a rota principal falhar)
     "google/gemini-3.1-flash-lite": {"in": 0.25, "out": 1.50},
     "google/gemma-4-31b-it":        {"in": 0.20, "out": 0.40},
+    # API direta da Anthropic (provedor "anthropic:" do llm.py, 30/12/2026)
+    "claude-haiku-5-5":             {"in": 0.10, "out": 0.50},
+    "claude-sonnet-5-6":            {"in": 2.00, "out": 10.00},
+    "claude-opus-5-6":              {"in": 4.00, "out": 20.00},
 }
 
 _lock = threading.Lock()

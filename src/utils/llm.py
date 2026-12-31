@@ -27,6 +27,8 @@ import threading
 
 from openai import OpenAI
 
+from . import llm_anthropic
+
 from ..config import IA_OPENAI, IA_ROTAS
 
 _lock = threading.Lock()
@@ -64,6 +66,16 @@ def _rota(agente: str) -> tuple[str | None, dict]:
     opts = dict(spec) if isinstance(spec, dict) else {"to": spec}
     to = opts.pop("to")
     prov = to.split(":", 1)[0]
+    if prov == "anthropic" and not llm_anthropic.disponivel():
+        # sem ANTHROPIC_API_KEY (secret ainda não criado): a reserva vira a rota principal
+        reserva = opts.pop("reserva", None)
+        if not reserva:
+            return None, {}
+        r = dict(reserva) if isinstance(reserva, dict) else {"to": reserva}
+        modulo = {k: v for k, v in opts.items() if k in _OPCOES_MODULO}
+        to = r.pop("to")
+        opts = {**r, **modulo}
+        prov = to.split(":", 1)[0]
     if prov == "openrouter" and not os.environ.get("OPENROUTER_API_KEY", "").strip():
         return None, {}  # secret ainda não existe → produção segue na OpenAI
     return to, opts
@@ -135,8 +147,10 @@ def _chamar_openai(agente: str, kw: dict):
     return resp
 
 
-def _chamar_rota(to: str, opts: dict, kw: dict):
+def _chamar_rota(to: str, opts: dict, kw: dict, agente: str = ""):
     prov, modelo = to.split(":", 1)
+    if prov == "anthropic":
+        return llm_anthropic.chamar(agente, modelo, opts, kw, _limpa_json)
     kw = dict(kw)
     kw["model"] = modelo
     if opts.get("detail"):
@@ -192,19 +206,22 @@ def create(agente: str, fallback: bool = True, **kw):
         opts = {k: v for k, v in opts.items() if k not in _OPCOES_MODULO}
         reserva = opts.pop("reserva", None)
         try:
-            return _chamar_rota(to, opts, kw)
+            return _chamar_rota(to, opts, kw, agente)
         except Exception as e:  # noqa: BLE001
             erro = e
         # Só 401 é chave inválida (a reserva usaria a mesma). 403 no OpenRouter é recusa do conteúdo
         # pelo modelo/moderação (01/12/2026: "Gemini blocked the request: PROHIBITED_CONTENT" no
         # 11042730487, que caía na OpenAI morta e ficava em erro a cada rodada): aí a reserva serve.
         auth = getattr(erro, "status_code", None) == 401
+        if reserva and auth:  # chave inválida só bloqueia a reserva do MESMO provedor
+            rto0 = reserva.get("to") if isinstance(reserva, dict) else reserva
+            auth = rto0.split(":", 1)[0] == to.split(":", 1)[0]
         if reserva and not auth:  # 2º modelo (também medido no gabarito) antes de cair na OpenAI
             ropts = dict(reserva) if isinstance(reserva, dict) else {"to": reserva}
             rto = ropts.pop("to")
             print(f"  [llm] {agente} via {to} falhou ({str(erro)[:100]}) → reserva {rto}")
             try:
-                return _chamar_rota(rto, ropts, kw)
+                return _chamar_rota(rto, ropts, kw, agente)
             except Exception as e:  # noqa: BLE001
                 erro = e
         if not fallback:

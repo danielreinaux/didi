@@ -193,11 +193,11 @@ de dentro do cós na frente. Sem botão/velcro.
 Fotos: foto de perto do fly mostra botão circular metálico no centro. Cós franzido.
 ```json
 {
-  "pensamento_inspecao": "Foto 4 close-up do fly mostra botão claramente",
-  "pensamento_cos": "Cós também tem leve franzido sugerindo elástico",
-  "pensamento_fly": "Botão metálico circular no centro frontal do fly",
-  "pensamento_prioridade": "REGRA DE OURO: botão no fly tem prioridade → tipo=botao mesmo com elástico",
-  "pensamento_self_check": "Confirmei botão no fly (não bolso). Mesmo com elástico, vence o botão.",
+  "analise_inspecao": "Foto 4 close-up do fly mostra botão claramente",
+  "analise_cos": "Cós também tem leve franzido sugerindo elástico",
+  "analise_fly": "Botão metálico circular no centro frontal do fly",
+  "analise_prioridade": "REGRA DE OURO: botão no fly tem prioridade → tipo=botao mesmo com elástico",
+  "analise_self_check": "Confirmei botão no fly (não bolso). Mesmo com elástico, vence o botão.",
   "tem_elastico": true,
   "tipo_fechamento": "botao",
   "evidencia": "Botão circular metálico no fly + cós com leve elástico (botão tem prioridade)"
@@ -209,11 +209,11 @@ Fotos: cós com rugas, mas estendido no chão a borda superior está RETA (frent
 traseira). Cordão branco no fly, sem botão.
 ```json
 {
-  "pensamento_inspecao": "Foto 1 e 2 mostram o cós estendido, frente e traseira",
-  "pensamento_cos": "Rugas aleatórias no cós, mas a borda está RETA na volta toda (inclusive traseira) — nylon amassado, não ondas regulares de elástico",
-  "pensamento_fly": "Cordão branco no fly, sem botão circular nem velcro",
-  "pensamento_prioridade": "Sem botão/velcro; há cordão → tipo=cordao. Cós reto (nylon amassado, não elástico) → tem_elastico=false",
-  "pensamento_self_check": "Não confundi ruga solta com franzido regular; a traseira também está reta → sem elástico",
+  "analise_inspecao": "Foto 1 e 2 mostram o cós estendido, frente e traseira",
+  "analise_cos": "Rugas aleatórias no cós, mas a borda está RETA na volta toda (inclusive traseira) — nylon amassado, não ondas regulares de elástico",
+  "analise_fly": "Cordão branco no fly, sem botão circular nem velcro",
+  "analise_prioridade": "Sem botão/velcro; há cordão → tipo=cordao. Cós reto (nylon amassado, não elástico) → tem_elastico=false",
+  "analise_self_check": "Não confundi ruga solta com franzido regular; a traseira também está reta → sem elástico",
   "tem_elastico": false,
   "tipo_fechamento": "cordao",
   "evidencia": "Cordão no fly; cós reto com nylon amassado (sem elástico real)"
@@ -224,11 +224,11 @@ traseira). Cordão branco no fly, sem botão.
 Fotos: cós plano e reto, cordão branco visível passando por ilhós.
 ```json
 {
-  "pensamento_inspecao": "Fotos mostram o short estendido com cós visível",
-  "pensamento_cos": "Cós completamente plano, sem franzido",
-  "pensamento_fly": "Cordão branco apenas, nenhum botão ou velcro",
-  "pensamento_prioridade": "Sem elástico + sem botão/velcro = cordao",
-  "pensamento_self_check": "Confirmado: cordão é o único mecanismo",
+  "analise_inspecao": "Fotos mostram o short estendido com cós visível",
+  "analise_cos": "Cós completamente plano, sem franzido",
+  "analise_fly": "Cordão branco apenas, nenhum botão ou velcro",
+  "analise_prioridade": "Sem elástico + sem botão/velcro = cordao",
+  "analise_self_check": "Confirmado: cordão é o único mecanismo",
   "tem_elastico": false,
   "tipo_fechamento": "cordao",
   "evidencia": "Cós plano, cordão como único mecanismo de ajuste"
@@ -240,11 +240,11 @@ Fotos: short estilo boardshort, cós FIRME e RETO na volta toda (frente e trasei
 cordão branco atado na frente. Só há a ondulação solta do tecido deitado.
 ```json
 {
-  "pensamento_inspecao": "Fotos 1 e 2 mostram frente e traseira do cós",
-  "pensamento_cos": "Cós estruturado, borda reta na frente E na traseira; a leve ondulação é do tecido deitado, não franzido denso de elástico",
-  "pensamento_fly": "Cordão branco atado, sem botão nem velcro",
-  "pensamento_prioridade": "Frente lisa/reta + cordão → tipo=cordao. Cós firme sem franzido regular → tem_elastico=false",
-  "pensamento_self_check": "Não confundi ondulação de tecido amassado com elástico; o cós é firme/reto",
+  "analise_inspecao": "Fotos 1 e 2 mostram frente e traseira do cós",
+  "analise_cos": "Cós estruturado, borda reta na frente E na traseira; a leve ondulação é do tecido deitado, não franzido denso de elástico",
+  "analise_fly": "Cordão branco atado, sem botão nem velcro",
+  "analise_prioridade": "Frente lisa/reta + cordão → tipo=cordao. Cós firme sem franzido regular → tem_elastico=false",
+  "analise_self_check": "Não confundi ondulação de tecido amassado com elástico; o cós é firme/reto",
   "tem_elastico": false,
   "tipo_fechamento": "cordao",
   "evidencia": "Boardshort de cós reto/estruturado, cordão frontal, sem elástico"
@@ -256,11 +256,11 @@ cordão branco atado na frente. Só há a ondulação solta do tecido deitado.
 Responda APENAS com JSON válido nesta ordem (pensamento ANTES da decisão):
 
 {
-  "pensamento_inspecao": "<quais fotos mostram cós/fly>",
-  "pensamento_cos": "<análise do cós>",
-  "pensamento_fly": "<análise do fly>",
-  "pensamento_prioridade": "<regra aplicada>",
-  "pensamento_self_check": "<revisão antes de finalizar>",
+  "analise_inspecao": "<quais fotos mostram cós/fly>",
+  "analise_cos": "<análise do cós>",
+  "analise_fly": "<análise do fly>",
+  "analise_prioridade": "<regra aplicada>",
+  "analise_self_check": "<revisão antes de finalizar>",
   "tem_elastico": true|false|null,
   "foto_elastico": <número da foto em que o franzido de elástico aparece nítido, ou null>,
   "tipo_fechamento": "elastico"|"cordao"|"botao"|"velcro"|"sem"|"indefinido",
