@@ -1,5 +1,95 @@
 {
-  "por_etapa": {},
-  "duracao_s": 0.4,
-  "itens_processados": 0
+  "por_etapa": {
+    "marca": {
+      "claude-haiku-5-5": {
+        "in": 2876,
+        "out": 378,
+        "calls": 1
+      }
+    },
+    "orientacao": {
+      "google/gemini-3.5-flash-lite": {
+        "in": 1369,
+        "out": 118,
+        "calls": 1
+      }
+    },
+    "tartaruga": {
+      "openai/gpt-4o": {
+        "in": 6078,
+        "out": 110,
+        "calls": 1
+      }
+    },
+    "padrao_confere": {
+      "openai/gpt-6.1-sol": {
+        "in": 2602,
+        "out": 101,
+        "calls": 1
+      }
+    },
+    "autenticidade": {
+      "openai/gpt-6.1-sol": {
+        "in": 3108,
+        "out": 239,
+        "calls": 1
+      }
+    },
+    "cor": {
+      "openai/gpt-4o-mini": {
+        "in": 9512,
+        "out": 56,
+        "calls": 1
+      }
+    },
+    "cor_branco": {
+      "claude-haiku-5-5": {
+        "in": 3585,
+        "out": 371,
+        "calls": 1
+      }
+    },
+    "etiqueta": {
+      "qwen/qwen3.7-flash": {
+        "in": 2018,
+        "out": 55,
+        "calls": 1
+      }
+    },
+    "cordao": {
+      "google/gemini-3.5-flash-lite": {
+        "in": 5093,
+        "out": 66,
+        "calls": 1
+      }
+    },
+    "fecho": {
+      "claude-sonnet-5-6": {
+        "in": 3620,
+        "out": 168,
+        "calls": 1
+      }
+    },
+    "estado": {
+      "claude-haiku-5-5": {
+        "in": 8700,
+        "out": 570,
+        "calls": 3
+      },
+      "google/gemini-3.5-flash-lite": {
+        "in": 3797,
+        "out": 58,
+        "calls": 1
+      }
+    },
+    "bolso_confere": {
+      "openai/gpt-6.1-sol": {
+        "in": 13335,
+        "out": 526,
+        "calls": 4
+      }
+    }
+  },
+  "duracao_s": 47.8,
+  "itens_processados": 1
 }
